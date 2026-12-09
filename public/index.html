@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPY 0DTE Analytics & Sniper Lab</title>
+  <title>SPY 0DTE Sniper &amp; Confluence Lab</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg: #070a10;
-      --bg-elev: #0e1420;
-      --card: rgba(17, 24, 39, 0.78);
-      --border: rgba(56, 74, 108, 0.35);
-      --text: #f0f6fc;
-      --muted: #8b9bb4;
+      --card: rgba(16, 23, 38, 0.82);
+      --border: rgba(66, 88, 128, 0.34);
+      --text: #f1f5f9;
+      --muted: #8fa1bc;
       --green: #10b981;
       --green-soft: rgba(16, 185, 129, 0.16);
       --red: #f43f5e;
@@ -23,10 +22,10 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      background: radial-gradient(circle at 15% 10%, #101b33 0%, var(--bg) 45%, #05070c 100%);
+      background: radial-gradient(circle at 12% 8%, #101d38 0%, var(--bg) 48%, #04060b 100%);
       color: var(--text);
-      padding: 18px;
-      max-width: 1180px;
+      padding: 16px;
+      max-width: 1240px;
       margin: 0 auto;
       min-height: 100vh;
     }
@@ -34,262 +33,210 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
     }
-    .title-wrap h1 {
-      font-size: 1.35rem;
+    h1 {
+      font-size: 1.3rem;
       font-weight: 800;
       letter-spacing: -0.3px;
       background: linear-gradient(90deg, #f8fafc, #38bdf8, #a78bfa);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .title-wrap p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
     .pill {
-      font-size: 0.74rem;
-      font-weight: 600;
+      font-size: 0.72rem;
+      font-weight: 700;
       padding: 6px 12px;
       border-radius: 999px;
       background: var(--green-soft);
       color: var(--green);
       border: 1px solid rgba(16, 185, 129, 0.35);
-      backdrop-filter: blur(8px);
     }
-    .config-bar {
+    .bar {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       background: var(--card);
       border: 1px solid var(--border);
-      padding: 12px;
-      border-radius: 14px;
-      backdrop-filter: blur(12px);
+      padding: 10px 12px;
+      border-radius: 12px;
     }
     input {
-      background: rgba(7, 10, 16, 0.85);
+      background: rgba(6, 9, 15, 0.88);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 9px 12px;
+      padding: 8px 10px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       flex: 1;
-      min-width: 170px;
+      min-width: 145px;
       outline: none;
     }
     input:focus { border-color: var(--blue); }
     button {
       background: linear-gradient(135deg, #38bdf8, #818cf8);
-      color: #060911;
+      color: #050811;
       border: none;
-      padding: 9px 16px;
+      padding: 8px 14px;
       border-radius: 8px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.85rem;
-      transition: opacity 0.15s ease;
+      font-size: 0.82rem;
     }
-    button:hover { opacity: 0.9; }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .conf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      padding: 13px;
     }
-    .kpi-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
-    .kpi-val { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.4px; }
-    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
+    .conf-card {
+      background: rgba(11, 16, 28, 0.78);
+      border: 1px solid rgba(66, 88, 128, 0.24);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .val { font-size: 1.38rem; font-weight: 800; }
+    .cval { font-size: 0.96rem; font-weight: 700; }
+    .hint { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
     .pos { color: var(--green); }
     .neg { color: var(--red); }
-    .charts-main {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-    .charts-sub {
-      display: grid;
-      grid-template-columns: 1.3fr 0.7fr;
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-    @media (max-width: 860px) {
-      .charts-main, .charts-sub { grid-template-columns: 1fr; }
-    }
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .chart-title { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #cbd5e1; }
-    .chart-hint { font-size: 0.72rem; color: var(--muted); }
-    .canvas-box { position: relative; height: 245px; width: 100%; }
-    .canvas-box-sm { position: relative; height: 215px; width: 100%; }
-    .tables-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(56, 74, 108, 0.22); }
-    th { color: var(--muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; }
-    .tag {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-    .tag-win { background: var(--green-soft); color: var(--green); }
-    .tag-loss { background: var(--red-soft); color: var(--red); }
-    .tag-call { background: rgba(56, 189, 248, 0.16); color: var(--blue); }
-    .tag-put { background: rgba(167, 139, 250, 0.16); color: var(--purple); }
+    .grid-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 0.75fr; gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 920px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .ch-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .ch-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #cbd5e1; }
+    .ch-sub { font-size: 0.69rem; color: var(--muted); }
+    .box { position: relative; height: 220px; width: 100%; }
+    .box-sm { position: relative; height: 195px; width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(66, 88, 128, 0.2); }
+    th { color: var(--muted); font-size: 0.69rem; text-transform: uppercase; }
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 0.69rem; font-weight: 700; }
+    .w { background: var(--green-soft); color: var(--green); }
+    .l { background: var(--red-soft); color: var(--red); }
+    .c { background: rgba(56, 189, 248, 0.16); color: var(--blue); }
+    .p { background: rgba(167, 139, 250, 0.16); color: var(--purple); }
   </style>
 </head>
 <body>
   <header>
-    <div class="title-wrap">
-      <h1>SPY 0DTE Sniper &amp; Edge Lab</h1>
-      <p>Live Paper Telemetry • Visual Trade Attribution • Post-Flush Hook Tracker</p>
+    <div>
+      <h1>SPY 0DTE Sniper &amp; Confluence Lab</h1>
+      <div class="sub">1m SPY • 9/13 EMA • VWAP • ATR Speed • Candle Shrinkage • Vix Fix • Expected Move • Hourly GEX</div>
     </div>
     <span class="pill" id="statusBadge">PAPER • READY</span>
   </header>
 
-  <div class="config-bar">
+  <div class="bar">
     <input type="text" id="apiKey" placeholder="Alpaca Paper Key ID (PK...)" autocomplete="off" autocapitalize="none" spellcheck="false" />
     <input type="text" id="apiSecret" placeholder="Alpaca Paper Secret Key" autocomplete="off" autocapitalize="none" spellcheck="false" style="-webkit-text-security: disc;" />
-    <button onclick="saveKeys()">Save &amp; Sync</button>
+    <input type="number" step="0.1" id="gexInput" placeholder="Hourly GEX ($B, e.g. -1.4 or 2.2)" />
+    <input type="number" step="0.05" id="emInput" placeholder="Expected Move % (e.g. 0.85)" />
+    <button onclick="saveConfig()">Save &amp; Sync</button>
   </div>
 
   <div class="kpi-grid">
+    <div class="card"><div class="lbl">SPY Spot</div><div class="val" id="spySpot">--</div><div class="hint" id="spyRange">Range --</div></div>
+    <div class="card"><div class="lbl">Today Net P&amp;L</div><div class="val" id="dayPnl">--</div><div class="hint" id="realizedSub">Realized: --</div></div>
+    <div class="card"><div class="lbl">Losses (Cap 2)</div><div class="val" id="lossCount">--</div><div class="hint">15m cooldown on loss</div></div>
+    <div class="card"><div class="lbl">Win Rate</div><div class="val" id="winRateVal">--</div><div class="hint" id="avgWinLoss">Avg W: -- | Avg L: --</div></div>
+    <div class="card"><div class="lbl">Account Equity</div><div class="val" id="equity">--</div><div class="hint" id="bpText">BP: --</div></div>
+  </div>
+
+  <div class="conf-grid">
+    <div class="conf-card"><div class="lbl">9 / 13 EMA</div><div class="cval" id="cEma">--</div><div class="hint" id="cEmaDiff">Spread --</div></div>
+    <div class="conf-card"><div class="lbl">VWAP &amp; Dist</div><div class="cval" id="cVwap">--</div><div class="hint" id="cVwapDist">--</div></div>
+    <div class="conf-card"><div class="lbl">ATR(14) &amp; Speed</div><div class="cval" id="cAtr">--</div><div class="hint" id="cAtrSpeed">Velocity --</div></div>
+    <div class="conf-card"><div class="lbl">Candle Shrink</div><div class="cval" id="cShrink">--</div><div class="hint" id="cRegime">Regime --</div></div>
+    <div class="conf-card"><div class="lbl">Vix Fix (1m)</div><div class="cval" id="cVixFix">--</div><div class="hint" id="cRetrace">Retrace --</div></div>
+    <div class="conf-card"><div class="lbl">Hourly GEX / EM</div><div class="cval" id="cGex">--</div><div class="hint" id="cEm">Exp Move --</div></div>
+  </div>
+
+  <div class="grid-2">
     <div class="card">
-      <div class="kpi-label">SPY Spot</div>
-      <div class="kpi-val" id="spySpot">--</div>
-      <div class="kpi-sub" id="spyRange">Intraday range --</div>
+      <div class="ch-head"><span class="ch-title">1m SPY Price + 9/13 EMA + VWAP + Entries</span><span class="ch-sub">▲ Call • ▼ Put</span></div>
+      <div class="box"><canvas id="priceChart"></canvas></div>
     </div>
     <div class="card">
-      <div class="kpi-label">Today Net P&amp;L</div>
-      <div class="kpi-val" id="dayPnl">--</div>
-      <div class="kpi-sub" id="realizedSub">Realized round-trips: --</div>
-    </div>
-    <div class="card">
-      <div class="kpi-label">Loss Guardrail</div>
-      <div class="kpi-val" id="lossCount">--</div>
-      <div class="kpi-sub">Max 2 losses • 15m cooldown</div>
-    </div>
-    <div class="card">
-      <div class="kpi-label">Win Rate / Avg Win</div>
-      <div class="kpi-val" id="winRateVal">--</div>
-      <div class="kpi-sub" id="avgWinLoss">Avg W: -- | Avg L: --</div>
-    </div>
-    <div class="card">
-      <div class="kpi-label">Account Equity</div>
-      <div class="kpi-val" id="equity">--</div>
-      <div class="kpi-sub" id="buyingPower">Options BP: --</div>
+      <div class="ch-head"><span class="ch-title">Cumulative Realized P&amp;L Curve</span><span class="ch-sub">Area progression</span></div>
+      <div class="box"><canvas id="pnlChart"></canvas></div>
     </div>
   </div>
 
-  <!-- Row 1: SPY Price Action + Cumulative P&L Curve -->
-  <div class="charts-main">
+  <div class="grid-3">
     <div class="card">
-      <div class="chart-header">
-        <span class="chart-title">1m SPY Price Action &amp; Sniper Entries</span>
-        <span class="chart-hint">Green ▲ = Call Entry • Purple ▼ = Put Entry</span>
-      </div>
-      <div class="canvas-box"><canvas id="spyChart"></canvas></div>
+      <div class="ch-head"><span class="ch-title">Candle Body Shrinkage &amp; ATR Speed</span><span class="ch-sub">Compression vs thrust</span></div>
+      <div class="box-sm"><canvas id="volChart"></canvas></div>
     </div>
     <div class="card">
-      <div class="chart-header">
-        <span class="chart-title">Cumulative Realized P&amp;L Curve</span>
-        <span class="chart-hint">Trade-by-trade trajectory</span>
-      </div>
-      <div class="canvas-box"><canvas id="pnlChart"></canvas></div>
+      <div class="ch-head"><span class="ch-title">Calls vs Puts &amp; Session Windows</span><span class="ch-sub">Net P&amp;L by bucket</span></div>
+      <div class="box-sm"><canvas id="edgeChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch-head"><span class="ch-title">Win / Loss Split</span><span class="ch-sub">Outcome ratio</span></div>
+      <div class="box-sm"><canvas id="donutChart"></canvas></div>
     </div>
   </div>
 
-  <!-- Row 2: Session Window / Side Edge Bar Chart + Win/Loss Donut -->
-  <div class="charts-sub">
-    <div class="card">
-      <div class="chart-header">
-        <span class="chart-title">Edge Breakdown: Calls vs Puts &amp; Session Windows</span>
-        <span class="chart-hint">Where your edge is printing</span>
-      </div>
-      <div class="canvas-box-sm"><canvas id="edgeBarChart"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="chart-header">
-        <span class="chart-title">Outcome Distribution</span>
-        <span class="chart-hint">Wins vs Losses</span>
-      </div>
-      <div class="canvas-box-sm"><canvas id="donutChart"></canvas></div>
-    </div>
+  <div class="card" style="margin-bottom: 12px;">
+    <div class="ch-head"><span class="ch-title">Open Position</span><span class="ch-sub">Live contract</span></div>
+    <table>
+      <thead><tr><th>Contract</th><th>Qty</th><th>Entry</th><th>Current</th><th>Unrealized</th></tr></thead>
+      <tbody id="positionsBody"><tr><td colspan="5" style="color:var(--muted);">Connect API keys to load...</td></tr></tbody>
+    </table>
   </div>
 
-  <!-- Tables: Open Positions + Paired Round-Trip Attribution -->
-  <div class="tables-grid">
-    <div class="card">
-      <div class="chart-header">
-        <span class="chart-title">Live Open Position</span>
-        <span class="chart-hint">Active contract management</span>
-      </div>
-      <table>
-        <thead>
-          <tr><th>Contract</th><th>Qty</th><th>Entry</th><th>Current</th><th>Unrealized</th></tr>
-        </thead>
-        <tbody id="positionsBody">
-          <tr><td colspan="5" style="color: var(--muted);">Connect API keys to load live position...</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="card">
-      <div class="chart-header">
-        <span class="chart-title">Completed Round-Trip Attribution Log</span>
-        <span class="chart-hint">Paired entries &amp; exits for pattern review</span>
-      </div>
-      <table>
-        <thead>
-          <tr><th>Entry (ET)</th><th>Exit (ET)</th><th>Hold</th><th>Type</th><th>Contract</th><th>In → Out</th><th>Return</th><th>Net P&amp;L</th></tr>
-        </thead>
-        <tbody id="tripsBody">
-          <tr><td colspan="8" style="color: var(--muted);">No completed round-trips loaded yet...</td></tr>
-        </tbody>
-      </table>
-    </div>
+  <div class="card">
+    <div class="ch-head"><span class="ch-title">Round-Trip Trade Log</span><span class="ch-sub">Paired fills &amp; hold times</span></div>
+    <table>
+      <thead><tr><th>Entry</th><th>Exit</th><th>Hold</th><th>Side</th><th>Contract</th><th>In → Out</th><th>Ret %</th><th>P&amp;L</th></tr></thead>
+      <tbody id="tripsBody"><tr><td colspan="8" style="color:var(--muted);">No round-trips yet...</td></tr></tbody>
+    </table>
   </div>
 
   <script>
     const TRADE_BASE = "https://paper-api.alpaca.markets/v2";
     const DATA_BASE = "https://data.alpaca.markets/v2";
+    let priceChart, pnlChart, volChart, edgeChart, donutChart;
 
-    let spyChart, pnlChart, edgeBarChart, donutChart;
-
-    function loadKeys() {
+    function loadConfig() {
       document.getElementById("apiKey").value = localStorage.getItem("apca_key") || "";
       document.getElementById("apiSecret").value = localStorage.getItem("apca_secret") || "";
+      document.getElementById("gexInput").value = localStorage.getItem("spy_gex") || "";
+      document.getElementById("emInput").value = localStorage.getItem("spy_em") || "";
     }
 
-    function getSavedKeys() {
+    function getConfig() {
       return {
         k: localStorage.getItem("apca_key") || "",
-        s: localStorage.getItem("apca_secret") || ""
+        s: localStorage.getItem("apca_secret") || "",
+        gex: localStorage.getItem("spy_gex") || "",
+        em: localStorage.getItem("spy_em") || ""
       };
     }
 
-    function saveKeys() {
+    function saveConfig() {
       localStorage.setItem("apca_key", document.getElementById("apiKey").value.trim());
       localStorage.setItem("apca_secret", document.getElementById("apiSecret").value.trim());
+      localStorage.setItem("spy_gex", document.getElementById("gexInput").value.trim());
+      localStorage.setItem("spy_em", document.getElementById("emInput").value.trim());
       refreshDashboard();
     }
 
@@ -298,60 +245,45 @@
       return (n >= 0 ? "+$" : "-$") + Math.abs(n).toFixed(2);
     }
 
+    function calcEmaSeries(arr, period) {
+      if (!arr.length) return [];
+      const mult = 2 / (period + 1);
+      const out = [arr[0]];
+      for (let i = 1; i < arr.length; i++) out.push(arr[i] * mult + out[i - 1] * (1 - mult));
+      return out;
+    }
+
     async function alpacaGet(url, k, s) {
-      const res = await fetch(url, {
-        headers: { "APCA-API-KEY-ID": k, "APCA-API-SECRET-KEY": s }
-      });
+      const res = await fetch(url, { headers: { "APCA-API-KEY-ID": k, "APCA-API-SECRET-KEY": s } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json();
     }
 
     function buildRoundTrips(fills) {
       const todayEt = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
-      const optFills = (fills || [])
-        .filter(f => (f.symbol || "").length > 6)
-        .sort((a, b) => new Date(a.transaction_time) - new Date(b.transaction_time));
-
+      const optFills = (fills || []).filter(f => (f.symbol || "").length > 6).sort((a, b) => new Date(a.transaction_time) - new Date(b.transaction_time));
       const openLots = {};
       const trips = [];
-
       for (const f of optFills) {
-        const sym = f.symbol;
-        const qty = Number(f.qty);
-        const px = Number(f.price);
-        const ts = new Date(f.transaction_time);
+        const sym = f.symbol, qty = Number(f.qty), px = Number(f.price), ts = new Date(f.transaction_time);
         const dateEt = ts.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
-
         if (f.side === "buy") {
-          openLots[sym] = openLots[sym] || [];
-          openLots[sym].push({ qty, px, ts, dateEt });
+          (openLots[sym] = openLots[sym] || []).push({ qty, px, ts, dateEt });
         } else if (f.side === "sell" && openLots[sym]?.length) {
           let rem = qty;
           while (rem > 0 && openLots[sym].length) {
             const lot = openLots[sym][0];
-            const matched = Math.min(rem, lot.qty);
-            const pnl = (px - lot.px) * matched * 100;
-            const retPct = lot.px > 0 ? ((px - lot.px) / lot.px) * 100 : 0;
-            const holdSec = Math.max(1, Math.round((ts - lot.ts) / 1000));
-            const optType = sym.slice(-9).includes("P") ? "PUT" : "CALL";
-
+            const m = Math.min(rem, lot.qty);
             trips.push({
               symbol: sym,
-              optType,
-              qty: matched,
-              entryPx: lot.px,
-              exitPx: px,
-              entryTs: lot.ts,
-              exitTs: ts,
-              dateEt,
+              optType: sym.slice(-9).includes("P") ? "PUT" : "CALL",
+              entryPx: lot.px, exitPx: px, entryTs: lot.ts, exitTs: ts,
               isToday: dateEt === todayEt,
-              holdSec,
-              pnl,
-              retPct
+              holdSec: Math.max(1, Math.round((ts - lot.ts) / 1000)),
+              pnl: (px - lot.px) * m * 100,
+              retPct: lot.px > 0 ? ((px - lot.px) / lot.px) * 100 : 0
             });
-
-            lot.qty -= matched;
-            rem -= matched;
+            lot.qty -= m; rem -= m;
             if (lot.qty <= 0) openLots[sym].shift();
           }
         }
@@ -360,181 +292,150 @@
     }
 
     function initCharts() {
-      Chart.defaults.color = "#8b9bb4";
-      Chart.defaults.borderColor = "rgba(56, 74, 108, 0.22)";
+      Chart.defaults.color = "#8fa1bc";
+      Chart.defaults.borderColor = "rgba(66, 88, 128, 0.2)";
 
-      const ctxSpy = document.getElementById("spyChart").getContext("2d");
-      spyChart = new Chart(ctxSpy, {
+      priceChart = new Chart(document.getElementById("priceChart").getContext("2d"), {
         type: "line",
         data: {
           labels: [],
           datasets: [
-            {
-              label: "SPY 1m Close",
-              data: [],
-              borderColor: "#38bdf8",
-              backgroundColor: "rgba(56, 189, 248, 0.10)",
-              borderWidth: 2,
-              pointRadius: 0,
-              fill: true,
-              tension: 0.25
-            },
-            {
-              label: "CALL Entry",
-              data: [],
-              borderColor: "#10b981",
-              backgroundColor: "#10b981",
-              pointStyle: "triangle",
-              pointRadius: 8,
-              showLine: false
-            },
-            {
-              label: "PUT Entry",
-              data: [],
-              borderColor: "#a78bfa",
-              backgroundColor: "#a78bfa",
-              pointStyle: "triangle",
-              pointRotation: 180,
-              pointRadius: 8,
-              showLine: false
-            }
+            { label: "SPY", data: [], borderColor: "#38bdf8", borderWidth: 2, pointRadius: 0, tension: 0.2 },
+            { label: "9 EMA", data: [], borderColor: "#10b981", borderWidth: 1.3, pointRadius: 0, tension: 0.2 },
+            { label: "13 EMA", data: [], borderColor: "#f59e0b", borderWidth: 1.3, pointRadius: 0, tension: 0.2 },
+            { label: "VWAP", data: [], borderColor: "#e2e8f0", borderDash: [4, 4], borderWidth: 1.2, pointRadius: 0 },
+            { label: "Call ▲", data: [], borderColor: "#10b981", backgroundColor: "#10b981", pointStyle: "triangle", pointRadius: 7, showLine: false },
+            { label: "Put ▼", data: [], borderColor: "#a78bfa", backgroundColor: "#a78bfa", pointStyle: "triangle", pointRotation: 180, pointRadius: 7, showLine: false }
           ]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: true, labels: { boxWidth: 10, font: { size: 11 } } } },
-          scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { beginAtZero: false } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { boxWidth: 9, font: { size: 10 } } } }, scales: { x: { ticks: { maxTicksLimit: 7 } } } }
       });
 
-      const ctxPnl = document.getElementById("pnlChart").getContext("2d");
-      const pnlGrad = ctxPnl.createLinearGradient(0, 0, 0, 230);
-      pnlGrad.addColorStop(0, "rgba(16, 185, 129, 0.35)");
-      pnlGrad.addColorStop(1, "rgba(16, 185, 129, 0.0)");
-
-      pnlChart = new Chart(ctxPnl, {
+      const pCtx = document.getElementById("pnlChart").getContext("2d");
+      const pGrad = pCtx.createLinearGradient(0, 0, 0, 210);
+      pGrad.addColorStop(0, "rgba(16, 185, 129, 0.32)");
+      pGrad.addColorStop(1, "rgba(16, 185, 129, 0.0)");
+      pnlChart = new Chart(pCtx, {
         type: "line",
-        data: {
-          labels: ["Start"],
-          datasets: [{
-            label: "Cumulative P&L ($)",
-            data: [0],
-            borderColor: "#10b981",
-            backgroundColor: pnlGrad,
-            borderWidth: 2.5,
-            pointRadius: 4,
-            pointBackgroundColor: "#10b981",
-            fill: true,
-            tension: 0.3
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { x: { ticks: { maxTicksLimit: 6 } } }
-        }
+        data: { labels: ["Start"], datasets: [{ label: "P&L", data: [0], borderColor: "#10b981", backgroundColor: pGrad, borderWidth: 2.2, pointRadius: 3, fill: true, tension: 0.25 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
 
-      edgeBarChart = new Chart(document.getElementById("edgeBarChart").getContext("2d"), {
+      volChart = new Chart(document.getElementById("volChart").getContext("2d"), {
         type: "bar",
         data: {
-          labels: ["CALLS", "PUTS", "09:45–11:30", "11:30–14:00", "14:00–15:30"],
-          datasets: [{
-            label: "Net P&L ($)",
-            data: [0, 0, 0, 0, 0],
-            backgroundColor: ["#38bdf8", "#a78bfa", "#10b981", "#f59e0b", "#ec4899"],
-            borderRadius: 6
-          }]
+          labels: [],
+          datasets: [
+            { label: "Body Range ($)", data: [], backgroundColor: "rgba(56, 189, 248, 0.65)", borderRadius: 3 }
+          ]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 6 } } } }
+      });
+
+      edgeChart = new Chart(document.getElementById("edgeChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: ["Calls", "Puts", "AM", "Mid", "PM"],
+          datasets: [{ data: [0, 0, 0, 0, 0], backgroundColor: ["#38bdf8", "#a78bfa", "#10b981", "#f59e0b", "#ec4899"], borderRadius: 5 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
 
       donutChart = new Chart(document.getElementById("donutChart").getContext("2d"), {
         type: "doughnut",
-        data: {
-          labels: ["Wins", "Losses"],
-          datasets: [{
-            data: [1, 0],
-            backgroundColor: ["#10b981", "#f43f5e"],
-            borderWidth: 0,
-            hoverOffset: 4
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: "68%",
-          plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } } }
-        }
+        data: { labels: ["Wins", "Losses"], datasets: [{ data: [1, 0], backgroundColor: ["#10b981", "#f43f5e"], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: "66%", plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } }
       });
     }
 
     async function refreshDashboard() {
-      const { k, s } = getSavedKeys();
+      const { k, s, gex, em } = getConfig();
       if (!k || !s) return;
 
       try {
-        const todayIso = new Date(Date.now() - 8 * 3600 * 1000).toISOString();
+        const startIso = new Date(Date.now() - 8 * 3600 * 1000).toISOString();
         const [acct, positions, spyTrade, spyBars, fills] = await Promise.all([
           alpacaGet(`${TRADE_BASE}/account`, k, s),
           alpacaGet(`${TRADE_BASE}/positions`, k, s),
           alpacaGet(`${DATA_BASE}/stocks/SPY/trades/latest?feed=iex`, k, s),
-          alpacaGet(`${DATA_BASE}/stocks/SPY/bars?timeframe=1Min&start=${encodeURIComponent(todayIso)}&limit=390&feed=iex`, k, s),
+          alpacaGet(`${DATA_BASE}/stocks/SPY/bars?timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390&feed=iex`, k, s),
           alpacaGet(`${TRADE_BASE}/account/activities/FILL?page_size=100`, k, s)
         ]);
 
-        // Account & Spot KPIs
-        const eq = Number(acct.equity || 0);
-        const lastEq = Number(acct.last_equity || eq);
-        const acctPnl = eq - lastEq;
+        const eq = Number(acct.equity || 0), lastEq = Number(acct.last_equity || eq), acctPnl = eq - lastEq;
         document.getElementById("equity").textContent = "$" + eq.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById("buyingPower").textContent = "Options BP: $" + Number(acct.options_buying_power || acct.buying_power || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
-
+        document.getElementById("bpText").textContent = "BP: $" + Number(acct.options_buying_power || acct.buying_power || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
         const pnlEl = document.getElementById("dayPnl");
         pnlEl.textContent = fmtMoney(acctPnl);
-        pnlEl.className = "kpi-val " + (acctPnl >= 0 ? "pos" : "neg");
+        pnlEl.className = "val " + (acctPnl >= 0 ? "pos" : "neg");
 
-        const spot = spyTrade?.trade?.p;
-        if (spot) document.getElementById("spySpot").textContent = "$" + Number(spot).toFixed(2);
+        const spot = Number(spyTrade?.trade?.p || 0);
+        if (spot) document.getElementById("spySpot").textContent = "$" + spot.toFixed(2);
 
-        // Build Round-Trips
-        const allTrips = buildRoundTrips(fills);
-        const todayTrips = allTrips.filter(t => t.isToday);
-        const activeTrips = todayTrips.length ? todayTrips : allTrips.slice(-20);
-
-        const todayLosses = todayTrips.filter(t => t.pnl < -0.01).length;
-        const lossEl = document.getElementById("lossCount");
-        lossEl.textContent = `${todayLosses} / 2`;
-        lossEl.className = "kpi-val " + (todayLosses >= 2 ? "neg" : "");
-
-        const wins = activeTrips.filter(t => t.pnl > 0.01);
-        const losses = activeTrips.filter(t => t.pnl < -0.01);
-        const wr = activeTrips.length ? Math.round((wins.length / activeTrips.length) * 100) : 0;
-        const avgW = wins.length ? wins.reduce((a, b) => a + b.pnl, 0) / wins.length : 0;
-        const avgL = losses.length ? losses.reduce((a, b) => a + b.pnl, 0) / losses.length : 0;
-
-        document.getElementById("winRateVal").textContent = `${wr}% (${wins.length}W/${losses.length}L)`;
-        document.getElementById("avgWinLoss").textContent = `Avg W: ${fmtMoney(avgW)} | Avg L: ${fmtMoney(avgL)}`;
-        const realizedSum = todayTrips.reduce((a, b) => a + b.pnl, 0);
-        document.getElementById("realizedSub").textContent = `Realized today: ${fmtMoney(realizedSum)}`;
-
-        // Update Chart 1: 1m SPY + Call/Put Entry Pins
         const bars = spyBars?.bars || [];
         if (bars.length) {
           const labels = bars.map(b => new Date(b.t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false }));
           const closes = bars.map(b => Number(b.c));
-          document.getElementById("spyRange").textContent = `Low $${Math.min(...closes).toFixed(2)} • High $${Math.max(...closes).toFixed(2)}`;
+          const highs = bars.map(b => Number(b.h));
+          const lows = bars.map(b => Number(b.l));
+          const vols = bars.map(b => Math.max(1, Number(b.v)));
+          const bodies = bars.map(b => Number(Math.abs(Number(b.c) - Number(b.o)).toFixed(3)));
 
+          const ema9s = calcEmaSeries(closes, 9);
+          const ema13s = calcEmaSeries(closes, 13);
+
+          let cumPv = 0, cumV = 0;
+          const vwapSeries = bars.map((b, i) => {
+            const tp = (highs[i] + lows[i] + closes[i]) / 3;
+            cumPv += tp * vols[i]; cumV += vols[i];
+            return Number((cumPv / cumV).toFixed(2));
+          });
+
+          const lastE9 = ema9s[ema9s.length - 1] || 0;
+          const lastE13 = ema13s[ema13s.length - 1] || 0;
+          const lastVwap = vwapSeries[vwapSeries.length - 1] || spot;
+          const vwapDist = lastVwap > 0 ? ((spot - lastVwap) / lastVwap) * 100 : 0;
+
+          const trs = [];
+          for (let i = 1; i < bars.length; i++) trs.push(Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1])));
+          const atr = trs.length ? trs.slice(-14).reduce((a, b) => a + b, 0) / Math.min(14, trs.length) : 0;
+          const prevTrs = trs.slice(0, -1);
+          const prevAtr = prevTrs.length ? prevTrs.slice(-14).reduce((a, b) => a + b, 0) / Math.min(14, prevTrs.length) : atr;
+          const atrSpeed = prevAtr > 0 ? ((atr - prevAtr) / prevAtr) * 100 : 0;
+
+          const recBody = bodies.slice(-2).reduce((a, b) => a + b, 0) / Math.max(1, bodies.slice(-2).length);
+          const priBody = bodies.slice(-6, -2).reduce((a, b) => a + b, 0) / Math.max(1, bodies.slice(-6, -2).length);
+          const shrinkRatio = priBody > 0 ? recBody / priBody : 1;
+
+          const hi22 = Math.max(...closes.slice(-22));
+          const loNow = lows[lows.length - 1];
+          const vixFix = Math.min(100, hi22 > 0 ? ((hi22 - loNow) / hi22) * 18000 : 0);
+
+          const swHi = Math.max(...highs.slice(-12)), swLo = Math.min(...lows.slice(-12));
+          const retrace = swHi > swLo ? ((spot - swLo) / (swHi - swLo)) * 100 : 0;
+
+          document.getElementById("spyRange").textContent = `L $${Math.min(...closes).toFixed(2)} • H $${Math.max(...closes).toFixed(2)}`;
+          document.getElementById("cEma").textContent = `${lastE9.toFixed(2)} / ${lastE13.toFixed(2)}`;
+          document.getElementById("cEmaDiff").textContent = `9-13 Diff: ${(lastE9 - lastE13) >= 0 ? "+" : ""}${(lastE9 - lastE13).toFixed(2)}`;
+          document.getElementById("cVwap").textContent = `$${lastVwap.toFixed(2)}`;
+          document.getElementById("cVwapDist").textContent = `Dist: ${vwapDist >= 0 ? "+" : ""}${vwapDist.toFixed(2)}%`;
+          document.getElementById("cAtr").textContent = `$${atr.toFixed(2)}`;
+          document.getElementById("cAtrSpeed").textContent = `ATR Speed: ${atrSpeed >= 0 ? "+" : ""}${atrSpeed.toFixed(1)}%`;
+          document.getElementById("cShrink").textContent = `${shrinkRatio.toFixed(2)}x`;
+          document.getElementById("cRegime").textContent = shrinkRatio < 0.65 ? "Shrink / Pause" : (Math.abs(atrSpeed) > 12 ? "Thrust / Exp" : "Active Tape");
+          document.getElementById("cVixFix").textContent = `${vixFix.toFixed(1)}`;
+          document.getElementById("cRetrace").textContent = `Retrace: ${retrace.toFixed(0)}%`;
+
+          const gexNum = parseFloat(gex);
+          document.getElementById("cGex").textContent = !isNaN(gexNum) ? `${gexNum >= 0 ? "+" : ""}${gexNum.toFixed(2)}B` : "--";
+          document.getElementById("cGex").className = "cval " + (!isNaN(gexNum) ? (gexNum >= 0 ? "pos" : "neg") : "");
+          const emNum = parseFloat(em);
+          document.getElementById("cEm").textContent = !isNaN(emNum) ? `EM ±${emNum.toFixed(2)}%` : "EM --";
+
+          const trips = buildRoundTrips(fills);
           const callPins = new Array(labels.length).fill(null);
           const putPins = new Array(labels.length).fill(null);
-
-          todayTrips.forEach(tr => {
+          trips.filter(t => t.isToday).forEach(tr => {
             const hhmm = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
             const idx = labels.indexOf(hhmm);
             if (idx !== -1) {
@@ -543,84 +444,85 @@
             }
           });
 
-          spyChart.data.labels = labels;
-          spyChart.data.datasets[0].data = closes;
-          spyChart.data.datasets[1].data = callPins;
-          spyChart.data.datasets[2].data = putPins;
-          spyChart.update("none");
+          priceChart.data.labels = labels;
+          priceChart.data.datasets[0].data = closes;
+          priceChart.data.datasets[1].data = ema9s;
+          priceChart.data.datasets[2].data = ema13s;
+          priceChart.data.datasets[3].data = vwapSeries;
+          priceChart.data.datasets[4].data = callPins;
+          priceChart.data.datasets[5].data = putPins;
+          priceChart.update("none");
+
+          volChart.data.labels = labels.slice(-30);
+          volChart.data.datasets[0].data = bodies.slice(-30);
+          volChart.update("none");
         }
 
-        // Update Chart 2: Cumulative P&L Curve
-        let running = 0;
-        const cumLabels = ["Start"];
-        const cumData = [0];
+        const allTrips = buildRoundTrips(fills);
+        const todayTrips = allTrips.filter(t => t.isToday);
+        const activeTrips = todayTrips.length ? todayTrips : allTrips.slice(-20);
+
+        const todayLosses = todayTrips.filter(t => t.pnl < -0.01).length;
+        const lossEl = document.getElementById("lossCount");
+        lossEl.textContent = `${todayLosses} / 2`;
+        lossEl.className = "val " + (todayLosses >= 2 ? "neg" : "");
+
+        const wins = activeTrips.filter(t => t.pnl > 0.01);
+        const losses = activeTrips.filter(t => t.pnl < -0.01);
+        const wr = activeTrips.length ? Math.round((wins.length / activeTrips.length) * 100) : 0;
+        const avgW = wins.length ? wins.reduce((a, b) => a + b.pnl, 0) / wins.length : 0;
+        const avgL = losses.length ? losses.reduce((a, b) => a + b.pnl, 0) / losses.length : 0;
+        document.getElementById("winRateVal").textContent = `${wr}% (${wins.length}W/${losses.length}L)`;
+        document.getElementById("avgWinLoss").textContent = `W: ${fmtMoney(avgW)} | L: ${fmtMoney(avgL)}`;
+        document.getElementById("realizedSub").textContent = `Realized: ${fmtMoney(todayTrips.reduce((a, b) => a + b.pnl, 0))}`;
+
+        let run = 0;
+        const pLbl = ["Start"], pVal = [0];
         activeTrips.forEach((tr, i) => {
-          running += tr.pnl;
-          cumLabels.push(`#${i + 1} ${tr.exitTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false })}`);
-          cumData.push(Number(running.toFixed(2)));
+          run += tr.pnl;
+          pLbl.push(`#${i + 1}`);
+          pVal.push(Number(run.toFixed(2)));
         });
-        pnlChart.data.labels = cumLabels;
-        pnlChart.data.datasets[0].data = cumData;
-        pnlChart.data.datasets[0].borderColor = running >= 0 ? "#10b981" : "#f43f5e";
+        pnlChart.data.labels = pLbl;
+        pnlChart.data.datasets[0].data = pVal;
+        pnlChart.data.datasets[0].borderColor = run >= 0 ? "#10b981" : "#f43f5e";
         pnlChart.update("none");
 
-        // Update Chart 3: Edge Breakdown Bar Chart
-        let callPnl = 0, putPnl = 0, amPnl = 0, midPnl = 0, pmPnl = 0;
+        let cP = 0, pP = 0, am = 0, mid = 0, pm = 0;
         activeTrips.forEach(tr => {
-          if (tr.optType === "CALL") callPnl += tr.pnl;
-          else putPnl += tr.pnl;
-
-          const etStr = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
-          if (etStr < "11:30") amPnl += tr.pnl;
-          else if (etStr < "14:00") midPnl += tr.pnl;
-          else pmPnl += tr.pnl;
+          if (tr.optType === "CALL") cP += tr.pnl; else pP += tr.pnl;
+          const hm = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
+          if (hm < "11:30") am += tr.pnl; else if (hm < "14:00") mid += tr.pnl; else pm += tr.pnl;
         });
-        edgeBarChart.data.datasets[0].data = [callPnl, putPnl, amPnl, midPnl, pmPnl].map(v => Number(v.toFixed(2)));
-        edgeBarChart.update("none");
+        edgeChart.data.datasets[0].data = [cP, pP, am, mid, pm].map(x => Number(x.toFixed(2)));
+        edgeChart.update("none");
 
-        // Update Chart 4: Donut
         donutChart.data.datasets[0].data = activeTrips.length ? [wins.length, losses.length] : [1, 0];
         donutChart.update("none");
 
-        // Positions Table
         const posBody = document.getElementById("positionsBody");
-        if (!positions.length) {
-          posBody.innerHTML = `<tr><td colspan="5" style="color: var(--muted);">Flat — scanning for post-flush hook</td></tr>`;
-        } else {
-          posBody.innerHTML = positions.map(p => {
-            const upl = Number(p.unrealized_pl || 0);
-            return `<tr>
-              <td><strong>${p.symbol}</strong></td>
-              <td>${p.qty}</td>
-              <td>$${Number(p.avg_entry_price).toFixed(2)}</td>
-              <td>$${Number(p.current_price).toFixed(2)}</td>
-              <td class="${upl >= 0 ? "pos" : "neg"}"><strong>${fmtMoney(upl)}</strong></td>
-            </tr>`;
-          }).join("");
-        }
+        posBody.innerHTML = !positions.length
+          ? `<tr><td colspan="5" style="color:var(--muted);">Flat — scanning post-flush hooks</td></tr>`
+          : positions.map(p => {
+              const u = Number(p.unrealized_pl || 0);
+              return `<tr><td><strong>${p.symbol}</strong></td><td>${p.qty}</td><td>$${Number(p.avg_entry_price).toFixed(2)}</td><td>$${Number(p.current_price).toFixed(2)}</td><td class="${u >= 0 ? "pos" : "neg"}"><strong>${fmtMoney(u)}</strong></td></tr>`;
+            }).join("");
 
-        // Round-Trip Attribution Table
         const tripsBody = document.getElementById("tripsBody");
-        if (!activeTrips.length) {
-          tripsBody.innerHTML = `<tr><td colspan="8" style="color: var(--muted);">No completed round-trips yet</td></tr>`;
-        } else {
-          tripsBody.innerHTML = [...activeTrips].reverse().map(tr => {
-            const inT = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
-            const outT = tr.exitTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
-            const sideTag = tr.optType === "CALL" ? "tag-call" : "tag-put";
-            const resTag = tr.pnl >= 0 ? "tag-win" : "tag-loss";
-            return `<tr>
-              <td>${inT}</td>
-              <td>${outT}</td>
-              <td>${tr.holdSec}s</td>
-              <td><span class="tag ${sideTag}">${tr.optType}</span></td>
-              <td>${tr.symbol}</td>
-              <td>$${tr.entryPx.toFixed(2)} → $${tr.exitPx.toFixed(2)}</td>
-              <td class="${tr.retPct >= 0 ? "pos" : "neg"}">${tr.retPct >= 0 ? "+" : ""}${tr.retPct.toFixed(1)}%</td>
-              <td><span class="tag ${resTag}">${fmtMoney(tr.pnl)}</span></td>
-            </tr>`;
-          }).join("");
-        }
+        tripsBody.innerHTML = !activeTrips.length
+          ? `<tr><td colspan="8" style="color:var(--muted);">No round-trips yet</td></tr>`
+          : [...activeTrips].reverse().map(tr => {
+              const inT = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
+              const outT = tr.exitTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
+              return `<tr>
+                <td>${inT}</td><td>${outT}</td><td>${tr.holdSec}s</td>
+                <td><span class="tag ${tr.optType === "CALL" ? "c" : "p"}">${tr.optType}</span></td>
+                <td>${tr.symbol}</td>
+                <td>$${tr.entryPx.toFixed(2)} → $${tr.exitPx.toFixed(2)}</td>
+                <td class="${tr.retPct >= 0 ? "pos" : "neg"}">${tr.retPct >= 0 ? "+" : ""}${tr.retPct.toFixed(1)}%</td>
+                <td><span class="tag ${tr.pnl >= 0 ? "w" : "l"}">${fmtMoney(tr.pnl)}</span></td>
+              </tr>`;
+            }).join("");
 
         document.getElementById("statusBadge").textContent = "LIVE • " + new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false }) + " ET";
       } catch (e) {
@@ -629,7 +531,7 @@
     }
 
     initCharts();
-    loadKeys();
+    loadConfig();
     refreshDashboard();
     setInterval(refreshDashboard, 6000);
   </script>
