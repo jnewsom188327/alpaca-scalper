@@ -216,6 +216,11 @@
     const DATA_BASE = "https://data.alpaca.markets/v2";
     let priceChart, pnlChart, volChart, edgeChart, donutChart;
 
+    window.addEventListener("error", (ev) => {
+      const b = document.getElementById("statusBadge");
+      if (b) b.textContent = "JS ERR: " + (ev.message || "check script");
+    });
+
     function loadConfig() {
       document.getElementById("apiKey").value = localStorage.getItem("apca_key") || "";
       document.getElementById("apiSecret").value = localStorage.getItem("apca_secret") || "";
@@ -225,10 +230,10 @@
 
     function getConfig() {
       return {
-        k: localStorage.getItem("apca_key") || "",
-        s: localStorage.getItem("apca_secret") || "",
-        gex: localStorage.getItem("spy_gex") || "",
-        em: localStorage.getItem("spy_em") || ""
+        k: (localStorage.getItem("apca_key") || "").trim(),
+        s: (localStorage.getItem("apca_secret") || "").trim(),
+        gex: (localStorage.getItem("spy_gex") || "").trim(),
+        em: (localStorage.getItem("spy_em") || "").trim()
       };
     }
 
@@ -261,7 +266,7 @@
         if (!res.ok) return { __error: `HTTP ${res.status}` };
         return await res.json();
       } catch (err) {
-        return { __error: err.message || "Network error" };
+        return { __error: err.message || "NetErr" };
       }
     }
 
@@ -536,8 +541,8 @@
       tripsBody.innerHTML = !activeTrips.length
         ? `<tr><td colspan="8" style="color:var(--muted);">No round-trips yet</td></tr>`
         : [...activeTrips].reverse().map(tr => {
-            const inT = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
-            const outT = tr.exitTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
+            const inT = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
+            const outT = tr.exitTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
             return `<tr>
               <td>${inT}</td><td>${outT}</td><td>${tr.holdSec}s</td>
               <td><span class="tag ${tr.optType === "CALL" ? "c" : "p"}">${tr.optType}</span></td>
