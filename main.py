@@ -1,5 +1,4 @@
 import json
-import math
 import os
 import time
 from collections import deque
@@ -12,7 +11,6 @@ from zoneinfo import ZoneInfo
 from alpaca.data.historical.option import OptionHistoricalDataClient
 from alpaca.data.historical.stock import StockHistoricalDataClient
 from alpaca.data.requests import (
-    OptionBarsRequest,
     OptionLatestQuoteRequest,
     OptionSnapshotRequest,
     StockBarsRequest,
@@ -25,29 +23,23 @@ from alpaca.trading.requests import GetOptionContractsRequest, GetOrdersRequest,
 
 
 # ==========================================
-# EASY SETTINGS (Adjust anytime)
+# CAPITAL-PRESERVATION SNIPER SETTINGS
 # ==========================================
-PAPER_MODE = True            # Keep True while collecting paper reps
-UNDERLYING = "SPY"           # SPY on Alpaca
-QTY = 1                      # 1 contract per rep
-SLICE_ARM_PCT = 0.08         # Arm green ratchet at +8%
-BASE_LOCK_PCT = 0.03         # Lock +3% green floor once armed
-DIP_LIMIT_PCT = 0.05         # Resting limit 5% below current bid
-HARD_STOP_PCT = 0.16         # Max loss per trade (-16%)
-DAILY_MAX_LOSS = 5000.0      # High paper ceiling so it keeps firing all session
-MAX_DAILY_LOSSES = 999       # Unlimited reps while paper testing
-LOSS_COOLDOWN_SEC = 20.0     # 20s breather after a loss so it catches the next setup
-WIN_COOLDOWN_SEC = 15.0      # 15s pause after a winning trade
-MAX_SPREAD = 0.03            # Skip if bid-ask spread > $0.03
-ENTRY_START_ET = (9, 45)     # Start looking for entries at 09:45 ET
-ENTRY_CUTOFF_ET = (15, 30)   # No new entries after 15:30 ET
-
-# Optional external feeds via Railway env vars
-HOURLY_GEX_JSON = os.environ.get("HOURLY_GEX_JSON", "")
-EXPECTED_MOVE_PCT = float(os.environ.get("EXPECTED_MOVE_PCT", "0.0") or 0.0)
-CALL_WALL_STRIKE = float(os.environ.get("CALL_WALL_STRIKE", "0.0") or 0.0)
-PUT_WALL_STRIKE = float(os.environ.get("PUT_WALL_STRIKE", "0.0") or 0.0)
-GAMMA_FLIP_LEVEL = float(os.environ.get("GAMMA_FLIP_LEVEL", "0.0") or 0.0)
+PAPER_MODE = True            # Keep True while validating live forward edge
+UNDERLYING = "SPY"           # SPY 0DTE / 1DTE
+QTY = 1                      # 1 contract per sniper shot
+SLICE_ARM_PCT = 0.06         # Arm green ratchet early at +6%
+BASE_LOCK_PCT = 0.02         # Immediately lock +2% floor once armed
+DIP_LIMIT_PCT = 0.04         # Resting limit 4% below current bid
+HARD_STOP_PCT = 0.10         # Tight -10% max loss per trade (live to fight again)
+DAILY_MAX_LOSS = 120.0       # Hard daily loss circuit breaker (-$120)
+MAX_CONSEC_LOSSES = 3        # Pause 10m if 3 losses hit in a row
+LOSS_COOLDOWN_SEC = 90.0     # 90s reset after a single loss
+STREAK_COOLDOWN_SEC = 600.0  # 10m reset after 3 consecutive losses
+WIN_COOLDOWN_SEC = 20.0      # 20s breather after a win
+MAX_SPREAD = 0.03            # Strict $0.03 max bid-ask spread
+ENTRY_START_ET = (9, 45)     # Skip chaotic open
+ENTRY_CUTOFF_ET = (15, 30)   # Hard 3:30 PM ET cutoff
 
 STATE_FILE = Path("bot_state.json")
 JOURNAL_FILE = Path("trade_journal.json")
@@ -68,57 +60,6 @@ class Tick:
 
 
 @dataclass
-class ConfluenceSnapshot:
-    timestamp_et: str
-    spy_spot: float
-    option_symbol: str
-    option_bid: float
-    option_ask: float
-    option_mid: float
-    option_spread: float
-    option_flush_pct: float
-    option_hook_pct: float
-    option_volume_1m: int
-    option_volume_day: int
-    zero_dte_nearby_vol: int
-    zero_dte_call_vol: int
-    zero_dte_put_vol: int
-    zero_dte_cp_vol_ratio: Optional[float]
-    option_iv: Optional[float]
-    option_delta: Optional[float]
-    option_gamma: Optional[float]
-    option_theta: Optional[float]
-    option_vega: Optional[float]
-    ema_9: float
-    ema_13: float
-    ema_9_13_diff: float
-    vwap: float
-    vwap_dist_pct: float
-    retrace_pct: float
-    atr_14: float
-    atr_speed_pct: float
-    atr_rolling_over: bool
-    candle_body: float
-    candle_upper_wick: float
-    candle_lower_wick: float
-    wick_to_body_ratio: float
-    candle_shrink_ratio: float
-    market_regime_guess: str
-    vix_fix_regular: float
-    vix_fix_rolling_over: bool
-    vix_fix_atr_rollover_together: bool
-    vix_spot: Optional[float]
-    fear_greed_proxy: float
-    both_sides_driving: bool
-    expected_move_pct: float
-    hourly_gex: Optional[float]
-    gex_regime: str
-    call_wall: Optional[float]
-    put_wall: Optional[float]
-    gamma_flip: Optional[float]
-
-
-@dataclass
 class Lot:
     symbol: str
     side_label: str
@@ -132,7 +73,7 @@ class Lot:
     entry_confluence: Optional[dict] = None
 
 
-class AlpacaHandsOffScalper:
+class AlpacaSniperBot:
     def __init__(self, api_key: str, secret_key: str, paper: bool = True):
         self.trading = TradingClient(api_key, secret_key, paper=paper)
         self.opt_data = OptionHistoricalDataClient(api_key, secret_key)
@@ -150,6 +91,7 @@ class AlpacaHandsOffScalper:
 
         self.realized_pnl: float = 0.0
         self.daily_losses: int = 0
+        self.consec_losses: int = 0
         self.slices_won: int = 0
         self.last_exit_ts: float = 0.0
         self.last_loss_ts: float = 0.0
@@ -161,25 +103,8 @@ class AlpacaHandsOffScalper:
         self._last_hook_pct: float = 0.0
         self._cached_bars_ts: float = 0.0
         self._cached_spy_bars: list[dict] = []
-        self._cached_vix_ts: float = 0.0
-        self._cached_vix: Optional[float] = None
-        self._cached_0dte_ts: float = 0.0
-        self._cached_0dte_vol: dict = {"total": 0, "calls": 0, "puts": 0, "cp_ratio": None, "opt_1m": 0, "opt_day": 0}
-        self._gex_by_hour: dict[str, float] = self._parse_hourly_gex(HOURLY_GEX_JSON)
 
         self._sync_startup_state()
-
-    @staticmethod
-    def _parse_hourly_gex(raw: str) -> dict[str, float]:
-        if not raw:
-            return {}
-        try:
-            parsed = json.loads(raw)
-            if isinstance(parsed, dict):
-                return {str(k): float(v) for k, v in parsed.items()}
-        except Exception:
-            pass
-        return {}
 
     @staticmethod
     def _tick_px(px: float) -> float:
@@ -214,13 +139,10 @@ class AlpacaHandsOffScalper:
     def _atr_series(highs: list[float], lows: list[float], closes: list[float], period: int = 14) -> list[float]:
         if len(closes) < 2:
             return []
-        trs = []
-        for i in range(1, len(closes)):
-            trs.append(max(
-                highs[i] - lows[i],
-                abs(highs[i] - closes[i - 1]),
-                abs(lows[i] - closes[i - 1]),
-            ))
+        trs = [
+            max(highs[i] - lows[i], abs(highs[i] - closes[i - 1]), abs(lows[i] - closes[i - 1]))
+            for i in range(1, len(closes))
+        ]
         out = []
         for i in range(len(trs)):
             start = max(0, i - period + 1)
@@ -240,6 +162,7 @@ class AlpacaHandsOffScalper:
             "date_et": self._today_et_str(),
             "realized_pnl": round(self.realized_pnl, 2),
             "daily_losses": self.daily_losses,
+            "consec_losses": self.consec_losses,
             "slices_won": self.slices_won,
             "active_side": self.active_side.value,
         }
@@ -248,17 +171,9 @@ class AlpacaHandsOffScalper:
         except Exception:
             pass
 
-    def _write_telemetry(self, snap: dict) -> None:
-        try:
-            TELEMETRY_FILE.write_text(json.dumps(snap, indent=2))
-        except Exception:
-            pass
-
     def _append_journal(self, record: dict) -> None:
         try:
-            existing = []
-            if JOURNAL_FILE.exists():
-                existing = json.loads(JOURNAL_FILE.read_text())
+            existing = json.loads(JOURNAL_FILE.read_text()) if JOURNAL_FILE.exists() else []
             existing.append(record)
             JOURNAL_FILE.write_text(json.dumps(existing[-500:], indent=2))
         except Exception:
@@ -273,6 +188,7 @@ class AlpacaHandsOffScalper:
                 if saved.get("date_et") == today_str:
                     self.realized_pnl = float(saved.get("realized_pnl", 0.0))
                     self.daily_losses = int(saved.get("daily_losses", 0))
+                    self.consec_losses = int(saved.get("consec_losses", 0))
                     self.slices_won = int(saved.get("slices_won", 0))
                     side_val = str(saved.get("active_side", "call")).lower()
                     self.active_side = ContractType.PUT if side_val == "put" else ContractType.CALL
@@ -357,7 +273,7 @@ class AlpacaHandsOffScalper:
                         peaked_price=max(avg_entry, cur_px),
                         lowest_price=min(avg_entry, cur_px),
                     )
-                    print(f"[ADOPTED] Open position on startup: {sym} qty={qty} entry={avg_entry:.2f}")
+                    print(f"[ADOPTED] Open position: {sym} qty={qty} entry={avg_entry:.2f}")
                     break
         except Exception as e:
             print(f"[SYNC-WARN] Position sync error: {e}")
@@ -365,7 +281,7 @@ class AlpacaHandsOffScalper:
         self._save_state()
         print(
             f"[STARTUP-SYNC] Date={today_str} | DayPnL={self.realized_pnl:+.2f} | "
-            f"Losses={self.daily_losses} | Wins={self.slices_won}"
+            f"Wins={self.slices_won} | Losses={self.daily_losses}"
         )
 
     def _get_spot(self) -> float:
@@ -373,96 +289,9 @@ class AlpacaHandsOffScalper:
         res = self.stk_data.get_stock_latest_trade(req)
         return float(res[UNDERLYING].price)
 
-    def _get_option_greeks(self, sym: str) -> dict:
-        out = {"iv": None, "delta": None, "gamma": None, "theta": None, "vega": None, "day_vol": 0}
-        try:
-            snap = self.opt_data.get_option_snapshot(OptionSnapshotRequest(symbol_or_symbols=sym)).get(sym)
-            if snap:
-                if getattr(snap, "implied_volatility", None) is not None:
-                    out["iv"] = round(float(snap.implied_volatility) * 100.0, 2)
-                g = getattr(snap, "greeks", None)
-                if g:
-                    if getattr(g, "delta", None) is not None:
-                        out["delta"] = round(float(g.delta), 3)
-                    if getattr(g, "gamma", None) is not None:
-                        out["gamma"] = round(float(g.gamma), 4)
-                    if getattr(g, "theta", None) is not None:
-                        out["theta"] = round(float(g.theta), 4)
-                    if getattr(g, "vega", None) is not None:
-                        out["vega"] = round(float(g.vega), 4)
-                db = getattr(snap, "daily_bar", None)
-                if db and getattr(db, "volume", None) is not None:
-                    out["day_vol"] = int(float(db.volume))
-        except Exception:
-            pass
-        return out
-
-    def _get_0dte_volume_stats(self, spot: float, active_sym: Optional[str]) -> dict:
-        now = time.monotonic()
-        if (now - self._cached_0dte_ts) < 25.0:
-            return self._cached_0dte_vol
-        stats = {"total": 0, "calls": 0, "puts": 0, "cp_ratio": None, "opt_1m": 0, "opt_day": 0}
-        try:
-            today = datetime.now(ET).date()
-            req = GetOptionContractsRequest(
-                underlying_symbols=[UNDERLYING],
-                status=AssetStatus.ACTIVE,
-                expiration_date_gte=today,
-                expiration_date_lte=today,
-                strike_price_gte=str(round(spot - 4, 2)),
-                strike_price_lte=str(round(spot + 4, 2)),
-                limit=40,
-            )
-            contracts = self.trading.get_option_contracts(req).option_contracts or []
-            syms = [c.symbol for c in contracts[:24]]
-            if active_sym and active_sym not in syms:
-                syms.append(active_sym)
-            if syms:
-                snaps = self.opt_data.get_option_snapshot(OptionSnapshotRequest(symbol_or_symbols=syms)) or {}
-                c_vol = 0
-                p_vol = 0
-                for s_name, s_obj in snaps.items():
-                    db = getattr(s_obj, "daily_bar", None)
-                    mb = getattr(s_obj, "minute_bar", None)
-                    v_day = int(float(getattr(db, "volume", 0) or 0))
-                    v_1m = int(float(getattr(mb, "volume", 0) or 0))
-                    if "P" in s_name[-9:]:
-                        p_vol += v_day
-                    else:
-                        c_vol += v_day
-                    if active_sym and s_name == active_sym:
-                        stats["opt_1m"] = v_1m
-                        stats["opt_day"] = v_day
-                tot = c_vol + p_vol
-                stats["total"] = tot
-                stats["calls"] = c_vol
-                stats["puts"] = p_vol
-                stats["cp_ratio"] = round(c_vol / p_vol, 2) if p_vol > 0 else None
-            self._cached_0dte_vol = stats
-            self._cached_0dte_ts = now
-        except Exception:
-            pass
-        return self._cached_0dte_vol
-
-    def _get_vix_optional(self) -> Optional[float]:
-        now = time.monotonic()
-        if (now - self._cached_vix_ts) < 30.0 and self._cached_vix is not None:
-            return self._cached_vix
-        for sym in ("VIXY", "VIX"):
-            try:
-                req = StockLatestTradeRequest(symbol_or_symbols=sym)
-                res = self.stk_data.get_stock_latest_trade(req)
-                if sym in res and res[sym].price:
-                    self._cached_vix = round(float(res[sym].price), 2)
-                    self._cached_vix_ts = now
-                    return self._cached_vix
-            except Exception:
-                continue
-        return self._cached_vix
-
     def _get_spy_1m_bars(self) -> list[dict]:
         now = time.monotonic()
-        if self._cached_spy_bars and (now - self._cached_bars_ts) < 10.0:
+        if self._cached_spy_bars and (now - self._cached_bars_ts) < 12.0:
             return self._cached_spy_bars
         try:
             start_et = datetime.now(ET).replace(hour=9, minute=30, second=0, microsecond=0)
@@ -475,13 +304,7 @@ class AlpacaHandsOffScalper:
             )
             bars = self.stk_data.get_stock_bars(req).data.get(UNDERLYING, [])
             parsed = [
-                {
-                    "o": float(b.open),
-                    "h": float(b.high),
-                    "l": float(b.low),
-                    "c": float(b.close),
-                    "v": float(b.volume),
-                }
+                {"o": float(b.open), "h": float(b.high), "l": float(b.low), "c": float(b.close), "v": float(b.volume)}
                 for b in bars
             ]
             if parsed:
@@ -491,36 +314,32 @@ class AlpacaHandsOffScalper:
             pass
         return self._cached_spy_bars
 
-    def _capture_confluence(self, tick: Tick) -> dict:
-        now_et = datetime.now(ET)
-        hour_key = now_et.strftime("%H:00")
-        gex_val = self._gex_by_hour.get(hour_key)
-        if gex_val is None:
-            gex_regime = "UNSET"
-        elif gex_val > 0:
-            gex_regime = "POSITIVE_PIN"
-        elif gex_val < 0:
-            gex_regime = "NEGATIVE_ACCEL"
-        else:
-            gex_regime = "NEUTRAL"
-
+    def _evaluate_sniper_confluence(self, tick: Tick) -> tuple[bool, dict]:
+        bars = self._get_spy_1m_bars()
         spot = tick.last
         try:
             spot = self._get_spot()
         except Exception:
             pass
 
-        greeks = self._get_option_greeks(self.symbol) if self.symbol else {}
-        vol_0dte = self._get_0dte_volume_stats(spot, self.symbol)
+        greeks = {"iv": None, "delta": None, "gamma": None, "theta": None}
+        if self.symbol:
+            try:
+                snap = self.opt_data.get_option_snapshot(OptionSnapshotRequest(symbol_or_symbols=self.symbol)).get(self.symbol)
+                if snap:
+                    if getattr(snap, "implied_volatility", None) is not None:
+                        greeks["iv"] = round(float(snap.implied_volatility) * 100.0, 2)
+                    g = getattr(snap, "greeks", None)
+                    if g:
+                        greeks["delta"] = round(float(getattr(g, "delta", 0) or 0), 3)
+                        greeks["gamma"] = round(float(getattr(g, "gamma", 0) or 0), 4)
+                        greeks["theta"] = round(float(getattr(g, "theta", 0) or 0), 4)
+            except Exception:
+                pass
 
-        bars = self._get_spy_1m_bars()
-        ema_9 = ema_13 = vwap = vwap_dist_pct = retrace_pct = atr_14 = atr_speed_pct = candle_shrink = 0.0
-        c_body = c_uwick = c_lwick = wick_body_ratio = 0.0
-        vix_fix_reg = 0.0
-        vix_fix_rolling_over = False
-        atr_rolling_over = False
-        both_driving = False
-        regime_guess = "SCANNING"
+        ema_9 = ema_13 = vwap = atr_14 = atr_speed_pct = candle_shrink = vix_fix = 0.0
+        vf_roll = atr_roll = both_roll = False
+        ema_aligned = False
 
         if len(bars) >= 16:
             closes = [b["c"] for b in bars]
@@ -530,107 +349,60 @@ class AlpacaHandsOffScalper:
 
             ema_9 = self._ema(closes[-25:], 9)
             ema_13 = self._ema(closes[-25:], 13)
-
             cum_pv = sum(((bars[i]["h"] + bars[i]["l"] + bars[i]["c"]) / 3.0) * vols[i] for i in range(len(bars)))
-            cum_v = sum(vols)
-            vwap = cum_pv / cum_v if cum_v > 0 else spot
-            vwap_dist_pct = ((spot - vwap) / vwap) * 100.0 if vwap > 0 else 0.0
-
-            sw_hi = max(highs[-12:])
-            sw_lo = min(lows[-12:])
-            sw_rng = max(0.01, sw_hi - sw_lo)
-            retrace_pct = ((spot - sw_lo) / sw_rng) * 100.0
-
-            last_b = bars[-1]
-            c_body = abs(last_b["c"] - last_b["o"])
-            c_uwick = max(0.0, last_b["h"] - max(last_b["o"], last_b["c"]))
-            c_lwick = max(0.0, min(last_b["o"], last_b["c"]) - last_b["l"])
-            wick_body_ratio = (c_uwick + c_lwick) / max(0.005, c_body)
+            vwap = cum_pv / max(1.0, sum(vols))
 
             atr_series = self._atr_series(highs, lows, closes, 14)
             atr_14 = atr_series[-1] if atr_series else 0.0
             prev_atr = atr_series[-2] if len(atr_series) >= 2 else atr_14
-            if prev_atr > 0:
-                atr_speed_pct = ((atr_14 - prev_atr) / prev_atr) * 100.0
+            atr_speed_pct = ((atr_14 - prev_atr) / prev_atr) * 100.0 if prev_atr > 0 else 0.0
             if len(atr_series) >= 3:
-                atr_rolling_over = (atr_series[-1] < atr_series[-2]) and (atr_series[-2] >= atr_series[-3] * 0.995)
-
-            recent_ranges = [max(0.005, abs(bars[i]["c"] - bars[i]["o"])) for i in range(len(bars) - 2, len(bars))]
-            prior_ranges = [max(0.005, abs(bars[i]["c"] - bars[i]["o"])) for i in range(max(0, len(bars) - 6), len(bars) - 2)]
-            avg_rec = sum(recent_ranges) / len(recent_ranges)
-            avg_pri = sum(prior_ranges) / len(prior_ranges) if prior_ranges else avg_rec
-            candle_shrink = (avg_rec / avg_pri) if avg_pri > 0 else 1.0
+                atr_roll = (atr_series[-1] < atr_series[-2]) and (atr_series[-2] >= atr_series[-3] * 0.995)
 
             vf_series = self._wvf_series(closes, lows, 22)
-            vix_fix_reg = vf_series[-1] if vf_series else 0.0
+            vix_fix = vf_series[-1] if vf_series else 0.0
             if len(vf_series) >= 3:
-                vix_fix_rolling_over = (vf_series[-1] < vf_series[-2]) and (vf_series[-2] >= vf_series[-3] * 0.995)
+                vf_roll = (vf_series[-1] < vf_series[-2]) and (vf_series[-2] >= vf_series[-3] * 0.995)
 
-            both_driving = (closes[-1] > closes[-2]) and (ema_9 >= ema_13)
+            both_roll = bool(vf_roll and atr_roll)
 
-            if vix_fix_rolling_over and atr_rolling_over:
-                regime_guess = "VF_ATR_ROLLOVER"
-            elif candle_shrink < 0.65 and abs(atr_speed_pct) < 8.0:
-                regime_guess = "PAUSE_OR_COMPRESSION"
-            elif abs(atr_speed_pct) >= 12.0 and abs(closes[-1] - closes[-3]) / max(0.01, closes[-3]) >= 0.0012:
-                regime_guess = "EXPANSION_CONTINUATION"
-            elif vix_fix_reg >= 80.0 and closes[-1] > closes[-2]:
-                regime_guess = "TURNAROUND_REVERSAL"
+            rec_b = sum(max(0.005, abs(bars[i]["c"] - bars[i]["o"])) for i in range(len(bars) - 2, len(bars))) / 2.0
+            pri_b = sum(max(0.005, abs(bars[i]["c"] - bars[i]["o"])) for i in range(max(0, len(bars) - 6), len(bars) - 2)) / 4.0
+            candle_shrink = (rec_b / pri_b) if pri_b > 0 else 1.0
+
+            if self.active_side == ContractType.CALL:
+                ema_aligned = (ema_9 >= ema_13) or (spot > vwap) or both_roll
             else:
-                regime_guess = "CHOP_ROTATION"
+                ema_aligned = (ema_9 <= ema_13) or (spot < vwap) or both_roll
 
-        snap = ConfluenceSnapshot(
-            timestamp_et=now_et.strftime("%H:%M:%S"),
-            spy_spot=round(spot, 2),
-            option_symbol=self.symbol or "",
-            option_bid=round(tick.bid, 2),
-            option_ask=round(tick.ask, 2),
-            option_mid=round(tick.last, 2),
-            option_spread=round(tick.spread, 3),
-            option_flush_pct=round(self._last_flush_pct * 100.0, 2),
-            option_hook_pct=round(self._last_hook_pct * 100.0, 2),
-            option_volume_1m=vol_0dte["opt_1m"],
-            option_volume_day=vol_0dte["opt_day"] or int(greeks.get("day_vol") or 0),
-            zero_dte_nearby_vol=vol_0dte["total"],
-            zero_dte_call_vol=vol_0dte["calls"],
-            zero_dte_put_vol=vol_0dte["puts"],
-            zero_dte_cp_vol_ratio=vol_0dte["cp_ratio"],
-            option_iv=greeks.get("iv"),
-            option_delta=greeks.get("delta"),
-            option_gamma=greeks.get("gamma"),
-            option_theta=greeks.get("theta"),
-            option_vega=greeks.get("vega"),
-            ema_9=round(ema_9, 2),
-            ema_13=round(ema_13, 2),
-            ema_9_13_diff=round(ema_9 - ema_13, 3),
-            vwap=round(vwap, 2),
-            vwap_dist_pct=round(vwap_dist_pct, 3),
-            retrace_pct=round(retrace_pct, 1),
-            atr_14=round(atr_14, 3),
-            atr_speed_pct=round(atr_speed_pct, 2),
-            atr_rolling_over=atr_rolling_over,
-            candle_body=round(c_body, 3),
-            candle_upper_wick=round(c_uwick, 3),
-            candle_lower_wick=round(c_lwick, 3),
-            wick_to_body_ratio=round(wick_body_ratio, 2),
-            candle_shrink_ratio=round(candle_shrink, 2),
-            market_regime_guess=regime_guess,
-            vix_fix_regular=round(vix_fix_reg, 1),
-            vix_fix_rolling_over=vix_fix_rolling_over,
-            vix_fix_atr_rollover_together=bool(vix_fix_rolling_over and atr_rolling_over),
-            vix_spot=self._get_vix_optional(),
-            fear_greed_proxy=round(min(100.0, max(0.0, 50.0 + vwap_dist_pct * 35.0)), 1),
-            both_sides_driving=both_driving,
-            expected_move_pct=EXPECTED_MOVE_PCT,
-            hourly_gex=gex_val,
-            gex_regime=gex_regime,
-            call_wall=CALL_WALL_STRIKE or None,
-            put_wall=PUT_WALL_STRIKE or None,
-            gamma_flip=GAMMA_FLIP_LEVEL or None,
-        )
-        data = asdict(snap)
-        self._write_telemetry(data)
-        return data
+        # Avoid entering into pure dead-chop (tiny ATR or unaligned trend without rollover)
+        sniper_ok = (atr_14 >= 0.25) and (ema_aligned or vix_fix >= 65.0)
+
+        meta = {
+            "timestamp_et": datetime.now(ET).strftime("%H:%M:%S"),
+            "spy_spot": round(spot, 2),
+            "option_mid": round(tick.last, 2),
+            "option_spread": round(tick.spread, 3),
+            "flush_pct": round(self._last_flush_pct * 100.0, 2),
+            "hook_pct": round(self._last_hook_pct * 100.0, 2),
+            "ema_9": round(ema_9, 2),
+            "ema_13": round(ema_13, 2),
+            "vwap": round(vwap, 2),
+            "atr_14": round(atr_14, 3),
+            "atr_speed_pct": round(atr_speed_pct, 2),
+            "candle_shrink": round(candle_shrink, 2),
+            "vix_fix": round(vix_fix, 1),
+            "vf_atr_rollover": both_roll,
+            "iv": greeks["iv"],
+            "delta": greeks["delta"],
+            "gamma": greeks["gamma"],
+            "theta": greeks["theta"],
+        }
+        try:
+            TELEMETRY_FILE.write_text(json.dumps(meta, indent=2))
+        except Exception:
+            pass
+        return sniper_ok, meta
 
     def _pick_best_contract(self, ctype: ContractType) -> Optional[str]:
         spot = self._get_spot()
@@ -643,8 +415,8 @@ class AlpacaHandsOffScalper:
             expiration_date_gte=today,
             expiration_date_lte=max_exp,
             type=ctype,
-            strike_price_gte=str(round(spot - 3, 2)),
-            strike_price_lte=str(round(spot + 3, 2)),
+            strike_price_gte=str(round(spot - 2, 2)),
+            strike_price_lte=str(round(spot + 2, 2)),
             limit=20,
         )
         contracts = self.trading.get_option_contracts(req).option_contracts or []
@@ -664,8 +436,8 @@ class AlpacaHandsOffScalper:
             bid, ask = float(q.bid_price), float(q.ask_price)
             mid = (bid + ask) / 2.0
             spread = ask - bid
-            if 0.65 <= mid <= 2.30 and spread <= MAX_SPREAD:
-                score = spread + abs(mid - 1.25) * 0.02
+            if 0.80 <= mid <= 2.40 and spread <= MAX_SPREAD:
+                score = spread + abs(mid - 1.40) * 0.02
                 if score < best_score:
                     best_score = score
                     best_sym = sym
@@ -698,7 +470,7 @@ class AlpacaHandsOffScalper:
     def _detect_flush_stall(self, t: Tick, now: float) -> bool:
         while self.tape and (now - self.tape[0].ts) > 45.0:
             self.tape.popleft()
-        if len(self.tape) < 7:
+        if len(self.tape) < 8:
             return False
 
         recent = list(self.tape)
@@ -708,15 +480,14 @@ class AlpacaHandsOffScalper:
             return False
 
         flush_pct = (hi - lo) / hi
-        if flush_pct < 0.065:
+        if flush_pct < 0.07:
             return False
 
         last_lo_ts = max(x.ts for x in recent if x.last <= lo + 1e-9)
         age_of_low = now - last_lo_ts
         hook_pct = (t.last - lo) / lo
 
-        hooked_up = (0.008 < hook_pct <= 0.045)
-        if age_of_low >= 3.0 and hooked_up:
+        if age_of_low >= 3.5 and (0.010 < hook_pct <= 0.042):
             self._last_flush_pct = flush_pct
             self._last_hook_pct = hook_pct
             return True
@@ -725,9 +496,9 @@ class AlpacaHandsOffScalper:
     def _ratchet_floor(self, peak_gain: float) -> Optional[float]:
         if peak_gain < SLICE_ARM_PCT:
             return None
-        steps = int((peak_gain - SLICE_ARM_PCT) // 0.05)
-        floor = BASE_LOCK_PCT + steps * 0.04
-        return min(floor, peak_gain - 0.02)
+        steps = int((peak_gain - SLICE_ARM_PCT) // 0.04)
+        floor = BASE_LOCK_PCT + steps * 0.035
+        return min(floor, peak_gain - 0.015)
 
     def _close_position(self, t: Tick, reason: str) -> None:
         if not self.lot:
@@ -753,16 +524,19 @@ class AlpacaHandsOffScalper:
         self.last_exit_ts = t.ts
         peak_pct = round(((lot.peaked_price - lot.entry_price) / lot.entry_price) * 100.0, 2)
         mae_pct = round(((lot.lowest_price - lot.entry_price) / lot.entry_price) * 100.0, 2)
-        realized_rr = round(peak_pct / (HARD_STOP_PCT * 100.0), 2)
 
         if pnl > 0:
             self.slices_won += 1
+            self.consec_losses = 0
             self.active_side = ContractType.PUT if self.active_side == ContractType.CALL else ContractType.CALL
             self.symbol = None
             self.tape.clear()
         elif pnl < -0.01:
             self.daily_losses += 1
+            self.consec_losses += 1
             self.last_loss_ts = t.ts
+            self.active_side = ContractType.PUT if self.active_side == ContractType.CALL else ContractType.CALL
+            self.symbol = None
             self.tape.clear()
 
         self._save_state()
@@ -777,7 +551,6 @@ class AlpacaHandsOffScalper:
             "exit_px": round(actual_exit_px, 2),
             "peak_gain_pct": peak_pct,
             "max_drawdown_pct": mae_pct,
-            "peak_rr_vs_stop": realized_rr,
             "pnl": round(pnl, 2),
             "outcome": "WIN" if pnl > 0 else "LOSS",
             "exit_reason": reason,
@@ -785,13 +558,13 @@ class AlpacaHandsOffScalper:
         })
         print(
             f"[EXIT:{reason}] {lot.symbol} in={lot.entry_price:.2f} out={actual_exit_px:.2f} "
-            f"pnl={pnl:+.2f} peak={peak_pct:+.1f}% mae={mae_pct:+.1f}% | day={self.realized_pnl:+.2f}"
+            f"pnl={pnl:+.2f} | day={self.realized_pnl:+.2f} W={self.slices_won} L={self.daily_losses}"
         )
 
     def run(self) -> None:
         print(
-            f"Starting Alpaca Hands-Off Scalper | Paper={PAPER_MODE} | Underlying={UNDERLYING} | "
-            f"HighRepMode=ON | LossCooldown={int(LOSS_COOLDOWN_SEC)}s"
+            f"Starting Capital-Preservation Sniper | Paper={PAPER_MODE} | "
+            f"Stop=-{int(HARD_STOP_PCT*100)}% | Arm=+{int(SLICE_ARM_PCT*100)}% | DayCap=-${int(DAILY_MAX_LOSS)}"
         )
         self._save_state()
 
@@ -800,17 +573,14 @@ class AlpacaHandsOffScalper:
             try:
                 now = time.monotonic()
 
-                if self.realized_pnl <= -abs(DAILY_MAX_LOSS) or self.daily_losses >= MAX_DAILY_LOSSES:
+                if self.realized_pnl <= -abs(DAILY_MAX_LOSS):
                     self._save_state()
-                    print(
-                        f"[STOP] Paper ceiling reached (pnl={self.realized_pnl:+.2f}, "
-                        f"losses={self.daily_losses}). Sleeping 60s..."
-                    )
+                    print(f"[PROTECT] Daily loss cap hit ({self.realized_pnl:+.2f}). Standing down 60s...")
                     time.sleep(60.0)
                     continue
 
                 if not self.lot and not self.pending_buy_id:
-                    if not self.symbol or (now - self.last_contract_refresh) > 120.0:
+                    if not self.symbol or (now - self.last_contract_refresh) > 90.0:
                         picked = self._pick_best_contract(self.active_side)
                         if picked and picked != self.symbol:
                             self.symbol = picked
@@ -835,9 +605,6 @@ class AlpacaHandsOffScalper:
                     self.last_move_ts = now
                 frozen_sec = now - self.last_move_ts
 
-                if int(now * 2) % 10 == 0:
-                    self._capture_confluence(tick)
-
                 if self.pending_buy_id and self.pending_buy_px is not None:
                     order = self.trading.get_order_by_id(self.pending_buy_id)
                     status = str(getattr(order, "status", "")).lower()
@@ -854,12 +621,12 @@ class AlpacaHandsOffScalper:
                             lowest_price=fill_px,
                             entry_confluence=self.pending_confluence,
                         )
-                        print(f"[FILLED] {self.symbol} qty={QTY} @ {fill_px:.2f} | conf={json.dumps(self.pending_confluence)}")
+                        print(f"[FILLED] {self.symbol} @ {fill_px:.2f}")
                         self.pending_buy_id = None
                         self.pending_buy_px = None
                         self.pending_confluence = None
                         self._save_state()
-                    elif (now - self.pending_buy_ts) > 20.0:
+                    elif (now - self.pending_buy_ts) > 15.0:
                         self._cancel_safe(self.pending_buy_id)
                         self.pending_buy_id = None
                         self.pending_buy_px = None
@@ -880,36 +647,39 @@ class AlpacaHandsOffScalper:
                         self._close_position(tick, f"ratchet_{self.lot.ratchet_floor_pct:.0%}")
                     elif loss >= HARD_STOP_PCT:
                         self._close_position(tick, "hard_stop")
-                    elif (self.lot.peaked_price > self.lot.entry_price and frozen_sec >= 2.0) or (now - self.lot.opened_ts) >= 75.0:
+                    elif (self.lot.peaked_price > self.lot.entry_price and frozen_sec >= 2.0) or (now - self.lot.opened_ts) >= 65.0:
                         self._close_position(tick, "stall_or_timeout")
 
                 else:
-                    in_loss_cooldown = self.last_loss_ts > 0 and (now - self.last_loss_ts) < LOSS_COOLDOWN_SEC
-                    in_win_cooldown = (now - self.last_exit_ts) < WIN_COOLDOWN_SEC
+                    req_cd = STREAK_COOLDOWN_SEC if self.consec_losses >= MAX_CONSEC_LOSSES else LOSS_COOLDOWN_SEC
+                    in_loss_cd = self.last_loss_ts > 0 and (now - self.last_loss_ts) < req_cd
+                    in_win_cd = (now - self.last_exit_ts) < WIN_COOLDOWN_SEC
 
                     if (
                         self._in_entry_window()
-                        and not in_loss_cooldown
-                        and not in_win_cooldown
+                        and not in_loss_cd
+                        and not in_win_cd
                         and tick.spread <= MAX_SPREAD
                         and self._detect_flush_stall(tick, now)
                     ):
-                        buy_px = self._tick_px(tick.bid * (1.0 - DIP_LIMIT_PCT))
-                        self.pending_buy_px = buy_px
-                        self.pending_buy_ts = now
-                        self.pending_confluence = self._capture_confluence(tick)
-                        self.pending_buy_id = self._submit_limit(self.symbol, OrderSide.BUY, QTY, buy_px)
-                        print(f"[STAGED] Limit Buy {self.symbol} @ {buy_px:.2f} (bid={tick.bid:.2f})")
+                        sniper_ok, meta = self._evaluate_sniper_confluence(tick)
+                        if sniper_ok:
+                            buy_px = self._tick_px(tick.bid * (1.0 - DIP_LIMIT_PCT))
+                            self.pending_buy_px = buy_px
+                            self.pending_buy_ts = now
+                            self.pending_confluence = meta
+                            self.pending_buy_id = self._submit_limit(self.symbol, OrderSide.BUY, QTY, buy_px)
+                            print(f"[SNIPER-STAGED] {self.symbol} @ {buy_px:.2f} (bid={tick.bid:.2f})")
 
             except Exception as e:
                 print(f"[WARN] {e}")
                 time.sleep(1.0)
 
-            time.sleep(max(0.05, 0.4 - (time.monotonic() - t0)))
+            time.sleep(max(0.05, 0.45 - (time.monotonic() - t0)))
 
 
 if __name__ == "__main__":
-    bot = AlpacaHandsOffScalper(
+    bot = AlpacaSniperBot(
         api_key=os.environ["APCA_API_KEY_ID"],
         secret_key=os.environ["APCA_API_SECRET_KEY"],
         paper=PAPER_MODE,
