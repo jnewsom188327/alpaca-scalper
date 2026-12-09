@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPY &amp; 0DTE All-Data Sniper Workstation</title>
+  <title>SPY 0DTE Sniper Workstation</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -38,10 +38,11 @@
       background: var(--bg);
       color: var(--text);
       padding: 14px;
-      max-width: 1520px;
+      max-width: 1460px;
       margin: 0 auto;
     }
 
+    /* Header & Verdict Banner */
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -49,58 +50,84 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 11px 16px;
+      padding: 12px 16px;
       margin-bottom: 10px;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 12px;
     }
 
     .dot {
-      width: 9px;
-      height: 9px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: var(--green);
       box-shadow: 0 0 12px var(--green);
+      flex-shrink: 0;
     }
 
     .brand h1 {
-      font-size: 1rem;
+      font-size: 1.02rem;
       font-weight: 800;
       letter-spacing: -0.01em;
     }
 
     .brand p {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: var(--muted);
       margin-top: 2px;
+    }
+
+    .verdict-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .verdict {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 7px;
+      letter-spacing: 0.03em;
+      background: var(--panel-2);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .verdict.go {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: rgba(0, 230, 118, 0.4);
     }
 
     .pill {
       font-size: 0.71rem;
       font-weight: 700;
-      padding: 5px 12px;
+      padding: 6px 12px;
       border-radius: 999px;
       background: var(--green-bg);
       color: var(--green);
       border: 1px solid rgba(0, 230, 118, 0.35);
     }
 
-    .pill.err {
-      background: var(--red-bg);
-      color: var(--red);
-      border-color: rgba(255, 61, 87, 0.4);
+    .pill.warn {
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--amber);
+      border-color: rgba(251, 191, 36, 0.4);
     }
 
+    /* Clean 3-Input Bar */
     .cfg {
       display: grid;
-      grid-template-columns: 1fr 1fr 155px 115px 115px 115px 115px auto;
-      gap: 7px;
+      grid-template-columns: 1fr 1fr 220px auto;
+      gap: 8px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -108,16 +135,7 @@
       margin-bottom: 10px;
     }
 
-    @media (max-width: 1180px) {
-      .cfg {
-        grid-template-columns: repeat(4, 1fr);
-      }
-      .cfg button {
-        grid-column: span 4;
-      }
-    }
-
-    @media (max-width: 640px) {
+    @media (max-width: 860px) {
       .cfg {
         grid-template-columns: 1fr 1fr;
       }
@@ -130,9 +148,9 @@
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 7px 9px;
+      padding: 8px 10px;
       border-radius: 6px;
-      font-size: 0.76rem;
+      font-size: 0.79rem;
       outline: none;
       width: 100%;
     }
@@ -145,13 +163,14 @@
       background: var(--cyan);
       color: #030712;
       border: none;
-      padding: 7px 14px;
+      padding: 8px 18px;
       border-radius: 6px;
       font-weight: 800;
-      font-size: 0.76rem;
+      font-size: 0.79rem;
       cursor: pointer;
     }
 
+    /* Primary Decision & Risk Strip */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -159,24 +178,21 @@
       margin-bottom: 9px;
     }
 
-    .telemetry-grid {
+    .sig-grid {
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 8px;
       margin-bottom: 10px;
     }
 
-    @media (max-width: 1260px) {
-      .kpi-grid {
+    @media (max-width: 1120px) {
+      .kpi-grid, .sig-grid {
         grid-template-columns: repeat(3, 1fr);
-      }
-      .telemetry-grid {
-        grid-template-columns: repeat(4, 1fr);
       }
     }
 
-    @media (max-width: 640px) {
-      .kpi-grid, .telemetry-grid {
+    @media (max-width: 600px) {
+      .kpi-grid, .sig-grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
@@ -185,18 +201,18 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 10px 12px;
+      padding: 11px 13px;
     }
 
-    .tcard {
+    .scard {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 9px 11px;
     }
 
     .lbl {
-      font-size: 0.63rem;
+      font-size: 0.64rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -204,27 +220,28 @@
     }
 
     .val {
-      font-size: 1.22rem;
+      font-size: 1.28rem;
       font-weight: 800;
       margin-top: 3px;
     }
 
-    .tval {
-      font-size: 0.88rem;
+    .sval {
+      font-size: 0.92rem;
       font-weight: 800;
       margin-top: 2px;
     }
 
     .sub {
-      font-size: 0.67rem;
+      font-size: 0.69rem;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .pos { color: var(--green); }
     .neg { color: var(--red); }
-    .warn { color: var(--amber); }
+    .amber { color: var(--amber); }
 
+    /* Dual 1m Charts */
     .dual-charts {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -232,24 +249,15 @@
       margin-bottom: 10px;
     }
 
-    .sub-charts {
+    .bottom-charts {
       display: grid;
-      grid-template-columns: 1.1fr 1.1fr 1.05fr 0.75fr;
+      grid-template-columns: 1.3fr 1fr 0.7fr;
       gap: 10px;
       margin-bottom: 10px;
     }
 
-    @media (max-width: 1120px) {
-      .dual-charts {
-        grid-template-columns: 1fr;
-      }
-      .sub-charts {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .sub-charts {
+    @media (max-width: 1020px) {
+      .dual-charts, .bottom-charts {
         grid-template-columns: 1fr;
       }
     }
@@ -271,12 +279,12 @@
     }
 
     .p-title {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 800;
     }
 
     .p-meta {
-      font-size: 0.69rem;
+      font-size: 0.7rem;
       color: var(--muted);
       margin-top: 2px;
     }
@@ -284,7 +292,7 @@
     .badges {
       display: flex;
       gap: 6px;
-      font-size: 0.65rem;
+      font-size: 0.66rem;
       font-weight: 700;
       flex-wrap: wrap;
     }
@@ -298,7 +306,7 @@
 
     .c-tall {
       position: relative;
-      height: 280px;
+      height: 285px;
       width: 100%;
     }
 
@@ -311,7 +319,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.76rem;
+      font-size: 0.77rem;
     }
 
     th, td {
@@ -347,25 +355,24 @@
     <div class="brand">
       <span class="dot" id="liveDot"></span>
       <div>
-        <h1>SPY &amp; 0DTE All-Data Sniper Workstation</h1>
-        <p>Dual 1m Candles • 9/13 EMAs • VWAP • 0DTE Volume &amp; C/P Ratio • GEX / Walls / Flip • VF + ATR Rollover • IV &amp; Greeks • R/R</p>
+        <h1>SPY 0DTE Capital-Preservation Sniper Workstation</h1>
+        <p>Protect Capital First • -10% Hard Stop • +6% Ratchet Arm • Dual 1m Candlesticks • Live IV, Greeks &amp; 0DTE Flow</p>
       </div>
     </div>
-    <span class="pill mono" id="statusPill">CONNECT API KEYS</span>
+    <div class="verdict-group">
+      <span class="verdict mono" id="sniperVerdict">SCANNING SETUP</span>
+      <span class="pill mono" id="statusPill">CONNECT API KEYS</span>
+    </div>
   </div>
 
   <div class="cfg">
     <input type="text" id="apiKey" class="mono" placeholder="Alpaca Paper Key ID (PK...)" autocomplete="off" autocapitalize="none" spellcheck="false" />
     <input type="text" id="apiSecret" class="mono" placeholder="Alpaca Paper Secret Key" autocomplete="off" autocapitalize="none" spellcheck="false" style="-webkit-text-security: disc;" />
     <input type="text" id="optOverride" class="mono" placeholder="Option Symbol (Auto)" autocomplete="off" autocapitalize="characters" spellcheck="false" />
-    <input type="number" step="0.1" id="gexInput" class="mono" placeholder="Hourly GEX ($B)" />
-    <input type="number" step="0.5" id="callWallInput" class="mono" placeholder="Call Wall $" />
-    <input type="number" step="0.5" id="putWallInput" class="mono" placeholder="Put Wall $" />
-    <input type="number" step="0.5" id="flipInput" class="mono" placeholder="Gamma Flip $" />
     <button onclick="saveConfig()">Save &amp; Sync</button>
   </div>
 
-  <!-- Row 1: Primary Market, Option, IV/Greeks, Rollover, P&L & Win Rate -->
+  <!-- Row 1: Capital Protection, Option Quote, IV/Greeks & P&L -->
   <div class="kpi-grid">
     <div class="card">
       <div class="lbl">SPY Spot</div>
@@ -375,17 +382,17 @@
     <div class="card">
       <div class="lbl">Active Option Mark</div>
       <div class="val mono" id="optSpot">--</div>
-      <div class="sub mono" id="optBidAsk">Bid/Ask -- • Vol --</div>
+      <div class="sub mono" id="optBidAsk">Bid/Ask -- • Spr --</div>
     </div>
     <div class="card">
-      <div class="lbl">Live Option IV</div>
+      <div class="lbl">Live IV &amp; Greeks</div>
       <div class="val mono" id="optIv">--</div>
       <div class="sub mono" id="optGreeksSub">Δ -- • Γ -- • Θ --</div>
     </div>
     <div class="card">
-      <div class="lbl">VF + ATR Rollover</div>
-      <div class="val mono" id="rolloverVal">--</div>
-      <div class="sub mono" id="rolloverSub">VF Roll -- • ATR Roll --</div>
+      <div class="lbl">Risk / Reward Guard</div>
+      <div class="val mono" id="rrVal">-10% / +6%</div>
+      <div class="sub mono" id="rrSub">Stop -- • Arm --</div>
     </div>
     <div class="card">
       <div class="lbl">Today Net P&amp;L</div>
@@ -399,51 +406,41 @@
     </div>
   </div>
 
-  <!-- Row 2: Full Structure, 0DTE Volume, Candle Anatomy & GEX Levels Strip -->
-  <div class="telemetry-grid">
-    <div class="tcard">
+  <!-- Row 2: Structure & Exhaustion Signals -->
+  <div class="sig-grid">
+    <div class="scard">
       <div class="lbl">SPY 9 / 13 EMA</div>
-      <div class="tval mono" id="tSpyEma">--</div>
-      <div class="sub mono" id="tSpyEmaDiff">Diff --</div>
+      <div class="sval mono" id="tSpyEma">--</div>
+      <div class="sub mono" id="tSpyEmaDiff">Trend --</div>
     </div>
-    <div class="tcard">
-      <div class="lbl">SPY VWAP &amp; Offset</div>
-      <div class="tval mono" id="tVwap">--</div>
+    <div class="scard">
+      <div class="lbl">SPY VWAP &amp; Dist</div>
+      <div class="sval mono" id="tVwap">--</div>
       <div class="sub mono" id="tVwapOff">Offset --</div>
     </div>
-    <div class="tcard">
-      <div class="lbl">ATR(14) &amp; Speed</div>
-      <div class="tval mono" id="tAtr">--</div>
+    <div class="scard">
+      <div class="lbl">ATR(14) &amp; Velocity</div>
+      <div class="sval mono" id="tAtr">--</div>
       <div class="sub mono" id="tAtrSpd">Speed --</div>
     </div>
-    <div class="tcard">
-      <div class="lbl">SPY Body / Wick</div>
-      <div class="tval mono" id="tSpyBody">--</div>
+    <div class="scard">
+      <div class="lbl">Candle Body / Wick</div>
+      <div class="sval mono" id="tSpyBody">--</div>
       <div class="sub mono" id="tSpyWick">Wick/Body --</div>
     </div>
-    <div class="tcard">
-      <div class="lbl">Option Body / Shrink</div>
-      <div class="tval mono" id="tOptBody">--</div>
-      <div class="sub mono" id="tOptShrink">Shrink --</div>
+    <div class="scard">
+      <div class="lbl">Vix Fix &amp; Rollover</div>
+      <div class="sval mono" id="tVixFix">--</div>
+      <div class="sub mono" id="tRollover">VF+ATR Roll --</div>
     </div>
-    <div class="tcard">
-      <div class="lbl">Vix Fix &amp; Retrace</div>
-      <div class="tval mono" id="tVixFix">--</div>
-      <div class="sub mono" id="tRetrace">Retrace --</div>
-    </div>
-    <div class="tcard">
+    <div class="scard">
       <div class="lbl">0DTE Vol &amp; C/P</div>
-      <div class="tval mono" id="t0dteVol">--</div>
+      <div class="sval mono" id="t0dteVol">--</div>
       <div class="sub mono" id="t0dteCp">C/P --</div>
-    </div>
-    <div class="tcard">
-      <div class="lbl">GEX / Walls / Flip</div>
-      <div class="tval mono" id="tGex">--</div>
-      <div class="sub mono" id="tWalls">CW -- • PW -- • FL --</div>
     </div>
   </div>
 
-  <!-- Dual Main Charts: SPY 1m Candles vs Option 1m Candles -->
+  <!-- Side-by-Side 1m Candlesticks: SPY vs Option Contract -->
   <div class="dual-charts">
     <div class="panel">
       <div class="p-head">
@@ -480,22 +477,12 @@
     </div>
   </div>
 
-  <!-- 4-Chart Analytics Row -->
-  <div class="sub-charts">
+  <!-- Analytics Row -->
+  <div class="bottom-charts">
     <div class="panel">
       <div class="p-head">
         <div>
-          <div class="p-title">SPY Candle Body vs Wick Range</div>
-          <div class="p-meta">Last 25 bars (compression vs rejection)</div>
-        </div>
-      </div>
-      <div class="c-med"><canvas id="wickChart"></canvas></div>
-    </div>
-
-    <div class="panel">
-      <div class="p-head">
-        <div>
-          <div class="p-title">Cumulative Realized P&amp;L</div>
+          <div class="p-title">Cumulative Realized P&amp;L Curve</div>
           <div class="p-meta">Intraday equity progression</div>
         </div>
       </div>
@@ -505,8 +492,8 @@
     <div class="panel">
       <div class="p-head">
         <div>
-          <div class="p-title">Side &amp; Window Edge</div>
-          <div class="p-meta">Calls, Puts, AM, Mid, PM</div>
+          <div class="p-title">Calls vs Puts &amp; Session Windows</div>
+          <div class="p-meta">Net P&amp;L ($) by bucket</div>
         </div>
       </div>
       <div class="c-med"><canvas id="edgeChart"></canvas></div>
@@ -523,22 +510,23 @@
     </div>
   </div>
 
-  <!-- Open Position & Round-Trip Log -->
+  <!-- Open Position -->
   <div class="panel" style="margin-bottom: 10px;">
     <div class="p-head">
-      <div class="p-title">Open Position &amp; Active Risk/Reward</div>
+      <div class="p-title">Open Position &amp; Live Protection Levels</div>
       <div class="p-meta">Click row to inspect option chart</div>
     </div>
     <table>
       <thead>
-        <tr><th>Contract</th><th>Qty</th><th>Entry</th><th>Mark</th><th>Hard Stop (-16%)</th><th>Ratchet Arm (+8%)</th><th>Unrealized</th></tr>
+        <tr><th>Contract</th><th>Qty</th><th>Entry</th><th>Mark</th><th>Hard Stop (-10%)</th><th>Ratchet Arm (+6%)</th><th>Unrealized</th></tr>
       </thead>
       <tbody id="posBody">
-        <tr><td colspan="7" style="color:var(--muted);">Flat — scanning post-flush hooks</td></tr>
+        <tr><td colspan="7" style="color:var(--muted);">Flat — waiting for A+ post-flush hook</td></tr>
       </tbody>
     </table>
   </div>
 
+  <!-- Completed Round-Trip Log -->
   <div class="panel">
     <div class="p-head">
       <div class="p-title">Completed Round-Trip Execution Log</div>
@@ -558,9 +546,14 @@
     const TRADE_BASE = "https://paper-api.alpaca.markets/v2";
     const DATA_BASE = "https://data.alpaca.markets/v2";
 
-    let spyChart, optChart, wickChart, pnlChart, edgeChart, splitChart;
+    let spyChart, optChart, pnlChart, edgeChart, splitChart;
     let spyOhlc = [];
     let optOhlc = [];
+    let cachedSpyBarsData = null;
+    let cachedSpySpot = 0;
+    let cachedChainSyms = [];
+    let cachedChainAt = 0;
+    let lastHeavyFetchAt = 0;
 
     function makeCandlestickPlugin(getBarsFn) {
       return {
@@ -606,33 +599,17 @@
       };
     }
 
-    window.addEventListener("error", (e) => {
-      const pill = document.getElementById("statusPill");
-      if (pill) {
-        pill.textContent = "ERR: " + (e.message || "script");
-        pill.className = "pill err mono";
-      }
-    });
-
     function loadConfig() {
       document.getElementById("apiKey").value = localStorage.getItem("apca_key") || "";
       document.getElementById("apiSecret").value = localStorage.getItem("apca_secret") || "";
       document.getElementById("optOverride").value = localStorage.getItem("opt_override") || "";
-      document.getElementById("gexInput").value = localStorage.getItem("spy_gex") || "";
-      document.getElementById("callWallInput").value = localStorage.getItem("spy_cw") || "";
-      document.getElementById("putWallInput").value = localStorage.getItem("spy_pw") || "";
-      document.getElementById("flipInput").value = localStorage.getItem("spy_flip") || "";
     }
 
     function getConfig() {
       return {
         k: (localStorage.getItem("apca_key") || "").trim(),
         s: (localStorage.getItem("apca_secret") || "").trim(),
-        optSym: (localStorage.getItem("opt_override") || "").trim().toUpperCase(),
-        gex: (localStorage.getItem("spy_gex") || "").trim(),
-        cw: (localStorage.getItem("spy_cw") || "").trim(),
-        pw: (localStorage.getItem("spy_pw") || "").trim(),
-        flip: (localStorage.getItem("spy_flip") || "").trim()
+        optSym: (localStorage.getItem("opt_override") || "").trim().toUpperCase()
       };
     }
 
@@ -640,16 +617,14 @@
       localStorage.setItem("apca_key", document.getElementById("apiKey").value.trim());
       localStorage.setItem("apca_secret", document.getElementById("apiSecret").value.trim());
       localStorage.setItem("opt_override", document.getElementById("optOverride").value.trim().toUpperCase());
-      localStorage.setItem("spy_gex", document.getElementById("gexInput").value.trim());
-      localStorage.setItem("spy_cw", document.getElementById("callWallInput").value.trim());
-      localStorage.setItem("spy_pw", document.getElementById("putWallInput").value.trim());
-      localStorage.setItem("spy_flip", document.getElementById("flipInput").value.trim());
+      lastHeavyFetchAt = 0;
       refreshDashboard();
     }
 
     function inspectContract(sym) {
       document.getElementById("optOverride").value = sym;
       localStorage.setItem("opt_override", sym);
+      lastHeavyFetchAt = 0;
       refreshDashboard();
     }
 
@@ -801,22 +776,6 @@
         }
       });
 
-      wickChart = new Chart(document.getElementById("wickChart").getContext("2d"), {
-        type: "bar",
-        data: {
-          labels: [],
-          datasets: [
-            { label: "Body ($)", data: [], backgroundColor: "#38bdf8", borderRadius: 2 },
-            { label: "Wicks ($)", data: [], backgroundColor: "rgba(148, 163, 184, 0.35)", borderRadius: 2 }
-          ]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { labels: { boxWidth: 9, font: { size: 9 } } } },
-          scales: { x: { stacked: true, ticks: { maxTicksLimit: 6, font: { size: 9 } } }, y: { stacked: true, ticks: { font: { size: 9 } } } }
-        }
-      });
-
       const pCtx = document.getElementById("pnlChart").getContext("2d");
       const grad = pCtx.createLinearGradient(0, 0, 0, 175);
       grad.addColorStop(0, "rgba(0, 230, 118, 0.28)");
@@ -851,24 +810,19 @@
     }
 
     async function refreshDashboard() {
-      const { k, s, optSym, gex, cw, pw, flip } = getConfig();
+      const { k, s, optSym } = getConfig();
       if (!k || !s) return;
 
-      const startIso = new Date(Date.now() - 8 * 3600 * 1000).toISOString();
+      const nowMs = Date.now();
+      const startIso = new Date(nowMs - 8 * 3600 * 1000).toISOString();
 
-      const [acct, positions, spyTrade, spyBars, fills] = await Promise.all([
+      const [acct, positions, fills] = await Promise.all([
         safeGet(`${TRADE_BASE}/account`, k, s),
         safeGet(`${TRADE_BASE}/positions`, k, s),
-        safeGet(`${DATA_BASE}/stocks/SPY/trades/latest?feed=iex`, k, s),
-        safeGet(`${DATA_BASE}/stocks/SPY/bars?timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390&feed=iex`, k, s),
         safeGet(`${TRADE_BASE}/account/activities/FILL?page_size=100`, k, s)
       ]);
 
-      const errs = [];
-      if (acct?.__err) errs.push("Acct:" + acct.__err);
-      if (spyTrade?.__err) errs.push("Spy:" + spyTrade.__err);
-      if (spyBars?.__err) errs.push("Bars:" + spyBars.__err);
-      if (fills?.__err) errs.push("Fills:" + fills.__err);
+      let rateLimited = false;
 
       if (acct && !acct.__err) {
         const eq = Number(acct.equity || 0);
@@ -888,18 +842,32 @@
       const todayTrips = allTrips.filter(t => t.isToday);
       const viewTrips = todayTrips.length ? todayTrips : allTrips.slice(-30);
 
-      const tradeSpot = Number(spyTrade?.trade?.p || 0);
-      if (tradeSpot > 0) document.getElementById("spySpot").textContent = "$" + tradeSpot.toFixed(2);
+      // Throttle market-data bar calls to once every 25s so Alpaca free feed never 429s
+      if (!cachedSpyBarsData || (nowMs - lastHeavyFetchAt) > 25000) {
+        const [spyTrade, spyBars] = await Promise.all([
+          safeGet(`${DATA_BASE}/stocks/SPY/trades/latest?feed=iex`, k, s),
+          safeGet(`${DATA_BASE}/stocks/SPY/bars?timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390&feed=iex`, k, s)
+        ]);
+        if (spyTrade?.__err === "HTTP 429" || spyBars?.__err === "HTTP 429") rateLimited = true;
+        if (Number(spyTrade?.trade?.p || 0) > 0) cachedSpySpot = Number(spyTrade.trade.p);
+        if (!spyBars?.__err && Array.isArray(spyBars?.bars) && spyBars.bars.length) {
+          cachedSpyBarsData = spyBars.bars;
+          lastHeavyFetchAt = nowMs;
+        }
+      }
 
-      // 0DTE nearby volume & C/P ratio
-      const refSpot = tradeSpot > 0 ? tradeSpot : 720;
+      const refSpot = cachedSpySpot > 0 ? cachedSpySpot : 720;
       const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
-      const chainRes = await safeGet(
-        `${TRADE_BASE}/options/contracts?underlying_symbols=SPY&status=active&expiration_date_gte=${todayStr}&expiration_date_lte=${todayStr}&strike_price_gte=${(refSpot - 3).toFixed(2)}&strike_price_lte=${(refSpot + 3).toFixed(2)}&limit=30`,
-        k, s
-      );
-      const chainContracts = Array.isArray(chainRes?.option_contracts) ? chainRes.option_contracts : [];
-      const chainSyms = chainContracts.map(c => c.symbol);
+      if (!cachedChainSyms.length || (nowMs - cachedChainAt) > 90000) {
+        const chainRes = await safeGet(
+          `${TRADE_BASE}/options/contracts?underlying_symbols=SPY&status=active&expiration_date_gte=${todayStr}&expiration_date_lte=${todayStr}&strike_price_gte=${(refSpot - 3).toFixed(2)}&strike_price_lte=${(refSpot + 3).toFixed(2)}&limit=24`,
+          k, s
+        );
+        if (Array.isArray(chainRes?.option_contracts) && chainRes.option_contracts.length) {
+          cachedChainSyms = chainRes.option_contracts.map(c => c.symbol);
+          cachedChainAt = nowMs;
+        }
+      }
 
       let targetOpt = optSym;
       if (!targetOpt && posList.length) {
@@ -912,40 +880,45 @@
         if (lastOptFill) targetOpt = lastOptFill.symbol;
       }
 
-      if (chainSyms.length) {
-        const allQuerySyms = targetOpt && !chainSyms.includes(targetOpt) ? [...chainSyms.slice(0, 20), targetOpt] : chainSyms.slice(0, 20);
-        const snapBatch = await safeGet(`${DATA_BASE}/options/snapshots?symbols=${encodeURIComponent(allQuerySyms.join(","))}`, k, s);
-        const snapsMap = snapBatch?.snapshots || {};
-        let cVol = 0, pVol = 0;
-        Object.entries(snapsMap).forEach(([symName, sObj]) => {
-          const v = Number(sObj?.dailyBar?.v || 0);
-          if (symName.slice(-9).includes("P")) pVol += v; else cVol += v;
-        });
-        const tot0dte = cVol + pVol;
-        const cpRatio = pVol > 0 ? (cVol / pVol).toFixed(2) : "--";
-        document.getElementById("t0dteVol").textContent = `${fmtVol(tot0dte)} 0DTE`;
-        document.getElementById("t0dteCp").textContent = `C ${fmtVol(cVol)} / P ${fmtVol(pVol)} (${cpRatio}x)`;
-      }
-
+      let tightSpread = false;
       if (targetOpt) {
-        const [optBarsRes, optSnapRes] = await Promise.all([
+        const snapSyms = cachedChainSyms.length
+          ? (cachedChainSyms.includes(targetOpt) ? cachedChainSyms.slice(0, 14) : [...cachedChainSyms.slice(0, 13), targetOpt])
+          : [targetOpt];
+
+        const [optBarsRes, snapBatch] = await Promise.all([
           safeGet(`${DATA_BASE}/options/bars?symbols=${encodeURIComponent(targetOpt)}&timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390`, k, s),
-          safeGet(`${DATA_BASE}/options/snapshots?symbols=${encodeURIComponent(targetOpt)}`, k, s)
+          safeGet(`${DATA_BASE}/options/snapshots?symbols=${encodeURIComponent(snapSyms.join(","))}`, k, s)
         ]);
+        if (optBarsRes?.__err === "HTTP 429" || snapBatch?.__err === "HTTP 429") rateLimited = true;
+
+        const snapsMap = snapBatch?.snapshots || {};
+        if (Object.keys(snapsMap).length) {
+          let cVol = 0, pVol = 0;
+          Object.entries(snapsMap).forEach(([symName, sObj]) => {
+            const v = Number(sObj?.dailyBar?.v || 0);
+            if (symName.slice(-9).includes("P")) pVol += v; else cVol += v;
+          });
+          const tot0dte = cVol + pVol;
+          const cpRatio = pVol > 0 ? (cVol / pVol).toFixed(2) : "--";
+          document.getElementById("t0dteVol").textContent = `${fmtVol(tot0dte)} 0DTE`;
+          document.getElementById("t0dteCp").textContent = `C ${fmtVol(cVol)} / P ${fmtVol(pVol)} (${cpRatio}x)`;
+        }
 
         document.getElementById("optChartTitle").textContent = `${targetOpt} — 1m Candles, 9/13 EMAs & VWAP`;
-        const snap = optSnapRes?.snapshots?.[targetOpt];
+        const snap = snapsMap[targetOpt];
         const qObj = snap?.latestQuote;
-        const dayV = Number(snap?.dailyBar?.v || 0);
         if (qObj && qObj.bp && qObj.ap) {
           const mid = (Number(qObj.bp) + Number(qObj.ap)) / 2;
           const spr = Number(qObj.ap) - Number(qObj.bp);
+          tightSpread = spr <= 0.03;
           document.getElementById("optSpot").textContent = `$${mid.toFixed(2)}`;
-          document.getElementById("optBidAsk").textContent = `$${Number(qObj.bp).toFixed(2)}x$${Number(qObj.ap).toFixed(2)} • Spr $${spr.toFixed(2)} • V ${fmtVol(dayV)}`;
+          document.getElementById("optBidAsk").textContent = `$${Number(qObj.bp).toFixed(2)}x$${Number(qObj.ap).toFixed(2)} • Spr $${spr.toFixed(2)}`;
+          document.getElementById("rrSub").textContent = `Stop $${(mid * 0.90).toFixed(2)} • Arm $${(mid * 1.06).toFixed(2)}`;
         }
 
         if (snap?.impliedVolatility != null) {
-          document.getElementById("optIv").textContent = `${(Number(snap.impliedVolatility) * 100).toFixed(1)}%`;
+          document.getElementById("optIv").textContent = `${(Number(snap.impliedVolatility) * 100).toFixed(1)}% IV`;
         }
         const g = snap?.greeks;
         if (g) {
@@ -973,13 +946,6 @@
           document.getElementById("optChartMeta").textContent =
             `9 EMA $${oe9.toFixed(2)} • 13 EMA $${oe13.toFixed(2)} • VWAP $${ovw.toFixed(2)}`;
 
-          const oBodies = optOhlc.map(b => Math.abs(b.c - b.o));
-          const recOB = oBodies.slice(-2).reduce((a, b) => a + b, 0) / Math.max(1, oBodies.slice(-2).length);
-          const priOB = oBodies.slice(-6, -2).reduce((a, b) => a + b, 0) / Math.max(1, oBodies.slice(-6, -2).length);
-          const optShrink = priOB > 0 ? recOB / priOB : 1;
-          document.getElementById("tOptBody").textContent = `$${(oBodies[oBodies.length - 1] || 0).toFixed(3)} body`;
-          document.getElementById("tOptShrink").textContent = `Shrink ${optShrink.toFixed(2)}x`;
-
           const buyPins = new Array(oLabels.length).fill(null);
           const sellPins = new Array(oLabels.length).fill(null);
           allTrips.filter(t => t.symbol === targetOpt).forEach(tr => {
@@ -999,12 +965,13 @@
           optChart.data.datasets[4].data = buyPins;
           optChart.data.datasets[5].data = sellPins;
           optChart.update("none");
-        } else {
-          document.getElementById("optChartMeta").textContent = "Awaiting 1m bars for " + targetOpt;
         }
       }
 
-      const rawSpyBars = (!spyBars?.__err && Array.isArray(spyBars?.bars)) ? spyBars.bars : [];
+      const rawSpyBars = cachedSpyBarsData || [];
+      let bothRoll = false;
+      let activeAtr = 0;
+
       if (rawSpyBars.length) {
         const fullOhlc = rawSpyBars.map(b => ({
           t: b.t, o: Number(b.o), h: Number(b.h), l: Number(b.l), c: Number(b.c), v: Math.max(1, Number(b.v || 1))
@@ -1026,7 +993,7 @@
         const sEma13 = fullEma13.slice(sliceStart);
         const sVwap = fullVwap.slice(sliceStart);
 
-        const curSpot = tradeSpot > 0 ? tradeSpot : sCloses[sCloses.length - 1];
+        const curSpot = cachedSpySpot > 0 ? cachedSpySpot : sCloses[sCloses.length - 1];
         if (curSpot > 0) document.getElementById("spySpot").textContent = "$" + curSpot.toFixed(2);
 
         const e9 = sEma9[sEma9.length - 1] || 0;
@@ -1035,26 +1002,21 @@
         const vwapOff = vwap > 0 ? ((curSpot - vwap) / vwap) * 100 : 0;
 
         document.getElementById("tSpyEma").textContent = `${e9.toFixed(2)} / ${e13.toFixed(2)}`;
-        document.getElementById("tSpyEma").className = "tval mono " + (e9 >= e13 ? "pos" : "neg");
-        document.getElementById("tSpyEmaDiff").textContent = `Diff ${(e9 - e13) >= 0 ? "+" : ""}${(e9 - e13).toFixed(2)}`;
+        document.getElementById("tSpyEma").className = "sval mono " + (e9 >= e13 ? "pos" : "neg");
+        document.getElementById("tSpyEmaDiff").textContent = e9 >= e13 ? "Bull Stack (+)" : "Bear Stack (-)";
         document.getElementById("tVwap").textContent = `$${vwap.toFixed(2)}`;
         document.getElementById("tVwapOff").textContent = `${vwapOff >= 0 ? "+" : ""}${vwapOff.toFixed(2)}%`;
 
-        const atr = fullAtr.length ? fullAtr[fullAtr.length - 1] : 0;
-        const prevAtr = fullAtr.length >= 2 ? fullAtr[fullAtr.length - 2] : atr;
-        const atrSpd = prevAtr > 0 ? ((atr - prevAtr) / prevAtr) * 100 : 0;
+        activeAtr = fullAtr.length ? fullAtr[fullAtr.length - 1] : 0;
+        const prevAtr = fullAtr.length >= 2 ? fullAtr[fullAtr.length - 2] : activeAtr;
+        const atrSpd = prevAtr > 0 ? ((activeAtr - prevAtr) / prevAtr) * 100 : 0;
         const atrRoll = fullAtr.length >= 3 && (fullAtr[fullAtr.length - 1] < fullAtr[fullAtr.length - 2]) && (fullAtr[fullAtr.length - 2] >= fullAtr[fullAtr.length - 3] * 0.995);
 
         const vf = fullVf.length ? fullVf[fullVf.length - 1] : 0;
         const vfRoll = fullVf.length >= 3 && (fullVf[fullVf.length - 1] < fullVf[fullVf.length - 2]) && (fullVf[fullVf.length - 2] >= fullVf[fullVf.length - 3] * 0.995);
-        const bothRoll = Boolean(vfRoll && atrRoll);
+        bothRoll = Boolean(vfRoll && atrRoll);
 
-        const rollEl = document.getElementById("rolloverVal");
-        rollEl.textContent = bothRoll ? "BOTH ROLLING" : "NO";
-        rollEl.className = "val mono " + (bothRoll ? "warn" : "");
-        document.getElementById("rolloverSub").textContent = `VF Roll ${vfRoll ? "YES" : "NO"} • ATR Roll ${atrRoll ? "YES" : "NO"}`;
-
-        document.getElementById("tAtr").textContent = `$${atr.toFixed(2)}`;
+        document.getElementById("tAtr").textContent = `$${activeAtr.toFixed(2)}`;
         document.getElementById("tAtrSpd").textContent = `Speed ${atrSpd >= 0 ? "+" : ""}${atrSpd.toFixed(1)}%`;
 
         const lastBar = spyOhlc[spyOhlc.length - 1];
@@ -1064,23 +1026,13 @@
         document.getElementById("tSpyBody").textContent = `$${bSize.toFixed(2)} body`;
         document.getElementById("tSpyWick").textContent = `Wick/Body ${wbRatio.toFixed(2)}x`;
 
-        const swHi = Math.max(...spyOhlc.slice(-12).map(b => b.h));
-        const swLo = Math.min(...spyOhlc.slice(-12).map(b => b.l));
-        const retrace = swHi > swLo ? ((curSpot - swLo) / (swHi - swLo)) * 100 : 0;
         document.getElementById("tVixFix").textContent = `VF ${vf.toFixed(1)}`;
-        document.getElementById("tRetrace").textContent = `Retrace ${retrace.toFixed(0)}%`;
-
-        const gexNum = parseFloat(gex);
-        const gexEl = document.getElementById("tGex");
-        gexEl.textContent = !isNaN(gexNum) ? `${gexNum >= 0 ? "+" : ""}${gexNum.toFixed(2)}B` : "--";
-        gexEl.className = "tval mono " + (!isNaN(gexNum) ? (gexNum >= 0 ? "pos" : "neg") : "");
-        const cwStr = cw ? `$${Number(cw).toFixed(0)}` : "--";
-        const pwStr = pw ? `$${Number(pw).toFixed(0)}` : "--";
-        const flStr = flip ? `$${Number(flip).toFixed(0)}` : "--";
-        document.getElementById("tWalls").textContent = `CW ${cwStr} • PW ${pwStr} • FL ${flStr}`;
+        const rollEl = document.getElementById("tRollover");
+        rollEl.textContent = bothRoll ? "VF+ATR ROLL: YES" : "VF+ATR ROLL: NO";
+        rollEl.className = "sub mono " + (bothRoll ? "amber" : "");
 
         document.getElementById("spyChartMeta").textContent =
-          `9 EMA $${e9.toFixed(2)} • 13 EMA $${e13.toFixed(2)} • VWAP $${vwap.toFixed(2)} • 1m ATR $${atr.toFixed(2)}`;
+          `9 EMA $${e9.toFixed(2)} • 13 EMA $${e13.toFixed(2)} • VWAP $${vwap.toFixed(2)} • 1m ATR $${activeAtr.toFixed(2)}`;
 
         const callPins = new Array(sLabels.length).fill(null);
         const putPins = new Array(sLabels.length).fill(null);
@@ -1101,12 +1053,22 @@
         spyChart.data.datasets[4].data = callPins;
         spyChart.data.datasets[5].data = putPins;
         spyChart.update("none");
+      }
 
-        const last25 = spyOhlc.slice(-25);
-        wickChart.data.labels = last25.map(b => new Date(b.t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false }));
-        wickChart.data.datasets[0].data = last25.map(b => Number(Math.abs(b.c - b.o).toFixed(3)));
-        wickChart.data.datasets[1].data = last25.map(b => Number(Math.max(0, (b.h - b.l) - Math.abs(b.c - b.o)).toFixed(3)));
-        wickChart.update("none");
+      // Verdict Banner
+      const verdictEl = document.getElementById("sniperVerdict");
+      if (posList.length) {
+        verdictEl.textContent = "IN POSITION • PROTECTING";
+        verdictEl.className = "verdict go mono";
+      } else if (activeAtr >= 0.25 && tightSpread && bothRoll) {
+        verdictEl.textContent = "SNIPER READY • VF+ATR ROLL";
+        verdictEl.className = "verdict go mono";
+      } else if (activeAtr >= 0.25 && tightSpread) {
+        verdictEl.textContent = "ARMED • HUNTING HOOK";
+        verdictEl.className = "verdict mono";
+      } else {
+        verdictEl.textContent = "STAND DOWN • LOW EDGE";
+        verdictEl.className = "verdict mono";
       }
 
       const wins = viewTrips.filter(t => t.pnl > 0.01);
@@ -1145,7 +1107,7 @@
       splitChart.update("none");
 
       document.getElementById("posBody").innerHTML = !posList.length
-        ? `<tr><td colspan="7" style="color:var(--muted);">Flat — scanning post-flush hooks</td></tr>`
+        ? `<tr><td colspan="7" style="color:var(--muted);">Flat — waiting for A+ post-flush hook</td></tr>`
         : posList.map(p => {
             const ent = Number(p.avg_entry_price);
             const cur = Number(p.current_price);
@@ -1155,8 +1117,8 @@
               <td class="mono">${p.qty}</td>
               <td class="mono">$${ent.toFixed(2)}</td>
               <td class="mono">$${cur.toFixed(2)}</td>
-              <td class="mono neg">$${(ent * 0.84).toFixed(2)}</td>
-              <td class="mono pos">$${(ent * 1.08).toFixed(2)}</td>
+              <td class="mono neg">$${(ent * 0.90).toFixed(2)}</td>
+              <td class="mono pos">$${(ent * 1.06).toFixed(2)}</td>
               <td class="mono ${u >= 0 ? "pos" : "neg"}"><strong>${fmtMoney(u)}</strong></td>
             </tr>`;
           }).join("");
@@ -1180,12 +1142,13 @@
 
       const pill = document.getElementById("statusPill");
       const dot = document.getElementById("liveDot");
-      if (errs.length) {
-        pill.textContent = errs.join(" • ");
-        pill.className = "pill err mono";
-        dot.style.background = "#ff3d57";
+      const tStr = new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
+      if (rateLimited) {
+        pill.textContent = `CACHED • ${tStr} ET`;
+        pill.className = "pill warn mono";
+        dot.style.background = "#fbbf24";
       } else {
-        pill.textContent = "LIVE • " + new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false }) + " ET";
+        pill.textContent = `LIVE • ${tStr} ET`;
         pill.className = "pill mono";
         dot.style.background = "#00e676";
       }
@@ -1194,7 +1157,7 @@
     initCharts();
     loadConfig();
     refreshDashboard();
-    setInterval(refreshDashboard, 6000);
+    setInterval(refreshDashboard, 15000);
   </script>
 </body>
 </html>
