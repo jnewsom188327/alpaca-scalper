@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -42,8 +42,8 @@
   </header>
 
   <div class="config-bar" id="keyBar">
-    <input type="text" id="apiKey" placeholder="Alpaca Paper Key ID (PK...)" />
-    <input type="password" id="apiSecret" placeholder="Alpaca Paper Secret Key" />
+    <input type="text" id="apiKey" placeholder="Alpaca Paper Key ID (PK...)" autocomplete="off" autocapitalize="none" spellcheck="false" />
+    <input type="text" id="apiSecret" placeholder="Alpaca Paper Secret Key" autocomplete="off" autocapitalize="none" spellcheck="false" style="-webkit-text-security: disc;" />
     <button onclick="saveKeys()">Save & Connect</button>
   </div>
 
@@ -99,7 +99,13 @@
       const s = localStorage.getItem("apca_secret") || "";
       document.getElementById("apiKey").value = k;
       document.getElementById("apiSecret").value = s;
-      return { k, s };
+    }
+
+    function getSavedKeys() {
+      return {
+        k: localStorage.getItem("apca_key") || "",
+        s: localStorage.getItem("apca_secret") || ""
+      };
     }
 
     function saveKeys() {
@@ -124,7 +130,7 @@
     }
 
     async function refreshDashboard() {
-      const { k, s } = loadKeys();
+      const { k, s } = getSavedKeys();
       if (!k || !s) return;
 
       try {
@@ -169,7 +175,6 @@
           return d === todayEt && (f.symbol || "").length > 6;
         });
 
-        // Pair buys & sells to count realized losses
         const buys = {};
         let losses = 0;
         [...todayFills].reverse().forEach(f => {
