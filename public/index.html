@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPY 0DTE Scalper Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131822;
+      --border: #222b3a;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #2ea043;
+      --red: #f85149;
+      --accent: #58a6ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 960px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.3px; }
+    .badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; background: rgba(46, 160, 67, 0.15); color: var(--green); border: 1px solid rgba(46, 160, 67, 0.4); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .value { font-size: 1.45rem; font-weight: 700; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .config-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; }
+    input { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 0.85rem; flex: 1; min-width: 160px; }
+    button { background: var(--accent); color: #0b0e14; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+    .section-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 10px; color: var(--muted); text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SPY 0DTE Hands-Off Scalper</h1>
+    <span class="badge" id="statusBadge">PAPER • LIVE SYNC</span>
+  </header>
+
+  <div class="config-bar" id="keyBar">
+    <input type="text" id="apiKey" placeholder="Alpaca Paper Key ID (PK...)" />
+    <input type="password" id="apiSecret" placeholder="Alpaca Paper Secret Key" />
+    <button onclick="saveKeys()">Save & Connect</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">SPY Spot</div>
+      <div class="value" id="spySpot">--</div>
+    </div>
+    <div class="card">
+      <div class="label">Day P&amp;L</div>
+      <div class="value" id="dayPnl">--</div>
+    </div>
+    <div class="card">
+      <div class="label">Losses Used (Cap 2)</div>
+      <div class="value" id="lossCount">--</div>
+    </div>
+    <div class="card">
+      <div class="label">Equity</div>
+      <div class="value" id="equity">--</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 16px;">
+    <div class="section-title">Open Positions</div>
+    <table>
+      <thead>
+        <tr><th>Contract</th><th>Qty</th><th>Entry</th><th>Current</th><th>Unrealized</th></tr>
+      </thead>
+      <tbody id="positionsBody">
+        <tr><td colspan="5" style="color: var(--muted);">Waiting for API keys...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Today's Option Fills</div>
+    <table>
+      <thead>
+        <tr><th>Time (ET)</th><th>Side</th><th>Contract</th><th>Qty</th><th>Fill Price</th></tr>
+      </thead>
+      <tbody id="fillsBody">
+        <tr><td colspan="5" style="color: var(--muted);">Waiting for API keys...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const TRADE_BASE = "https://paper-api.alpaca.markets/v2";
+    const DATA_BASE = "https://data.alpaca.markets/v2";
+
+    function loadKeys() {
+      const k = localStorage.getItem("apca_key") || "";
+      const s = localStorage.getItem("apca_secret") || "";
+      document.getElementById("apiKey").value = k;
+      document.getElementById("apiSecret").value = s;
+      return { k, s };
+    }
+
+    function saveKeys() {
+      const k = document.getElementById("apiKey").value.trim();
+      const s = document.getElementById("apiSecret").value.trim();
+      localStorage.setItem("apca_key", k);
+      localStorage.setItem("apca_secret", s);
+      refreshDashboard();
+    }
+
+    function fmtMoney(v) {
+      const n = Number(v || 0);
+      return (n >= 0 ? "+$" : "-$") + Math.abs(n).toFixed(2);
+    }
+
+    async function alpacaGet(url, k, s) {
+      const res = await fetch(url, {
+        headers: { "APCA-API-KEY-ID": k, "APCA-API-SECRET-KEY": s }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function refreshDashboard() {
+      const { k, s } = loadKeys();
+      if (!k || !s) return;
+
+      try {
+        const [acct, positions, spyData, fills] = await Promise.all([
+          alpacaGet(`${TRADE_BASE}/account`, k, s),
+          alpacaGet(`${TRADE_BASE}/positions`, k, s),
+          alpacaGet(`${DATA_BASE}/stocks/SPY/trades/latest?feed=iex`, k, s),
+          alpacaGet(`${TRADE_BASE}/account/activities/FILL?page_size=50`, k, s)
+        ]);
+
+        const eq = Number(acct.equity || 0);
+        const lastEq = Number(acct.last_equity || eq);
+        const pnl = eq - lastEq;
+
+        document.getElementById("equity").textContent = "$" + eq.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const pnlEl = document.getElementById("dayPnl");
+        pnlEl.textContent = fmtMoney(pnl);
+        pnlEl.className = "value " + (pnl >= 0 ? "pos" : "neg");
+
+        const spot = spyData?.trade?.p;
+        if (spot) document.getElementById("spySpot").textContent = "$" + Number(spot).toFixed(2);
+
+        const posBody = document.getElementById("positionsBody");
+        if (!positions.length) {
+          posBody.innerHTML = `<tr><td colspan="5" style="color: var(--muted);">Flat — no open contracts</td></tr>`;
+        } else {
+          posBody.innerHTML = positions.map(p => {
+            const upl = Number(p.unrealized_pl || 0);
+            return `<tr>
+              <td>${p.symbol}</td>
+              <td>${p.qty}</td>
+              <td>$${Number(p.avg_entry_price).toFixed(2)}</td>
+              <td>$${Number(p.current_price).toFixed(2)}</td>
+              <td class="${upl >= 0 ? "pos" : "neg"}">${fmtMoney(upl)}</td>
+            </tr>`;
+          }).join("");
+        }
+
+        const todayEt = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+        const todayFills = (fills || []).filter(f => {
+          const d = new Date(f.transaction_time).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+          return d === todayEt && (f.symbol || "").length > 6;
+        });
+
+        // Pair buys & sells to count realized losses
+        const buys = {};
+        let losses = 0;
+        [...todayFills].reverse().forEach(f => {
+          const sym = f.symbol;
+          const qty = Number(f.qty);
+          const px = Number(f.price);
+          if (f.side === "buy") {
+            buys[sym] = buys[sym] || [];
+            buys[sym].push({ qty, px });
+          } else if (f.side === "sell" && buys[sym]?.length) {
+            const entry = buys[sym].shift();
+            if ((px - entry.px) * qty * 100 < -0.01) losses++;
+          }
+        });
+
+        const lossEl = document.getElementById("lossCount");
+        lossEl.textContent = `${losses} / 2`;
+        lossEl.className = "value " + (losses >= 2 ? "neg" : "");
+
+        const fillsBody = document.getElementById("fillsBody");
+        if (!todayFills.length) {
+          fillsBody.innerHTML = `<tr><td colspan="5" style="color: var(--muted);">No option fills yet today</td></tr>`;
+        } else {
+          fillsBody.innerHTML = todayFills.map(f => {
+            const t = new Date(f.transaction_time).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
+            const sideColor = f.side === "buy" ? "var(--accent)" : "var(--green)";
+            return `<tr>
+              <td>${t}</td>
+              <td style="color:${sideColor};font-weight:600;">${f.side.toUpperCase()}</td>
+              <td>${f.symbol}</td>
+              <td>${f.qty}</td>
+              <td>$${Number(f.price).toFixed(2)}</td>
+            </tr>`;
+          }).join("");
+        }
+
+        document.getElementById("statusBadge").textContent = "PAPER • UPDATED " + new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false }) + " ET";
+      } catch (err) {
+        document.getElementById("statusBadge").textContent = "AUTH / FETCH ERROR";
+      }
+    }
+
+    loadKeys();
+    refreshDashboard();
+    setInterval(refreshDashboard, 5000);
+  </script>
+</body>
+</html>
