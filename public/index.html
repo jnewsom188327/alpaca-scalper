@@ -139,9 +139,9 @@
   <header>
     <div>
       <h1>SPY 0DTE Sniper &amp; Confluence Lab</h1>
-      <div class="sub">1m SPY • 9/13 EMA • VWAP • ATR Speed • Candle Shrinkage • Vix Fix • Expected Move • Hourly GEX</div>
+      <div class="sub">High-Rep Paper Mode • 1m SPY • 9/13 EMA • VWAP • ATR Speed • Candle Shrinkage • Vix Fix • Expected Move • Hourly GEX</div>
     </div>
-    <span class="pill" id="statusBadge">PAPER • READY</span>
+    <span class="pill" id="statusBadge">PAPER • HIGH-REP MODE</span>
   </header>
 
   <div class="bar">
@@ -155,7 +155,7 @@
   <div class="kpi-grid">
     <div class="card"><div class="lbl">SPY Spot</div><div class="val" id="spySpot">--</div><div class="hint" id="spyRange">Range --</div></div>
     <div class="card"><div class="lbl">Today Net P&amp;L</div><div class="val" id="dayPnl">--</div><div class="hint" id="realizedSub">Realized: --</div></div>
-    <div class="card"><div class="lbl">Losses (Cap 2)</div><div class="val" id="lossCount">--</div><div class="hint">15m cooldown on loss</div></div>
+    <div class="card"><div class="lbl">Today Reps</div><div class="val" id="repCount">--</div><div class="hint">Unlimited paper reps • 20s reset</div></div>
     <div class="card"><div class="lbl">Win Rate</div><div class="val" id="winRateVal">--</div><div class="hint" id="avgWinLoss">Avg W: -- | Avg L: --</div></div>
     <div class="card"><div class="lbl">Account Equity</div><div class="val" id="equity">--</div><div class="hint" id="bpText">BP: --</div></div>
   </div>
@@ -344,7 +344,7 @@
       donutChart = new Chart(document.getElementById("donutChart").getContext("2d"), {
         type: "doughnut",
         data: { labels: ["Wins", "Losses"], datasets: [{ data: [1, 0], backgroundColor: ["#10b981", "#f43f5e"], borderWidth: 0 }] },
-        options: { responsive: true, maintainAspectRatio: false, cutout: "66%", plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } }
+        options: { responsive: true, maintainAspectRatio: false, cutout: "66%", plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } } }
       });
     }
 
@@ -359,7 +359,7 @@
           alpacaGet(`${TRADE_BASE}/positions`, k, s),
           alpacaGet(`${DATA_BASE}/stocks/SPY/trades/latest?feed=iex`, k, s),
           alpacaGet(`${DATA_BASE}/stocks/SPY/bars?timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390&feed=iex`, k, s),
-          alpacaGet(`${TRADE_BASE}/account/activities/FILL?page_size=100`, k, s)
+          alpacaGet(`${TRADE_BASE}/account/activities/FILL?page_size=200`, k, s)
         ]);
 
         const eq = Number(acct.equity || 0), lastEq = Number(acct.last_equity || eq), acctPnl = eq - lastEq;
@@ -460,12 +460,11 @@
 
         const allTrips = buildRoundTrips(fills);
         const todayTrips = allTrips.filter(t => t.isToday);
-        const activeTrips = todayTrips.length ? todayTrips : allTrips.slice(-20);
+        const activeTrips = todayTrips.length ? todayTrips : allTrips.slice(-30);
 
+        const todayWins = todayTrips.filter(t => t.pnl > 0.01).length;
         const todayLosses = todayTrips.filter(t => t.pnl < -0.01).length;
-        const lossEl = document.getElementById("lossCount");
-        lossEl.textContent = `${todayLosses} / 2`;
-        lossEl.className = "val " + (todayLosses >= 2 ? "neg" : "");
+        document.getElementById("repCount").textContent = `${todayTrips.length} (${todayWins}W / ${todayLosses}L)`;
 
         const wins = activeTrips.filter(t => t.pnl > 0.01);
         const losses = activeTrips.filter(t => t.pnl < -0.01);
