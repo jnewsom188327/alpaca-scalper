@@ -3,21 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPY &amp; Option 0DTE Terminal</title>
+  <title>SPY &amp; 0DTE All-Data Sniper Workstation</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #06080d;
-      --surface: #0d121b;
-      --surface-2: #121926;
+      --bg: #05070c;
+      --panel: #0c111b;
+      --panel-2: #111827;
       --border: #1e293b;
-      --border-hi: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
       --green: #00e676;
-      --green-dim: rgba(0, 230, 118, 0.14);
+      --green-bg: rgba(0, 230, 118, 0.14);
       --red: #ff3d57;
-      --red-dim: rgba(255, 61, 87, 0.14);
+      --red-bg: rgba(255, 61, 87, 0.14);
       --cyan: #38bdf8;
       --amber: #fbbf24;
       --purple: #c084fc;
@@ -39,84 +38,90 @@
       background: var(--bg);
       color: var(--text);
       padding: 14px;
-      max-width: 1420px;
+      max-width: 1520px;
       margin: 0 auto;
     }
 
-    /* Header */
-    .header {
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--surface);
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 12px;
-      gap: 12px;
+      padding: 11px 16px;
+      margin-bottom: 10px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .header-left {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
 
-    .pulse {
-      width: 10px;
-      height: 10px;
+    .dot {
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--green);
       box-shadow: 0 0 12px var(--green);
-      flex-shrink: 0;
     }
 
-    .header h1 {
-      font-size: 1.05rem;
+    .brand h1 {
+      font-size: 1rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
     }
 
-    .header p {
-      font-size: 0.75rem;
+    .brand p {
+      font-size: 0.72rem;
       color: var(--muted);
       margin-top: 2px;
     }
 
-    .status-pill {
-      font-size: 0.72rem;
+    .pill {
+      font-size: 0.71rem;
       font-weight: 700;
       padding: 5px 12px;
       border-radius: 999px;
-      background: var(--green-dim);
+      background: var(--green-bg);
       color: var(--green);
       border: 1px solid rgba(0, 230, 118, 0.35);
     }
 
-    .status-pill.err {
-      background: var(--red-dim);
+    .pill.err {
+      background: var(--red-bg);
       color: var(--red);
       border-color: rgba(255, 61, 87, 0.4);
     }
 
-    /* Config Bar */
-    .config-bar {
+    .cfg {
       display: grid;
-      grid-template-columns: 1fr 1fr 220px auto;
-      gap: 8px;
-      background: var(--surface);
+      grid-template-columns: 1fr 1fr 155px 115px 115px 115px 115px auto;
+      gap: 7px;
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    @media (max-width: 860px) {
-      .config-bar {
+    @media (max-width: 1180px) {
+      .cfg {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .cfg button {
+        grid-column: span 4;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .cfg {
         grid-template-columns: 1fr 1fr;
       }
-      .config-bar button {
+      .cfg button {
         grid-column: span 2;
       }
     }
@@ -125,9 +130,9 @@
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 11px;
-      border-radius: 7px;
-      font-size: 0.8rem;
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-size: 0.76rem;
       outline: none;
       width: 100%;
     }
@@ -138,176 +143,186 @@
 
     button {
       background: var(--cyan);
-      color: #04070d;
+      color: #030712;
       border: none;
-      padding: 8px 18px;
-      border-radius: 7px;
+      padding: 7px 14px;
+      border-radius: 6px;
       font-weight: 800;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       cursor: pointer;
-      transition: filter 0.15s ease;
     }
 
-    button:hover {
-      filter: brightness(1.1);
-    }
-
-    /* Top KPI Strip */
-    .kpi-row {
+    .kpi-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 9px;
+      margin-bottom: 9px;
     }
 
-    @media (max-width: 1100px) {
-      .kpi-row {
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 1260px) {
+      .kpi-grid {
         grid-template-columns: repeat(3, 1fr);
+      }
+      .telemetry-grid {
+        grid-template-columns: repeat(4, 1fr);
       }
     }
 
-    @media (max-width: 600px) {
-      .kpi-row {
+    @media (max-width: 640px) {
+      .kpi-grid, .telemetry-grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
 
-    .kpi {
-      background: var(--surface);
+    .card {
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
+      border-radius: 9px;
+      padding: 10px 12px;
     }
 
-    .kpi-label {
-      font-size: 0.68rem;
+    .tcard {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .lbl {
+      font-size: 0.63rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
     }
 
-    .kpi-value {
-      font-size: 1.35rem;
+    .val {
+      font-size: 1.22rem;
       font-weight: 800;
-      margin-top: 4px;
-      letter-spacing: -0.02em;
+      margin-top: 3px;
     }
 
-    .kpi-sub {
-      font-size: 0.72rem;
+    .tval {
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .sub {
+      font-size: 0.67rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .pos { color: var(--green); }
     .neg { color: var(--red); }
+    .warn { color: var(--amber); }
 
-    /* Dual Main Charts: SPY 1m + Option 1m */
     .dual-charts {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
-    @media (max-width: 980px) {
+    .sub-charts {
+      display: grid;
+      grid-template-columns: 1.1fr 1.1fr 1.05fr 0.75fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 1120px) {
       .dual-charts {
+        grid-template-columns: 1fr;
+      }
+      .sub-charts {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .sub-charts {
         grid-template-columns: 1fr;
       }
     }
 
     .panel {
-      background: var(--surface);
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: 9px;
+      padding: 12px;
     }
 
-    .panel-head {
+    .p-head {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .panel-title {
-      font-size: 0.86rem;
+    .p-title {
+      font-size: 0.82rem;
       font-weight: 800;
-      letter-spacing: -0.01em;
     }
 
-    .panel-meta {
-      font-size: 0.72rem;
+    .p-meta {
+      font-size: 0.69rem;
       color: var(--muted);
       margin-top: 2px;
     }
 
-    .legend-pills {
+    .badges {
       display: flex;
-      gap: 8px;
-      font-size: 0.68rem;
+      gap: 6px;
+      font-size: 0.65rem;
       font-weight: 700;
       flex-wrap: wrap;
     }
 
-    .lp {
-      padding: 2px 7px;
+    .b-chip {
+      padding: 2px 6px;
       border-radius: 4px;
-      background: var(--surface-2);
+      background: var(--panel-2);
       border: 1px solid var(--border);
     }
 
-    .chart-tall {
+    .c-tall {
       position: relative;
-      height: 290px;
+      height: 280px;
       width: 100%;
     }
 
-    /* Bottom Analytics Row */
-    .bottom-charts {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 0.75fr;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    @media (max-width: 980px) {
-      .bottom-charts {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .chart-med {
+    .c-med {
       position: relative;
-      height: 195px;
+      height: 185px;
       width: 100%;
-    }
-
-    /* Tables */
-    .tables-stack {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
 
     th, td {
       text-align: left;
-      padding: 9px 8px;
+      padding: 8px 7px;
       border-bottom: 1px solid var(--border);
     }
 
     th {
       color: var(--muted);
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -315,185 +330,241 @@
 
     .tag {
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 5px;
-      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.66rem;
       font-weight: 800;
     }
 
     .t-call { background: rgba(56, 189, 248, 0.15); color: var(--cyan); }
     .t-put { background: rgba(192, 132, 252, 0.15); color: var(--purple); }
-    .t-win { background: var(--green-dim); color: var(--green); }
-    .t-loss { background: var(--red-dim); color: var(--red); }
+    .t-win { background: var(--green-bg); color: var(--green); }
+    .t-loss { background: var(--red-bg); color: var(--red); }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="header-left">
-      <span class="pulse" id="liveDot"></span>
+  <div class="topbar">
+    <div class="brand">
+      <span class="dot" id="liveDot"></span>
       <div>
-        <h1>SPY &amp; 0DTE Option Execution Terminal</h1>
-        <p>1m SPY Candlesticks + 1m Option Candlesticks • 9 EMA • 13 EMA • VWAP • Entry/Exit Replay</p>
+        <h1>SPY &amp; 0DTE All-Data Sniper Workstation</h1>
+        <p>Dual 1m Candles • 9/13 EMAs • VWAP • 0DTE Volume &amp; C/P Ratio • GEX / Walls / Flip • VF + ATR Rollover • IV &amp; Greeks • R/R</p>
       </div>
     </div>
-    <span class="status-pill mono" id="statusPill">CONNECT API KEYS</span>
+    <span class="pill mono" id="statusPill">CONNECT API KEYS</span>
   </div>
 
-  <div class="config-bar">
+  <div class="cfg">
     <input type="text" id="apiKey" class="mono" placeholder="Alpaca Paper Key ID (PK...)" autocomplete="off" autocapitalize="none" spellcheck="false" />
     <input type="text" id="apiSecret" class="mono" placeholder="Alpaca Paper Secret Key" autocomplete="off" autocapitalize="none" spellcheck="false" style="-webkit-text-security: disc;" />
-    <input type="text" id="optOverride" class="mono" placeholder="Option Symbol (Auto if blank)" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+    <input type="text" id="optOverride" class="mono" placeholder="Option Symbol (Auto)" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+    <input type="number" step="0.1" id="gexInput" class="mono" placeholder="Hourly GEX ($B)" />
+    <input type="number" step="0.5" id="callWallInput" class="mono" placeholder="Call Wall $" />
+    <input type="number" step="0.5" id="putWallInput" class="mono" placeholder="Put Wall $" />
+    <input type="number" step="0.5" id="flipInput" class="mono" placeholder="Gamma Flip $" />
     <button onclick="saveConfig()">Save &amp; Sync</button>
   </div>
 
-  <!-- Top Strip: Only Clean, Real Numbers -->
-  <div class="kpi-row">
-    <div class="kpi">
-      <div class="kpi-label">SPY Spot</div>
-      <div class="kpi-value mono" id="spySpot">--</div>
-      <div class="kpi-sub mono" id="spyRange">Range --</div>
+  <!-- Row 1: Primary Market, Option, IV/Greeks, Rollover, P&L & Win Rate -->
+  <div class="kpi-grid">
+    <div class="card">
+      <div class="lbl">SPY Spot</div>
+      <div class="val mono" id="spySpot">--</div>
+      <div class="sub mono" id="spyRange">Range --</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-label">SPY 9 / 13 EMA &amp; VWAP</div>
-      <div class="kpi-value mono" id="spyEmaState">--</div>
-      <div class="kpi-sub mono" id="spyVwapSub">VWAP --</div>
+    <div class="card">
+      <div class="lbl">Active Option Mark</div>
+      <div class="val mono" id="optSpot">--</div>
+      <div class="sub mono" id="optBidAsk">Bid/Ask -- • Vol --</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-label">Active Option Mark</div>
-      <div class="kpi-value mono" id="optSpot">--</div>
-      <div class="kpi-sub mono" id="optSymbolSub">Auto-tracking contract</div>
+    <div class="card">
+      <div class="lbl">Live Option IV</div>
+      <div class="val mono" id="optIv">--</div>
+      <div class="sub mono" id="optGreeksSub">Δ -- • Γ -- • Θ --</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-label">Today Net P&amp;L</div>
-      <div class="kpi-value mono" id="dayPnl">--</div>
-      <div class="kpi-sub mono" id="realizedSub">Closed --</div>
+    <div class="card">
+      <div class="lbl">VF + ATR Rollover</div>
+      <div class="val mono" id="rolloverVal">--</div>
+      <div class="sub mono" id="rolloverSub">VF Roll -- • ATR Roll --</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-label">Win Rate &amp; Avg</div>
-      <div class="kpi-value mono" id="winRateVal">--</div>
-      <div class="kpi-sub mono" id="avgWinLoss">W -- | L --</div>
+    <div class="card">
+      <div class="lbl">Today Net P&amp;L</div>
+      <div class="val mono" id="dayPnl">--</div>
+      <div class="sub mono" id="realizedSub">Closed -- • 0 reps</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-label">Account Equity</div>
-      <div class="kpi-value mono" id="equity">--</div>
-      <div class="kpi-sub mono" id="bpText">BP --</div>
+    <div class="card">
+      <div class="lbl">Win Rate &amp; Equity</div>
+      <div class="val mono" id="winRateVal">--</div>
+      <div class="sub mono" id="equitySub">Eq -- • BP --</div>
     </div>
   </div>
 
-  <!-- Side-by-Side 1m Candlesticks: SPY vs Option Contract -->
+  <!-- Row 2: Full Structure, 0DTE Volume, Candle Anatomy & GEX Levels Strip -->
+  <div class="telemetry-grid">
+    <div class="tcard">
+      <div class="lbl">SPY 9 / 13 EMA</div>
+      <div class="tval mono" id="tSpyEma">--</div>
+      <div class="sub mono" id="tSpyEmaDiff">Diff --</div>
+    </div>
+    <div class="tcard">
+      <div class="lbl">SPY VWAP &amp; Offset</div>
+      <div class="tval mono" id="tVwap">--</div>
+      <div class="sub mono" id="tVwapOff">Offset --</div>
+    </div>
+    <div class="tcard">
+      <div class="lbl">ATR(14) &amp; Speed</div>
+      <div class="tval mono" id="tAtr">--</div>
+      <div class="sub mono" id="tAtrSpd">Speed --</div>
+    </div>
+    <div class="tcard">
+      <div class="lbl">SPY Body / Wick</div>
+      <div class="tval mono" id="tSpyBody">--</div>
+      <div class="sub mono" id="tSpyWick">Wick/Body --</div>
+    </div>
+    <div class="tcard">
+      <div class="lbl">Option Body / Shrink</div>
+      <div class="tval mono" id="tOptBody">--</div>
+      <div class="sub mono" id="tOptShrink">Shrink --</div>
+    </div>
+    <div class="tcard">
+      <div class="lbl">Vix Fix &amp; Retrace</div>
+      <div class="tval mono" id="tVixFix">--</div>
+      <div class="sub mono" id="tRetrace">Retrace --</div>
+    </div>
+    <div class="tcard">
+      <div class="lbl">0DTE Vol &amp; C/P</div>
+      <div class="tval mono" id="t0dteVol">--</div>
+      <div class="sub mono" id="t0dteCp">C/P --</div>
+    </div>
+    <div class="tcard">
+      <div class="lbl">GEX / Walls / Flip</div>
+      <div class="tval mono" id="tGex">--</div>
+      <div class="sub mono" id="tWalls">CW -- • PW -- • FL --</div>
+    </div>
+  </div>
+
+  <!-- Dual Main Charts: SPY 1m Candles vs Option 1m Candles -->
   <div class="dual-charts">
     <div class="panel">
-      <div class="panel-head">
+      <div class="p-head">
         <div>
-          <div class="panel-title">SPY — 1-Minute Candles &amp; EMAs</div>
-          <div class="panel-meta mono" id="spyChartMeta">9 EMA • 13 EMA • VWAP • ATR(14)</div>
+          <div class="p-title">SPY — 1-Minute Candles, 9/13 EMAs &amp; VWAP</div>
+          <div class="p-meta mono" id="spyChartMeta">9 EMA • 13 EMA • VWAP • ATR</div>
         </div>
-        <div class="legend-pills mono">
-          <span class="lp" style="color:var(--green)">9 EMA</span>
-          <span class="lp" style="color:var(--amber)">13 EMA</span>
-          <span class="lp" style="color:#e2e8f0">VWAP</span>
-          <span class="lp" style="color:var(--cyan)">▲ Call</span>
-          <span class="lp" style="color:var(--purple)">▼ Put</span>
+        <div class="badges mono">
+          <span class="b-chip" style="color:var(--green)">9 EMA</span>
+          <span class="b-chip" style="color:var(--amber)">13 EMA</span>
+          <span class="b-chip" style="color:#e2e8f0">VWAP</span>
+          <span class="b-chip" style="color:var(--cyan)">▲ Call</span>
+          <span class="b-chip" style="color:var(--purple)">▼ Put</span>
         </div>
       </div>
-      <div class="chart-tall"><canvas id="spyCandleChart"></canvas></div>
+      <div class="c-tall"><canvas id="spyCandleChart"></canvas></div>
     </div>
 
     <div class="panel">
-      <div class="panel-head">
+      <div class="p-head">
         <div>
-          <div class="panel-title" id="optChartTitle">Option Contract — 1-Minute Candles &amp; EMAs</div>
-          <div class="panel-meta mono" id="optChartMeta">9 EMA • 13 EMA • VWAP • Entry ▲ / Exit ▼</div>
+          <div class="p-title" id="optChartTitle">Option Contract — 1-Minute Candles, 9/13 EMAs &amp; VWAP</div>
+          <div class="p-meta mono" id="optChartMeta">9 EMA • 13 EMA • VWAP • Entry ▲ / Exit ▼</div>
         </div>
-        <div class="legend-pills mono">
-          <span class="lp" style="color:var(--green)">9 EMA</span>
-          <span class="lp" style="color:var(--amber)">13 EMA</span>
-          <span class="lp" style="color:#e2e8f0">VWAP</span>
-          <span class="lp" style="color:var(--green)">▲ Buy</span>
-          <span class="lp" style="color:var(--red)">▼ Sell</span>
+        <div class="badges mono">
+          <span class="b-chip" style="color:var(--green)">9 EMA</span>
+          <span class="b-chip" style="color:var(--amber)">13 EMA</span>
+          <span class="b-chip" style="color:#e2e8f0">VWAP</span>
+          <span class="b-chip" style="color:var(--green)">▲ Buy</span>
+          <span class="b-chip" style="color:var(--red)">▼ Sell</span>
         </div>
       </div>
-      <div class="chart-tall"><canvas id="optCandleChart"></canvas></div>
+      <div class="c-tall"><canvas id="optCandleChart"></canvas></div>
     </div>
   </div>
 
-  <!-- Bottom Row: P&L Curve + Calls vs Puts/Time + Win/Loss -->
-  <div class="bottom-charts">
+  <!-- 4-Chart Analytics Row -->
+  <div class="sub-charts">
     <div class="panel">
-      <div class="panel-head">
+      <div class="p-head">
         <div>
-          <div class="panel-title">Cumulative P&amp;L Curve</div>
-          <div class="panel-meta">Trade-by-trade realized equity curve</div>
+          <div class="p-title">SPY Candle Body vs Wick Range</div>
+          <div class="p-meta">Last 25 bars (compression vs rejection)</div>
         </div>
       </div>
-      <div class="chart-med"><canvas id="pnlChart"></canvas></div>
+      <div class="c-med"><canvas id="wickChart"></canvas></div>
     </div>
 
     <div class="panel">
-      <div class="panel-head">
+      <div class="p-head">
         <div>
-          <div class="panel-title">Calls vs Puts &amp; Session Edge</div>
-          <div class="panel-meta">Net P&amp;L by side and ET window</div>
+          <div class="p-title">Cumulative Realized P&amp;L</div>
+          <div class="p-meta">Intraday equity progression</div>
         </div>
       </div>
-      <div class="chart-med"><canvas id="edgeChart"></canvas></div>
+      <div class="c-med"><canvas id="pnlChart"></canvas></div>
     </div>
 
     <div class="panel">
-      <div class="panel-head">
+      <div class="p-head">
         <div>
-          <div class="panel-title">Win / Loss Split</div>
-          <div class="panel-meta">Closed round-trips</div>
+          <div class="p-title">Side &amp; Window Edge</div>
+          <div class="p-meta">Calls, Puts, AM, Mid, PM</div>
         </div>
       </div>
-      <div class="chart-med"><canvas id="splitChart"></canvas></div>
+      <div class="c-med"><canvas id="edgeChart"></canvas></div>
+    </div>
+
+    <div class="panel">
+      <div class="p-head">
+        <div>
+          <div class="p-title">Win / Loss Split</div>
+          <div class="p-meta">Closed reps</div>
+        </div>
+      </div>
+      <div class="c-med"><canvas id="splitChart"></canvas></div>
     </div>
   </div>
 
   <!-- Open Position & Round-Trip Log -->
-  <div class="tables-stack">
-    <div class="panel">
-      <div class="panel-head">
-        <div class="panel-title">Open Position</div>
-        <div class="panel-meta">Live contract on Alpaca</div>
-      </div>
-      <table>
-        <thead>
-          <tr><th>Contract</th><th>Qty</th><th>Avg Entry</th><th>Current</th><th>Unrealized P&amp;L</th></tr>
-        </thead>
-        <tbody id="posBody">
-          <tr><td colspan="5" style="color:var(--muted);">Flat — no open contracts</td></tr>
-        </tbody>
-      </table>
+  <div class="panel" style="margin-bottom: 10px;">
+    <div class="p-head">
+      <div class="p-title">Open Position &amp; Active Risk/Reward</div>
+      <div class="p-meta">Click row to inspect option chart</div>
     </div>
+    <table>
+      <thead>
+        <tr><th>Contract</th><th>Qty</th><th>Entry</th><th>Mark</th><th>Hard Stop (-16%)</th><th>Ratchet Arm (+8%)</th><th>Unrealized</th></tr>
+      </thead>
+      <tbody id="posBody">
+        <tr><td colspan="7" style="color:var(--muted);">Flat — scanning post-flush hooks</td></tr>
+      </tbody>
+    </table>
+  </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <div class="panel-title">Completed Round-Trip Trades</div>
-        <div class="panel-meta">Paired entries &amp; exits (click a row to load its option chart)</div>
-      </div>
-      <table>
-        <thead>
-          <tr><th>Entry (ET)</th><th>Exit (ET)</th><th>Hold</th><th>Side</th><th>Contract</th><th>Entry → Exit</th><th>Return</th><th>Net P&amp;L</th></tr>
-        </thead>
-        <tbody id="tripsBody">
-          <tr><td colspan="8" style="color:var(--muted);">No round-trips yet</td></tr>
-        </tbody>
-      </table>
+  <div class="panel">
+    <div class="p-head">
+      <div class="p-title">Completed Round-Trip Execution Log</div>
+      <div class="p-meta">Click any row to load that contract's 1m candlestick chart above</div>
     </div>
+    <table>
+      <thead>
+        <tr><th>Entry (ET)</th><th>Exit (ET)</th><th>Hold</th><th>Side</th><th>Contract</th><th>Entry → Exit</th><th>Return</th><th>Net P&amp;L</th></tr>
+      </thead>
+      <tbody id="tripsBody">
+        <tr><td colspan="8" style="color:var(--muted);">No round-trips yet</td></tr>
+      </tbody>
+    </table>
   </div>
 
   <script>
     const TRADE_BASE = "https://paper-api.alpaca.markets/v2";
     const DATA_BASE = "https://data.alpaca.markets/v2";
 
-    let spyChart, optChart, pnlChart, edgeChart, splitChart;
+    let spyChart, optChart, wickChart, pnlChart, edgeChart, splitChart;
     let spyOhlc = [];
     let optOhlc = [];
 
     function makeCandlestickPlugin(getBarsFn) {
       return {
-        id: "candlestick_" + Math.random().toString(36).slice(2, 7),
+        id: "candles_" + Math.random().toString(36).slice(2, 7),
         afterDatasetsDraw(chart) {
           const bars = getBarsFn();
           if (!bars || !bars.length) return;
@@ -539,7 +610,7 @@
       const pill = document.getElementById("statusPill");
       if (pill) {
         pill.textContent = "ERR: " + (e.message || "script");
-        pill.className = "status-pill err mono";
+        pill.className = "pill err mono";
       }
     });
 
@@ -547,13 +618,21 @@
       document.getElementById("apiKey").value = localStorage.getItem("apca_key") || "";
       document.getElementById("apiSecret").value = localStorage.getItem("apca_secret") || "";
       document.getElementById("optOverride").value = localStorage.getItem("opt_override") || "";
+      document.getElementById("gexInput").value = localStorage.getItem("spy_gex") || "";
+      document.getElementById("callWallInput").value = localStorage.getItem("spy_cw") || "";
+      document.getElementById("putWallInput").value = localStorage.getItem("spy_pw") || "";
+      document.getElementById("flipInput").value = localStorage.getItem("spy_flip") || "";
     }
 
     function getConfig() {
       return {
         k: (localStorage.getItem("apca_key") || "").trim(),
         s: (localStorage.getItem("apca_secret") || "").trim(),
-        optSym: (localStorage.getItem("opt_override") || "").trim().toUpperCase()
+        optSym: (localStorage.getItem("opt_override") || "").trim().toUpperCase(),
+        gex: (localStorage.getItem("spy_gex") || "").trim(),
+        cw: (localStorage.getItem("spy_cw") || "").trim(),
+        pw: (localStorage.getItem("spy_pw") || "").trim(),
+        flip: (localStorage.getItem("spy_flip") || "").trim()
       };
     }
 
@@ -561,6 +640,10 @@
       localStorage.setItem("apca_key", document.getElementById("apiKey").value.trim());
       localStorage.setItem("apca_secret", document.getElementById("apiSecret").value.trim());
       localStorage.setItem("opt_override", document.getElementById("optOverride").value.trim().toUpperCase());
+      localStorage.setItem("spy_gex", document.getElementById("gexInput").value.trim());
+      localStorage.setItem("spy_cw", document.getElementById("callWallInput").value.trim());
+      localStorage.setItem("spy_pw", document.getElementById("putWallInput").value.trim());
+      localStorage.setItem("spy_flip", document.getElementById("flipInput").value.trim());
       refreshDashboard();
     }
 
@@ -575,19 +658,23 @@
       return (n >= 0 ? "+$" : "-$") + Math.abs(n).toFixed(2);
     }
 
+    function fmtVol(v) {
+      const n = Number(v || 0);
+      if (n >= 1000000) return (n / 1000000).toFixed(2) + "M";
+      if (n >= 1000) return (n / 1000).toFixed(1) + "K";
+      return String(Math.round(n));
+    }
+
     function calcEma(arr, period) {
       if (!arr.length) return [];
       const mult = 2 / (period + 1);
       const out = [arr[0]];
-      for (let i = 1; i < arr.length; i++) {
-        out.push(arr[i] * mult + out[i - 1] * (1 - mult));
-      }
+      for (let i = 1; i < arr.length; i++) out.push(arr[i] * mult + out[i - 1] * (1 - mult));
       return out;
     }
 
     function calcVwap(bars) {
-      let cumPv = 0;
-      let cumV = 0;
+      let cumPv = 0, cumV = 0;
       return bars.map(b => {
         const tp = (b.h + b.l + b.c) / 3;
         const v = Math.max(1, b.v || 1);
@@ -597,11 +684,35 @@
       });
     }
 
+    function calcAtrSeries(bars, period = 14) {
+      if (bars.length < 2) return [];
+      const trs = [];
+      for (let i = 1; i < bars.length; i++) {
+        trs.push(Math.max(bars[i].h - bars[i].l, Math.abs(bars[i].h - bars[i - 1].c), Math.abs(bars[i].l - bars[i - 1].c)));
+      }
+      const out = [];
+      for (let i = 0; i < trs.length; i++) {
+        const s = Math.max(0, i - period + 1);
+        const chunk = trs.slice(s, i + 1);
+        out.push(chunk.reduce((a, b) => a + b, 0) / chunk.length);
+      }
+      return out;
+    }
+
+    function calcVixFixSeries(bars, lookback = 22) {
+      const out = [];
+      for (let i = 0; i < bars.length; i++) {
+        const s = Math.max(0, i - lookback + 1);
+        const hi = Math.max(...bars.slice(s, i + 1).map(b => b.c));
+        const lo = bars[i].l;
+        out.push(hi > 0 ? Math.min(100, ((hi - lo) / hi) * 18000) : 0);
+      }
+      return out;
+    }
+
     async function safeGet(url, k, s) {
       try {
-        const res = await fetch(url, {
-          headers: { "APCA-API-KEY-ID": k, "APCA-API-SECRET-KEY": s }
-        });
+        const res = await fetch(url, { headers: { "APCA-API-KEY-ID": k, "APCA-API-SECRET-KEY": s } });
         if (!res.ok) return { __err: `HTTP ${res.status}` };
         return await res.json();
       } catch (err) {
@@ -618,12 +729,8 @@
       const lots = {};
       const trips = [];
       for (const f of optFills) {
-        const sym = f.symbol;
-        const qty = Number(f.qty);
-        const px = Number(f.price);
-        const ts = new Date(f.transaction_time);
+        const sym = f.symbol, qty = Number(f.qty), px = Number(f.price), ts = new Date(f.transaction_time);
         const dateEt = ts.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
-
         if (f.side === "buy") {
           (lots[sym] = lots[sym] || []).push({ qty, px, ts, dateEt });
         } else if (f.side === "sell" && lots[sym]?.length) {
@@ -634,17 +741,13 @@
             trips.push({
               symbol: sym,
               optType: sym.slice(-9).includes("P") ? "PUT" : "CALL",
-              entryPx: lot.px,
-              exitPx: px,
-              entryTs: lot.ts,
-              exitTs: ts,
+              entryPx: lot.px, exitPx: px, entryTs: lot.ts, exitTs: ts,
               isToday: dateEt === todayEt,
               holdSec: Math.max(1, Math.round((ts - lot.ts) / 1000)),
               pnl: (px - lot.px) * m * 100,
               retPct: lot.px > 0 ? ((px - lot.px) / lot.px) * 100 : 0
             });
-            lot.qty -= m;
-            rem -= m;
+            lot.qty -= m; rem -= m;
             if (lot.qty <= 0) lots[sym].shift();
           }
         }
@@ -671,13 +774,9 @@
           ]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
+          responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false } },
-          scales: {
-            x: { ticks: { maxTicksLimit: 8, font: { size: 10 } } },
-            y: { ticks: { font: { size: 10 } } }
-          }
+          scales: { x: { ticks: { maxTicksLimit: 8, font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
         }
       });
 
@@ -696,18 +795,30 @@
           ]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
+          responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false } },
-          scales: {
-            x: { ticks: { maxTicksLimit: 8, font: { size: 10 } } },
-            y: { ticks: { font: { size: 10 } } }
-          }
+          scales: { x: { ticks: { maxTicksLimit: 8, font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
+        }
+      });
+
+      wickChart = new Chart(document.getElementById("wickChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: [],
+          datasets: [
+            { label: "Body ($)", data: [], backgroundColor: "#38bdf8", borderRadius: 2 },
+            { label: "Wicks ($)", data: [], backgroundColor: "rgba(148, 163, 184, 0.35)", borderRadius: 2 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { boxWidth: 9, font: { size: 9 } } } },
+          scales: { x: { stacked: true, ticks: { maxTicksLimit: 6, font: { size: 9 } } }, y: { stacked: true, ticks: { font: { size: 9 } } } }
         }
       });
 
       const pCtx = document.getElementById("pnlChart").getContext("2d");
-      const grad = pCtx.createLinearGradient(0, 0, 0, 185);
+      const grad = pCtx.createLinearGradient(0, 0, 0, 175);
       grad.addColorStop(0, "rgba(0, 230, 118, 0.28)");
       grad.addColorStop(1, "rgba(0, 230, 118, 0.0)");
 
@@ -715,65 +826,32 @@
         type: "line",
         data: {
           labels: ["Start"],
-          datasets: [{
-            label: "P&L ($)",
-            data: [0],
-            borderColor: "#00e676",
-            backgroundColor: grad,
-            borderWidth: 2.2,
-            pointRadius: 3.5,
-            fill: true,
-            tension: 0.25
-          }]
+          datasets: [{ label: "P&L ($)", data: [0], borderColor: "#00e676", backgroundColor: grad, borderWidth: 2, pointRadius: 3, fill: true, tension: 0.25 }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { x: { ticks: { font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 9 } } }, y: { ticks: { font: { size: 9 } } } } }
       });
 
       edgeChart = new Chart(document.getElementById("edgeChart").getContext("2d"), {
         type: "bar",
         data: {
           labels: ["Calls", "Puts", "AM", "Mid", "PM"],
-          datasets: [{
-            data: [0, 0, 0, 0, 0],
-            backgroundColor: ["#38bdf8", "#c084fc", "#00e676", "#fbbf24", "#ff3d57"],
-            borderRadius: 5
-          }]
+          datasets: [{ data: [0, 0, 0, 0, 0], backgroundColor: ["#38bdf8", "#c084fc", "#00e676", "#fbbf24", "#ff3d57"], borderRadius: 4 }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { x: { ticks: { font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 9 } } }, y: { ticks: { font: { size: 9 } } } } }
       });
 
       splitChart = new Chart(document.getElementById("splitChart").getContext("2d"), {
         type: "doughnut",
         data: {
           labels: ["Wins", "Losses"],
-          datasets: [{
-            data: [0, 0],
-            backgroundColor: ["#00e676", "#ff3d57"],
-            borderColor: "#0d121b",
-            borderWidth: 2
-          }]
+          datasets: [{ data: [0, 0], backgroundColor: ["#00e676", "#ff3d57"], borderColor: "#0c111b", borderWidth: 2 }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: "66%",
-          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, cutout: "66%", plugins: { legend: { position: "bottom", labels: { boxWidth: 9, font: { size: 9 } } } } }
       });
     }
 
     async function refreshDashboard() {
-      const { k, s, optSym } = getConfig();
+      const { k, s, optSym, gex, cw, pw, flip } = getConfig();
       if (!k || !s) return;
 
       const startIso = new Date(Date.now() - 8 * 3600 * 1000).toISOString();
@@ -792,18 +870,17 @@
       if (spyBars?.__err) errs.push("Bars:" + spyBars.__err);
       if (fills?.__err) errs.push("Fills:" + fills.__err);
 
-      // Account KPIs
       if (acct && !acct.__err) {
         const eq = Number(acct.equity || 0);
         const lastEq = Number(acct.last_equity || eq);
         const dayPnl = eq - lastEq;
         const bp = Number(acct.options_buying_power ?? acct.buying_power ?? 0);
 
-        document.getElementById("equity").textContent = "$" + eq.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById("bpText").textContent = "BP $" + bp.toLocaleString(undefined, { maximumFractionDigits: 0 });
         const pnlEl = document.getElementById("dayPnl");
         pnlEl.textContent = fmtMoney(dayPnl);
-        pnlEl.className = "kpi-value mono " + (dayPnl >= 0 ? "pos" : "neg");
+        pnlEl.className = "val mono " + (dayPnl >= 0 ? "pos" : "neg");
+        document.getElementById("equitySub").textContent =
+          `Eq $${eq.toLocaleString(undefined, { maximumFractionDigits: 0 })} • BP $${bp.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
       }
 
       const posList = (!positions?.__err && Array.isArray(positions)) ? positions : [];
@@ -811,52 +888,78 @@
       const todayTrips = allTrips.filter(t => t.isToday);
       const viewTrips = todayTrips.length ? todayTrips : allTrips.slice(-30);
 
-      // Determine target option contract to chart (Override -> Open Position -> Most Recent Option Fill)
+      const tradeSpot = Number(spyTrade?.trade?.p || 0);
+      if (tradeSpot > 0) document.getElementById("spySpot").textContent = "$" + tradeSpot.toFixed(2);
+
+      // 0DTE nearby volume & C/P ratio
+      const refSpot = tradeSpot > 0 ? tradeSpot : 720;
+      const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+      const chainRes = await safeGet(
+        `${TRADE_BASE}/options/contracts?underlying_symbols=SPY&status=active&expiration_date_gte=${todayStr}&expiration_date_lte=${todayStr}&strike_price_gte=${(refSpot - 3).toFixed(2)}&strike_price_lte=${(refSpot + 3).toFixed(2)}&limit=30`,
+        k, s
+      );
+      const chainContracts = Array.isArray(chainRes?.option_contracts) ? chainRes.option_contracts : [];
+      const chainSyms = chainContracts.map(c => c.symbol);
+
       let targetOpt = optSym;
       if (!targetOpt && posList.length) {
         const optPos = posList.find(p => (p.symbol || "").length > 6);
         if (optPos) targetOpt = optPos.symbol;
       }
-      if (!targetOpt && allTrips.length) {
-        targetOpt = allTrips[allTrips.length - 1].symbol;
-      }
+      if (!targetOpt && allTrips.length) targetOpt = allTrips[allTrips.length - 1].symbol;
       if (!targetOpt && Array.isArray(fills)) {
         const lastOptFill = fills.find(f => (f.symbol || "").length > 6);
         if (lastOptFill) targetOpt = lastOptFill.symbol;
       }
 
-      // Fetch Option 1m Bars & Latest Quote if we have a target contract
+      if (chainSyms.length) {
+        const allQuerySyms = targetOpt && !chainSyms.includes(targetOpt) ? [...chainSyms.slice(0, 20), targetOpt] : chainSyms.slice(0, 20);
+        const snapBatch = await safeGet(`${DATA_BASE}/options/snapshots?symbols=${encodeURIComponent(allQuerySyms.join(","))}`, k, s);
+        const snapsMap = snapBatch?.snapshots || {};
+        let cVol = 0, pVol = 0;
+        Object.entries(snapsMap).forEach(([symName, sObj]) => {
+          const v = Number(sObj?.dailyBar?.v || 0);
+          if (symName.slice(-9).includes("P")) pVol += v; else cVol += v;
+        });
+        const tot0dte = cVol + pVol;
+        const cpRatio = pVol > 0 ? (cVol / pVol).toFixed(2) : "--";
+        document.getElementById("t0dteVol").textContent = `${fmtVol(tot0dte)} 0DTE`;
+        document.getElementById("t0dteCp").textContent = `C ${fmtVol(cVol)} / P ${fmtVol(pVol)} (${cpRatio}x)`;
+      }
+
       if (targetOpt) {
-        const [optBarsRes, optQuoteRes] = await Promise.all([
+        const [optBarsRes, optSnapRes] = await Promise.all([
           safeGet(`${DATA_BASE}/options/bars?symbols=${encodeURIComponent(targetOpt)}&timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390`, k, s),
-          safeGet(`${DATA_BASE}/options/quotes/latest?symbols=${encodeURIComponent(targetOpt)}`, k, s)
+          safeGet(`${DATA_BASE}/options/snapshots?symbols=${encodeURIComponent(targetOpt)}`, k, s)
         ]);
 
-        document.getElementById("optChartTitle").textContent = `${targetOpt} — 1m Candles & EMAs`;
-        document.getElementById("optSymbolSub").textContent = targetOpt;
-
-        const qObj = optQuoteRes?.quotes?.[targetOpt];
+        document.getElementById("optChartTitle").textContent = `${targetOpt} — 1m Candles, 9/13 EMAs & VWAP`;
+        const snap = optSnapRes?.snapshots?.[targetOpt];
+        const qObj = snap?.latestQuote;
+        const dayV = Number(snap?.dailyBar?.v || 0);
         if (qObj && qObj.bp && qObj.ap) {
-          const mid = ((Number(qObj.bp) + Number(qObj.ap)) / 2).toFixed(2);
-          const spr = (Number(qObj.ap) - Number(qObj.bp)).toFixed(2);
-          document.getElementById("optSpot").textContent = `$${mid}`;
-          document.getElementById("optSymbolSub").textContent = `${targetOpt} • Spr $${spr}`;
+          const mid = (Number(qObj.bp) + Number(qObj.ap)) / 2;
+          const spr = Number(qObj.ap) - Number(qObj.bp);
+          document.getElementById("optSpot").textContent = `$${mid.toFixed(2)}`;
+          document.getElementById("optBidAsk").textContent = `$${Number(qObj.bp).toFixed(2)}x$${Number(qObj.ap).toFixed(2)} • Spr $${spr.toFixed(2)} • V ${fmtVol(dayV)}`;
+        }
+
+        if (snap?.impliedVolatility != null) {
+          document.getElementById("optIv").textContent = `${(Number(snap.impliedVolatility) * 100).toFixed(1)}%`;
+        }
+        const g = snap?.greeks;
+        if (g) {
+          document.getElementById("optGreeksSub").textContent =
+            `Δ ${Number(g.delta || 0).toFixed(2)} • Γ ${Number(g.gamma || 0).toFixed(3)} • Θ ${Number(g.theta || 0).toFixed(3)}`;
         }
 
         const rawOptBars = optBarsRes?.bars?.[targetOpt] || [];
         if (rawOptBars.length) {
           optOhlc = rawOptBars.slice(-90).map(b => ({
-            t: b.t,
-            o: Number(b.o),
-            h: Number(b.h),
-            l: Number(b.l),
-            c: Number(b.c),
-            v: Math.max(1, Number(b.v || 1))
+            t: b.t, o: Number(b.o), h: Number(b.h), l: Number(b.l), c: Number(b.c), v: Math.max(1, Number(b.v || 1))
           }));
 
-          const oLabels = optOhlc.map(b =>
-            new Date(b.t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false })
-          );
+          const oLabels = optOhlc.map(b => new Date(b.t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false }));
           const oCloses = optOhlc.map(b => b.c);
           const oEma9 = calcEma(oCloses, 9);
           const oEma13 = calcEma(oCloses, 13);
@@ -869,6 +972,13 @@
           const ovw = oVwap[oVwap.length - 1] || lastOC;
           document.getElementById("optChartMeta").textContent =
             `9 EMA $${oe9.toFixed(2)} • 13 EMA $${oe13.toFixed(2)} • VWAP $${ovw.toFixed(2)}`;
+
+          const oBodies = optOhlc.map(b => Math.abs(b.c - b.o));
+          const recOB = oBodies.slice(-2).reduce((a, b) => a + b, 0) / Math.max(1, oBodies.slice(-2).length);
+          const priOB = oBodies.slice(-6, -2).reduce((a, b) => a + b, 0) / Math.max(1, oBodies.slice(-6, -2).length);
+          const optShrink = priOB > 0 ? recOB / priOB : 1;
+          document.getElementById("tOptBody").textContent = `$${(oBodies[oBodies.length - 1] || 0).toFixed(3)} body`;
+          document.getElementById("tOptShrink").textContent = `Shrink ${optShrink.toFixed(2)}x`;
 
           const buyPins = new Array(oLabels.length).fill(null);
           const sellPins = new Array(oLabels.length).fill(null);
@@ -890,38 +1000,27 @@
           optChart.data.datasets[5].data = sellPins;
           optChart.update("none");
         } else {
-          document.getElementById("optChartMeta").textContent = "Waiting for 1m option trades on " + targetOpt;
+          document.getElementById("optChartMeta").textContent = "Awaiting 1m bars for " + targetOpt;
         }
       }
 
-      // SPY 1-Minute Candles + EMAs + VWAP
-      const tradeSpot = Number(spyTrade?.trade?.p || 0);
-      if (tradeSpot > 0) document.getElementById("spySpot").textContent = "$" + tradeSpot.toFixed(2);
-
       const rawSpyBars = (!spyBars?.__err && Array.isArray(spyBars?.bars)) ? spyBars.bars : [];
       if (rawSpyBars.length) {
-        const allCloses = rawSpyBars.map(b => Number(b.c));
-        document.getElementById("spyRange").textContent = `L $${Math.min(...allCloses).toFixed(2)} • H $${Math.max(...allCloses).toFixed(2)}`;
-
-        // Compute EMAs & VWAP over full day first, then display last 90 bars cleanly
         const fullOhlc = rawSpyBars.map(b => ({
-          t: b.t,
-          o: Number(b.o),
-          h: Number(b.h),
-          l: Number(b.l),
-          c: Number(b.c),
-          v: Math.max(1, Number(b.v || 1))
+          t: b.t, o: Number(b.o), h: Number(b.h), l: Number(b.l), c: Number(b.c), v: Math.max(1, Number(b.v || 1))
         }));
         const fullCloses = fullOhlc.map(b => b.c);
+        document.getElementById("spyRange").textContent = `L $${Math.min(...fullCloses).toFixed(2)} • H $${Math.max(...fullCloses).toFixed(2)}`;
+
         const fullEma9 = calcEma(fullCloses, 9);
         const fullEma13 = calcEma(fullCloses, 13);
         const fullVwap = calcVwap(fullOhlc);
+        const fullAtr = calcAtrSeries(fullOhlc, 14);
+        const fullVf = calcVixFixSeries(fullOhlc, 22);
 
         const sliceStart = Math.max(0, fullOhlc.length - 90);
         spyOhlc = fullOhlc.slice(sliceStart);
-        const sLabels = spyOhlc.map(b =>
-          new Date(b.t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false })
-        );
+        const sLabels = spyOhlc.map(b => new Date(b.t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false }));
         const sCloses = fullCloses.slice(sliceStart);
         const sEma9 = fullEma9.slice(sliceStart);
         const sEma13 = fullEma13.slice(sliceStart);
@@ -933,21 +1032,53 @@
         const e9 = sEma9[sEma9.length - 1] || 0;
         const e13 = sEma13[sEma13.length - 1] || 0;
         const vwap = sVwap[sVwap.length - 1] || curSpot;
-        const emaBull = e9 >= e13;
-        const emaEl = document.getElementById("spyEmaState");
-        emaEl.textContent = `${e9.toFixed(2)} / ${e13.toFixed(2)}`;
-        emaEl.className = "kpi-value mono " + (emaBull ? "pos" : "neg");
-        document.getElementById("spyVwapSub").textContent = `VWAP $${vwap.toFixed(2)} (${curSpot >= vwap ? "Above" : "Below"})`;
+        const vwapOff = vwap > 0 ? ((curSpot - vwap) / vwap) * 100 : 0;
 
-        const trs = [];
-        for (let i = 1; i < spyOhlc.length; i++) {
-          trs.push(Math.max(
-            spyOhlc[i].h - spyOhlc[i].l,
-            Math.abs(spyOhlc[i].h - spyOhlc[i - 1].c),
-            Math.abs(spyOhlc[i].l - spyOhlc[i - 1].c)
-          ));
-        }
-        const atr = trs.length ? trs.slice(-14).reduce((a, b) => a + b, 0) / Math.min(14, trs.length) : 0;
+        document.getElementById("tSpyEma").textContent = `${e9.toFixed(2)} / ${e13.toFixed(2)}`;
+        document.getElementById("tSpyEma").className = "tval mono " + (e9 >= e13 ? "pos" : "neg");
+        document.getElementById("tSpyEmaDiff").textContent = `Diff ${(e9 - e13) >= 0 ? "+" : ""}${(e9 - e13).toFixed(2)}`;
+        document.getElementById("tVwap").textContent = `$${vwap.toFixed(2)}`;
+        document.getElementById("tVwapOff").textContent = `${vwapOff >= 0 ? "+" : ""}${vwapOff.toFixed(2)}%`;
+
+        const atr = fullAtr.length ? fullAtr[fullAtr.length - 1] : 0;
+        const prevAtr = fullAtr.length >= 2 ? fullAtr[fullAtr.length - 2] : atr;
+        const atrSpd = prevAtr > 0 ? ((atr - prevAtr) / prevAtr) * 100 : 0;
+        const atrRoll = fullAtr.length >= 3 && (fullAtr[fullAtr.length - 1] < fullAtr[fullAtr.length - 2]) && (fullAtr[fullAtr.length - 2] >= fullAtr[fullAtr.length - 3] * 0.995);
+
+        const vf = fullVf.length ? fullVf[fullVf.length - 1] : 0;
+        const vfRoll = fullVf.length >= 3 && (fullVf[fullVf.length - 1] < fullVf[fullVf.length - 2]) && (fullVf[fullVf.length - 2] >= fullVf[fullVf.length - 3] * 0.995);
+        const bothRoll = Boolean(vfRoll && atrRoll);
+
+        const rollEl = document.getElementById("rolloverVal");
+        rollEl.textContent = bothRoll ? "BOTH ROLLING" : "NO";
+        rollEl.className = "val mono " + (bothRoll ? "warn" : "");
+        document.getElementById("rolloverSub").textContent = `VF Roll ${vfRoll ? "YES" : "NO"} • ATR Roll ${atrRoll ? "YES" : "NO"}`;
+
+        document.getElementById("tAtr").textContent = `$${atr.toFixed(2)}`;
+        document.getElementById("tAtrSpd").textContent = `Speed ${atrSpd >= 0 ? "+" : ""}${atrSpd.toFixed(1)}%`;
+
+        const lastBar = spyOhlc[spyOhlc.length - 1];
+        const bSize = Math.abs(lastBar.c - lastBar.o);
+        const wSize = Math.max(0, (lastBar.h - lastBar.l) - bSize);
+        const wbRatio = wSize / Math.max(0.005, bSize);
+        document.getElementById("tSpyBody").textContent = `$${bSize.toFixed(2)} body`;
+        document.getElementById("tSpyWick").textContent = `Wick/Body ${wbRatio.toFixed(2)}x`;
+
+        const swHi = Math.max(...spyOhlc.slice(-12).map(b => b.h));
+        const swLo = Math.min(...spyOhlc.slice(-12).map(b => b.l));
+        const retrace = swHi > swLo ? ((curSpot - swLo) / (swHi - swLo)) * 100 : 0;
+        document.getElementById("tVixFix").textContent = `VF ${vf.toFixed(1)}`;
+        document.getElementById("tRetrace").textContent = `Retrace ${retrace.toFixed(0)}%`;
+
+        const gexNum = parseFloat(gex);
+        const gexEl = document.getElementById("tGex");
+        gexEl.textContent = !isNaN(gexNum) ? `${gexNum >= 0 ? "+" : ""}${gexNum.toFixed(2)}B` : "--";
+        gexEl.className = "tval mono " + (!isNaN(gexNum) ? (gexNum >= 0 ? "pos" : "neg") : "");
+        const cwStr = cw ? `$${Number(cw).toFixed(0)}` : "--";
+        const pwStr = pw ? `$${Number(pw).toFixed(0)}` : "--";
+        const flStr = flip ? `$${Number(flip).toFixed(0)}` : "--";
+        document.getElementById("tWalls").textContent = `CW ${cwStr} • PW ${pwStr} • FL ${flStr}`;
+
         document.getElementById("spyChartMeta").textContent =
           `9 EMA $${e9.toFixed(2)} • 13 EMA $${e13.toFixed(2)} • VWAP $${vwap.toFixed(2)} • 1m ATR $${atr.toFixed(2)}`;
 
@@ -970,9 +1101,14 @@
         spyChart.data.datasets[4].data = callPins;
         spyChart.data.datasets[5].data = putPins;
         spyChart.update("none");
+
+        const last25 = spyOhlc.slice(-25);
+        wickChart.data.labels = last25.map(b => new Date(b.t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false }));
+        wickChart.data.datasets[0].data = last25.map(b => Number(Math.abs(b.c - b.o).toFixed(3)));
+        wickChart.data.datasets[1].data = last25.map(b => Number(Math.max(0, (b.h - b.l) - Math.abs(b.c - b.o)).toFixed(3)));
+        wickChart.update("none");
       }
 
-      // Performance & Round-Trips
       const wins = viewTrips.filter(t => t.pnl > 0.01);
       const losses = viewTrips.filter(t => t.pnl < -0.01);
       const wr = viewTrips.length ? Math.round((wins.length / viewTrips.length) * 100) : 0;
@@ -980,8 +1116,8 @@
       const avgL = losses.length ? losses.reduce((a, b) => a + b.pnl, 0) / losses.length : 0;
 
       document.getElementById("winRateVal").textContent = `${wr}% (${wins.length}W/${losses.length}L)`;
-      document.getElementById("avgWinLoss").textContent = `W ${fmtMoney(avgW)} | L ${fmtMoney(avgL)}`;
-      document.getElementById("realizedSub").textContent = `Closed ${fmtMoney(todayTrips.reduce((a, b) => a + b.pnl, 0))} (${todayTrips.length} reps)`;
+      document.getElementById("realizedSub").textContent =
+        `Closed ${fmtMoney(todayTrips.reduce((a, b) => a + b.pnl, 0))} • ${todayTrips.length} reps (W ${fmtMoney(avgW)} / L ${fmtMoney(avgL)})`;
 
       let cum = 0;
       const pLbl = ["0"];
@@ -1008,27 +1144,29 @@
       splitChart.data.datasets[0].data = [wins.length, losses.length];
       splitChart.update("none");
 
-      // Positions Table
       document.getElementById("posBody").innerHTML = !posList.length
-        ? `<tr><td colspan="5" style="color:var(--muted);">Flat — no open contracts</td></tr>`
+        ? `<tr><td colspan="7" style="color:var(--muted);">Flat — scanning post-flush hooks</td></tr>`
         : posList.map(p => {
+            const ent = Number(p.avg_entry_price);
+            const cur = Number(p.current_price);
             const u = Number(p.unrealized_pl || 0);
             return `<tr style="cursor:pointer;" onclick="inspectContract('${p.symbol}')">
               <td class="mono"><strong>${p.symbol}</strong></td>
               <td class="mono">${p.qty}</td>
-              <td class="mono">$${Number(p.avg_entry_price).toFixed(2)}</td>
-              <td class="mono">$${Number(p.current_price).toFixed(2)}</td>
+              <td class="mono">$${ent.toFixed(2)}</td>
+              <td class="mono">$${cur.toFixed(2)}</td>
+              <td class="mono neg">$${(ent * 0.84).toFixed(2)}</td>
+              <td class="mono pos">$${(ent * 1.08).toFixed(2)}</td>
               <td class="mono ${u >= 0 ? "pos" : "neg"}"><strong>${fmtMoney(u)}</strong></td>
             </tr>`;
           }).join("");
 
-      // Round-Trips Table
       document.getElementById("tripsBody").innerHTML = !viewTrips.length
         ? `<tr><td colspan="8" style="color:var(--muted);">No round-trips yet</td></tr>`
         : [...viewTrips].reverse().map(tr => {
             const inT = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
             const outT = tr.exitTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
-            return `<tr style="cursor:pointer;" onclick="inspectContract('${tr.symbol}')" title="Click to load ${tr.symbol} option chart">
+            return `<tr style="cursor:pointer;" onclick="inspectContract('${tr.symbol}')" title="Click to inspect ${tr.symbol}">
               <td class="mono">${inT}</td>
               <td class="mono">${outT}</td>
               <td class="mono">${tr.holdSec}s</td>
@@ -1044,11 +1182,11 @@
       const dot = document.getElementById("liveDot");
       if (errs.length) {
         pill.textContent = errs.join(" • ");
-        pill.className = "status-pill err mono";
+        pill.className = "pill err mono";
         dot.style.background = "#ff3d57";
       } else {
         pill.textContent = "LIVE • " + new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false }) + " ET";
-        pill.className = "status-pill mono";
+        pill.className = "pill mono";
         dot.style.background = "#00e676";
       }
     }
