@@ -1,637 +1,751 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPY 0DTE Analytics & Sniper Lab</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <style>
-    :root {
-      --bg: #070a10;
-      --bg-elev: #0e1420;
-      --card: rgba(17, 24, 39, 0.78);
-      --border: rgba(56, 74, 108, 0.35);
-      --text: #f0f6fc;
-      --muted: #8b9bb4;
-      --green: #10b981;
-      --green-soft: rgba(16, 185, 129, 0.16);
-      --red: #f43f5e;
-      --red-soft: rgba(244, 63, 94, 0.16);
-      --blue: #38bdf8;
-      --purple: #a78bfa;
-      --amber: #f59e0b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      background: radial-gradient(circle at 15% 10%, #101b33 0%, var(--bg) 45%, #05070c 100%);
-      color: var(--text);
-      padding: 18px;
-      max-width: 1180px;
-      margin: 0 auto;
-      min-height: 100vh;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .title-wrap h1 {
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      background: linear-gradient(90deg, #f8fafc, #38bdf8, #a78bfa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .title-wrap p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .pill {
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--green-soft);
-      color: var(--green);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      backdrop-filter: blur(8px);
-    }
-    .config-bar {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 12px;
-      border-radius: 14px;
-      backdrop-filter: blur(12px);
-    }
-    input {
-      background: rgba(7, 10, 16, 0.85);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      flex: 1;
-      min-width: 170px;
-      outline: none;
-    }
-    input:focus { border-color: var(--blue); }
-    button {
-      background: linear-gradient(135deg, #38bdf8, #818cf8);
-      color: #060911;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.85rem;
-      transition: opacity 0.15s ease;
-    }
-    button:hover { opacity: 0.9; }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-    .kpi-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
-    .kpi-val { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.4px; }
-    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
-    .pos { color: var(--green); }
-    .neg { color: var(--red); }
-    .charts-main {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-    .charts-sub {
-      display: grid;
-      grid-template-columns: 1.3fr 0.7fr;
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-    @media (max-width: 860px) {
-      .charts-main, .charts-sub { grid-template-columns: 1fr; }
-    }
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .chart-title { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #cbd5e1; }
-    .chart-hint { font-size: 0.72rem; color: var(--muted); }
-    .canvas-box { position: relative; height: 245px; width: 100%; }
-    .canvas-box-sm { position: relative; height: 215px; width: 100%; }
-    .tables-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(56, 74, 108, 0.22); }
-    th { color: var(--muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; }
-    .tag {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-    .tag-win { background: var(--green-soft); color: var(--green); }
-    .tag-loss { background: var(--red-soft); color: var(--red); }
-    .tag-call { background: rgba(56, 189, 248, 0.16); color: var(--blue); }
-    .tag-put { background: rgba(167, 139, 250, 0.16); color: var(--purple); }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="title-wrap">
-      <h1>SPY 0DTE Sniper &amp; Edge Lab</h1>
-      <p>Live Paper Telemetry • Visual Trade Attribution • Post-Flush Hook Tracker</p>
-    </div>
-    <span class="pill" id="statusBadge">PAPER • READY</span>
-  </header>
+import json
+import math
+import os
+import time
+from collections import deque
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Optional
+from zoneinfo import ZoneInfo
 
-  <div class="config-bar">
-    <input type="text" id="apiKey" placeholder="Alpaca Paper Key ID (PK...)" autocomplete="off" autocapitalize="none" spellcheck="false" />
-    <input type="text" id="apiSecret" placeholder="Alpaca Paper Secret Key" autocomplete="off" autocapitalize="none" spellcheck="false" style="-webkit-text-security: disc;" />
-    <button onclick="saveKeys()">Save &amp; Sync</button>
-  </div>
+from alpaca.data.historical.option import OptionHistoricalDataClient
+from alpaca.data.historical.stock import StockHistoricalDataClient
+from alpaca.data.requests import OptionLatestQuoteRequest, StockBarsRequest, StockLatestTradeRequest
+from alpaca.data.timeframe import TimeFrame
+from alpaca.trading.client import TradingClient
+from alpaca.trading.enums import AssetStatus, ContractType, OrderSide, QueryOrderStatus, TimeInForce
+from alpaca.trading.requests import GetOptionContractsRequest, GetOrdersRequest, LimitOrderRequest
 
-  <div class="kpi-grid">
-    <div class="card">
-      <div class="kpi-label">SPY Spot</div>
-      <div class="kpi-val" id="spySpot">--</div>
-      <div class="kpi-sub" id="spyRange">Intraday range --</div>
-    </div>
-    <div class="card">
-      <div class="kpi-label">Today Net P&amp;L</div>
-      <div class="kpi-val" id="dayPnl">--</div>
-      <div class="kpi-sub" id="realizedSub">Realized round-trips: --</div>
-    </div>
-    <div class="card">
-      <div class="kpi-label">Loss Guardrail</div>
-      <div class="kpi-val" id="lossCount">--</div>
-      <div class="kpi-sub">Max 2 losses • 15m cooldown</div>
-    </div>
-    <div class="card">
-      <div class="kpi-label">Win Rate / Avg Win</div>
-      <div class="kpi-val" id="winRateVal">--</div>
-      <div class="kpi-sub" id="avgWinLoss">Avg W: -- | Avg L: --</div>
-    </div>
-    <div class="card">
-      <div class="kpi-label">Account Equity</div>
-      <div class="kpi-val" id="equity">--</div>
-      <div class="kpi-sub" id="buyingPower">Options BP: --</div>
-    </div>
-  </div>
 
-  <!-- Row 1: SPY Price Action + Cumulative P&L Curve -->
-  <div class="charts-main">
-    <div class="card">
-      <div class="chart-header">
-        <span class="chart-title">1m SPY Price Action &amp; Sniper Entries</span>
-        <span class="chart-hint">Green ▲ = Call Entry • Purple ▼ = Put Entry</span>
-      </div>
-      <div class="canvas-box"><canvas id="spyChart"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="chart-header">
-        <span class="chart-title">Cumulative Realized P&amp;L Curve</span>
-        <span class="chart-hint">Trade-by-trade trajectory</span>
-      </div>
-      <div class="canvas-box"><canvas id="pnlChart"></canvas></div>
-    </div>
-  </div>
+# ==========================================
+# EASY SETTINGS (Adjust anytime)
+# ==========================================
+PAPER_MODE = True            # Keep True until paper fills look solid!
+UNDERLYING = "SPY"           # SPY on Alpaca
+QTY = 1                      # Start with 1 contract while testing
+SLICE_ARM_PCT = 0.08         # Arm green ratchet at +8%
+BASE_LOCK_PCT = 0.03         # Lock +3% green floor once armed
+DIP_LIMIT_PCT = 0.05         # Resting limit 5% below current bid
+HARD_STOP_PCT = 0.16         # Max loss per trade (-16%)
+DAILY_MAX_LOSS = 150.0       # Auto-stop for the day at -$150
+MAX_DAILY_LOSSES = 2         # Hard cap on losing trades per day
+LOSS_COOLDOWN_SEC = 900.0    # 15-minute cooldown after any losing trade
+WIN_COOLDOWN_SEC = 15.0      # Short pause after a winning trade
+MAX_SPREAD = 0.03            # Skip if bid-ask spread > $0.03
+ENTRY_START_ET = (9, 45)     # Start looking for entries at 09:45 ET
+ENTRY_CUTOFF_ET = (15, 30)   # No new entries after 15:30 ET
 
-  <!-- Row 2: Session Window / Side Edge Bar Chart + Win/Loss Donut -->
-  <div class="charts-sub">
-    <div class="card">
-      <div class="chart-header">
-        <span class="chart-title">Edge Breakdown: Calls vs Puts &amp; Session Windows</span>
-        <span class="chart-hint">Where your edge is printing</span>
-      </div>
-      <div class="canvas-box-sm"><canvas id="edgeBarChart"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="chart-header">
-        <span class="chart-title">Outcome Distribution</span>
-        <span class="chart-hint">Wins vs Losses</span>
-      </div>
-      <div class="canvas-box-sm"><canvas id="donutChart"></canvas></div>
-    </div>
-  </div>
+# Optional external feeds via Railway env vars (hourly GEX / Expected Move / VIX)
+HOURLY_GEX_JSON = os.environ.get("HOURLY_GEX_JSON", "")
+EXPECTED_MOVE_PCT = float(os.environ.get("EXPECTED_MOVE_PCT", "0.0") or 0.0)
 
-  <!-- Tables: Open Positions + Paired Round-Trip Attribution -->
-  <div class="tables-grid">
-    <div class="card">
-      <div class="chart-header">
-        <span class="chart-title">Live Open Position</span>
-        <span class="chart-hint">Active contract management</span>
-      </div>
-      <table>
-        <thead>
-          <tr><th>Contract</th><th>Qty</th><th>Entry</th><th>Current</th><th>Unrealized</th></tr>
-        </thead>
-        <tbody id="positionsBody">
-          <tr><td colspan="5" style="color: var(--muted);">Connect API keys to load live position...</td></tr>
-        </tbody>
-      </table>
-    </div>
+STATE_FILE = Path("bot_state.json")
+JOURNAL_FILE = Path("trade_journal.json")
+TELEMETRY_FILE = Path("telemetry_latest.json")
+ET = ZoneInfo("America/New_York")
 
-    <div class="card">
-      <div class="chart-header">
-        <span class="chart-title">Completed Round-Trip Attribution Log</span>
-        <span class="chart-hint">Paired entries &amp; exits for pattern review</span>
-      </div>
-      <table>
-        <thead>
-          <tr><th>Entry (ET)</th><th>Exit (ET)</th><th>Hold</th><th>Type</th><th>Contract</th><th>In → Out</th><th>Return</th><th>Net P&amp;L</th></tr>
-        </thead>
-        <tbody id="tripsBody">
-          <tr><td colspan="8" style="color: var(--muted);">No completed round-trips loaded yet...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
 
-  <script>
-    const TRADE_BASE = "https://paper-api.alpaca.markets/v2";
-    const DATA_BASE = "https://data.alpaca.markets/v2";
+@dataclass
+class Tick:
+    ts: float
+    bid: float
+    ask: float
+    last: float
 
-    let spyChart, pnlChart, edgeBarChart, donutChart;
+    @property
+    def spread(self) -> float:
+        return max(0.0, self.ask - self.bid)
 
-    function loadKeys() {
-      document.getElementById("apiKey").value = localStorage.getItem("apca_key") || "";
-      document.getElementById("apiSecret").value = localStorage.getItem("apca_secret") || "";
-    }
 
-    function getSavedKeys() {
-      return {
-        k: localStorage.getItem("apca_key") || "",
-        s: localStorage.getItem("apca_secret") || ""
-      };
-    }
+@dataclass
+class ConfluenceSnapshot:
+    timestamp_et: str
+    spy_spot: float
+    option_bid: float
+    option_ask: float
+    option_mid: float
+    option_spread: float
+    option_flush_pct: float
+    option_hook_pct: float
+    ema_9: float
+    ema_13: float
+    ema_9_13_diff: float
+    vwap: float
+    vwap_dist_pct: float
+    retrace_pct: float
+    atr_14: float
+    atr_speed_pct: float
+    candle_shrink_ratio: float
+    market_regime_guess: str
+    vix_fix_regular: float
+    vix_spot: Optional[float]
+    fear_greed_proxy: float
+    both_sides_driving: bool
+    expected_move_pct: float
+    hourly_gex: Optional[float]
+    gex_regime: str
 
-    function saveKeys() {
-      localStorage.setItem("apca_key", document.getElementById("apiKey").value.trim());
-      localStorage.setItem("apca_secret", document.getElementById("apiSecret").value.trim());
-      refreshDashboard();
-    }
 
-    function fmtMoney(v) {
-      const n = Number(v || 0);
-      return (n >= 0 ? "+$" : "-$") + Math.abs(n).toFixed(2);
-    }
+@dataclass
+class Lot:
+    symbol: str
+    side_label: str
+    qty: int
+    entry_price: float
+    opened_ts: float
+    opened_et: str
+    peaked_price: float
+    ratchet_floor_pct: Optional[float] = None
+    entry_confluence: Optional[dict] = None
 
-    async function alpacaGet(url, k, s) {
-      const res = await fetch(url, {
-        headers: { "APCA-API-KEY-ID": k, "APCA-API-SECRET-KEY": s }
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    }
 
-    function buildRoundTrips(fills) {
-      const todayEt = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
-      const optFills = (fills || [])
-        .filter(f => (f.symbol || "").length > 6)
-        .sort((a, b) => new Date(a.transaction_time) - new Date(b.transaction_time));
+class AlpacaHandsOffScalper:
+    def __init__(self, api_key: str, secret_key: str, paper: bool = True):
+        self.trading = TradingClient(api_key, secret_key, paper=paper)
+        self.opt_data = OptionHistoricalDataClient(api_key, secret_key)
+        self.stk_data = StockHistoricalDataClient(api_key, secret_key)
 
-      const openLots = {};
-      const trips = [];
+        self.active_side = ContractType.CALL
+        self.symbol: Optional[str] = None
+        self.tape: deque[Tick] = deque()
+        self.lot: Optional[Lot] = None
 
-      for (const f of optFills) {
-        const sym = f.symbol;
-        const qty = Number(f.qty);
-        const px = Number(f.price);
-        const ts = new Date(f.transaction_time);
-        const dateEt = ts.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+        self.pending_buy_id: Optional[str] = None
+        self.pending_buy_px: Optional[float] = None
+        self.pending_buy_ts: float = 0.0
+        self.pending_confluence: Optional[dict] = None
 
-        if (f.side === "buy") {
-          openLots[sym] = openLots[sym] || [];
-          openLots[sym].push({ qty, px, ts, dateEt });
-        } else if (f.side === "sell" && openLots[sym]?.length) {
-          let rem = qty;
-          while (rem > 0 && openLots[sym].length) {
-            const lot = openLots[sym][0];
-            const matched = Math.min(rem, lot.qty);
-            const pnl = (px - lot.px) * matched * 100;
-            const retPct = lot.px > 0 ? ((px - lot.px) / lot.px) * 100 : 0;
-            const holdSec = Math.max(1, Math.round((ts - lot.ts) / 1000));
-            const optType = sym.slice(-9).includes("P") ? "PUT" : "CALL";
+        self.realized_pnl: float = 0.0
+        self.daily_losses: int = 0
+        self.slices_won: int = 0
+        self.last_exit_ts: float = 0.0
+        self.last_loss_ts: float = 0.0
+        self.last_contract_refresh: float = 0.0
+        self.last_seen_px: Optional[float] = None
+        self.last_move_ts: float = 0.0
 
-            trips.push({
-              symbol: sym,
-              optType,
-              qty: matched,
-              entryPx: lot.px,
-              exitPx: px,
-              entryTs: lot.ts,
-              exitTs: ts,
-              dateEt,
-              isToday: dateEt === todayEt,
-              holdSec,
-              pnl,
-              retPct
-            });
+        self._last_flush_pct: float = 0.0
+        self._last_hook_pct: float = 0.0
+        self._cached_bars_ts: float = 0.0
+        self._cached_spy_bars: list[dict] = []
+        self._cached_vix_ts: float = 0.0
+        self._cached_vix: Optional[float] = None
+        self._prev_atr: Optional[float] = None
+        self._gex_by_hour: dict[str, float] = self._parse_hourly_gex(HOURLY_GEX_JSON)
 
-            lot.qty -= matched;
-            rem -= matched;
-            if (lot.qty <= 0) openLots[sym].shift();
-          }
+        self._sync_startup_state()
+
+    @staticmethod
+    def _parse_hourly_gex(raw: str) -> dict[str, float]:
+        if not raw:
+            return {}
+        try:
+            parsed = json.loads(raw)
+            if isinstance(parsed, dict):
+                return {str(k): float(v) for k, v in parsed.items()}
+        except Exception:
+            pass
+        return {}
+
+    @staticmethod
+    def _tick_px(px: float) -> float:
+        return max(0.01, round(px, 2))
+
+    @staticmethod
+    def _today_et_str() -> str:
+        return datetime.now(ET).strftime("%Y-%m-%d")
+
+    @staticmethod
+    def _ema(values: list[float], period: int) -> float:
+        if not values:
+            return 0.0
+        k = 2.0 / (period + 1.0)
+        val = values[0]
+        for x in values[1:]:
+            val = x * k + val * (1.0 - k)
+        return val
+
+    def _in_entry_window(self) -> bool:
+        now_dt = datetime.now(ET)
+        now_t = now_dt.time()
+        start_t = now_dt.replace(hour=ENTRY_START_ET[0], minute=ENTRY_START_ET[1], second=0, microsecond=0).time()
+        cutoff_t = now_dt.replace(hour=ENTRY_CUTOFF_ET[0], minute=ENTRY_CUTOFF_ET[1], second=0, microsecond=0).time()
+        return start_t <= now_t <= cutoff_t
+
+    def _save_state(self) -> None:
+        payload = {
+            "date_et": self._today_et_str(),
+            "realized_pnl": round(self.realized_pnl, 2),
+            "daily_losses": self.daily_losses,
+            "slices_won": self.slices_won,
+            "active_side": self.active_side.value,
         }
-      }
-      return trips;
-    }
+        try:
+            STATE_FILE.write_text(json.dumps(payload, indent=2))
+        except Exception:
+            pass
 
-    function initCharts() {
-      Chart.defaults.color = "#8b9bb4";
-      Chart.defaults.borderColor = "rgba(56, 74, 108, 0.22)";
+    def _write_telemetry(self, snap: dict) -> None:
+        try:
+            TELEMETRY_FILE.write_text(json.dumps(snap, indent=2))
+        except Exception:
+            pass
 
-      const ctxSpy = document.getElementById("spyChart").getContext("2d");
-      spyChart = new Chart(ctxSpy, {
-        type: "line",
-        data: {
-          labels: [],
-          datasets: [
-            {
-              label: "SPY 1m Close",
-              data: [],
-              borderColor: "#38bdf8",
-              backgroundColor: "rgba(56, 189, 248, 0.10)",
-              borderWidth: 2,
-              pointRadius: 0,
-              fill: true,
-              tension: 0.25
-            },
-            {
-              label: "CALL Entry",
-              data: [],
-              borderColor: "#10b981",
-              backgroundColor: "#10b981",
-              pointStyle: "triangle",
-              pointRadius: 8,
-              showLine: false
-            },
-            {
-              label: "PUT Entry",
-              data: [],
-              borderColor: "#a78bfa",
-              backgroundColor: "#a78bfa",
-              pointStyle: "triangle",
-              pointRotation: 180,
-              pointRadius: 8,
-              showLine: false
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: true, labels: { boxWidth: 10, font: { size: 11 } } } },
-          scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { beginAtZero: false } }
-        }
-      });
+    def _append_journal(self, record: dict) -> None:
+        try:
+            existing = []
+            if JOURNAL_FILE.exists():
+                existing = json.loads(JOURNAL_FILE.read_text())
+            existing.append(record)
+            JOURNAL_FILE.write_text(json.dumps(existing[-300:], indent=2))
+        except Exception:
+            pass
+        print(f"[JOURNAL] {json.dumps(record)}")
 
-      const ctxPnl = document.getElementById("pnlChart").getContext("2d");
-      const pnlGrad = ctxPnl.createLinearGradient(0, 0, 0, 230);
-      pnlGrad.addColorStop(0, "rgba(16, 185, 129, 0.35)");
-      pnlGrad.addColorStop(1, "rgba(16, 185, 129, 0.0)");
+    def _sync_startup_state(self) -> None:
+        today_str = self._today_et_str()
+        if STATE_FILE.exists():
+            try:
+                saved = json.loads(STATE_FILE.read_text())
+                if saved.get("date_et") == today_str:
+                    self.realized_pnl = float(saved.get("realized_pnl", 0.0))
+                    self.daily_losses = int(saved.get("daily_losses", 0))
+                    self.slices_won = int(saved.get("slices_won", 0))
+                    side_val = str(saved.get("active_side", "call")).lower()
+                    self.active_side = ContractType.PUT if side_val == "put" else ContractType.CALL
+            except Exception:
+                pass
 
-      pnlChart = new Chart(ctxPnl, {
-        type: "line",
-        data: {
-          labels: ["Start"],
-          datasets: [{
-            label: "Cumulative P&L ($)",
-            data: [0],
-            borderColor: "#10b981",
-            backgroundColor: pnlGrad,
-            borderWidth: 2.5,
-            pointRadius: 4,
-            pointBackgroundColor: "#10b981",
-            fill: true,
-            tension: 0.3
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { x: { ticks: { maxTicksLimit: 6 } } }
-        }
-      });
+        try:
+            start_of_day_et = datetime.now(ET).replace(hour=0, minute=0, second=0, microsecond=0)
+            orders = self.trading.get_orders(
+                GetOrdersRequest(
+                    status=QueryOrderStatus.CLOSED,
+                    after=start_of_day_et.astimezone(timezone.utc),
+                    limit=100,
+                )
+            ) or []
 
-      edgeBarChart = new Chart(document.getElementById("edgeBarChart").getContext("2d"), {
-        type: "bar",
-        data: {
-          labels: ["CALLS", "PUTS", "09:45–11:30", "11:30–14:00", "14:00–15:30"],
-          datasets: [{
-            label: "Net P&L ($)",
-            data: [0, 0, 0, 0, 0],
-            backgroundColor: ["#38bdf8", "#a78bfa", "#10b981", "#f59e0b", "#ec4899"],
-            borderRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } }
-        }
-      });
+            buys_by_sym: dict[str, list[list[float]]] = {}
+            computed_pnl = 0.0
+            computed_losses = 0
+            computed_wins = 0
 
-      donutChart = new Chart(document.getElementById("donutChart").getContext("2d"), {
-        type: "doughnut",
-        data: {
-          labels: ["Wins", "Losses"],
-          datasets: [{
-            data: [1, 0],
-            backgroundColor: ["#10b981", "#f43f5e"],
-            borderWidth: 0,
-            hoverOffset: 4
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: "68%",
-          plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } } }
-        }
-      });
-    }
+            filled_orders = [
+                o for o in orders
+                if str(getattr(o, "status", "")).lower().startswith("filled")
+                and getattr(o, "filled_avg_price", None) is not None
+                and float(getattr(o, "filled_qty", 0) or 0) > 0
+            ]
+            filled_orders.sort(key=lambda o: str(getattr(o, "filled_at", "") or getattr(o, "created_at", "")))
 
-    async function refreshDashboard() {
-      const { k, s } = getSavedKeys();
-      if (!k || !s) return;
+            for o in filled_orders:
+                sym = str(getattr(o, "symbol", ""))
+                if len(sym) <= 6:
+                    continue
+                side = getattr(o, "side", None)
+                qty = float(getattr(o, "filled_qty", 0))
+                px = float(getattr(o, "filled_avg_price", 0))
 
-      try {
-        const todayIso = new Date(Date.now() - 8 * 3600 * 1000).toISOString();
-        const [acct, positions, spyTrade, spyBars, fills] = await Promise.all([
-          alpacaGet(`${TRADE_BASE}/account`, k, s),
-          alpacaGet(`${TRADE_BASE}/positions`, k, s),
-          alpacaGet(`${DATA_BASE}/stocks/SPY/trades/latest?feed=iex`, k, s),
-          alpacaGet(`${DATA_BASE}/stocks/SPY/bars?timeframe=1Min&start=${encodeURIComponent(todayIso)}&limit=390&feed=iex`, k, s),
-          alpacaGet(`${TRADE_BASE}/account/activities/FILL?page_size=100`, k, s)
-        ]);
+                if side == OrderSide.BUY:
+                    buys_by_sym.setdefault(sym, []).append([qty, px])
+                elif side == OrderSide.SELL and buys_by_sym.get(sym):
+                    rem_sell = qty
+                    while rem_sell > 1e-9 and buys_by_sym[sym]:
+                        lot_qty, lot_px = buys_by_sym[sym][0]
+                        matched = min(rem_sell, lot_qty)
+                        pnl = (px - lot_px) * matched * 100.0
+                        computed_pnl += pnl
+                        if pnl < -0.01:
+                            computed_losses += 1
+                        elif pnl > 0.01:
+                            computed_wins += 1
+                        lot_qty -= matched
+                        rem_sell -= matched
+                        if lot_qty <= 1e-9:
+                            buys_by_sym[sym].pop(0)
+                        else:
+                            buys_by_sym[sym][0] = [lot_qty, lot_px]
 
-        // Account & Spot KPIs
-        const eq = Number(acct.equity || 0);
-        const lastEq = Number(acct.last_equity || eq);
-        const acctPnl = eq - lastEq;
-        document.getElementById("equity").textContent = "$" + eq.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById("buyingPower").textContent = "Options BP: $" + Number(acct.options_buying_power || acct.buying_power || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
+            if filled_orders:
+                self.realized_pnl = round(computed_pnl, 2)
+                self.daily_losses = max(self.daily_losses, computed_losses)
+                self.slices_won = max(self.slices_won, computed_wins)
+        except Exception as e:
+            print(f"[SYNC-WARN] Order sync error: {e}")
 
-        const pnlEl = document.getElementById("dayPnl");
-        pnlEl.textContent = fmtMoney(acctPnl);
-        pnlEl.className = "kpi-val " + (acctPnl >= 0 ? "pos" : "neg");
+        try:
+            positions = self.trading.get_all_positions() or []
+            for p in positions:
+                sym = str(getattr(p, "symbol", ""))
+                qty = abs(int(float(getattr(p, "qty", 0) or 0)))
+                if len(sym) > 6 and qty > 0:
+                    avg_entry = float(getattr(p, "avg_entry_price", 0) or 0)
+                    cur_px = float(getattr(p, "current_price", avg_entry) or avg_entry)
+                    now = time.monotonic()
+                    self.symbol = sym
+                    self.lot = Lot(
+                        symbol=sym,
+                        side_label="PUT" if "P" in sym[-9:] else "CALL",
+                        qty=qty,
+                        entry_price=avg_entry,
+                        opened_ts=now,
+                        opened_et=datetime.now(ET).strftime("%H:%M:%S"),
+                        peaked_price=max(avg_entry, cur_px),
+                    )
+                    print(f"[ADOPTED] Open position on startup: {sym} qty={qty} entry={avg_entry:.2f}")
+                    break
+        except Exception as e:
+            print(f"[SYNC-WARN] Position sync error: {e}")
 
-        const spot = spyTrade?.trade?.p;
-        if (spot) document.getElementById("spySpot").textContent = "$" + Number(spot).toFixed(2);
+        self._save_state()
+        print(
+            f"[STARTUP-SYNC] Date={today_str} | DayPnL={self.realized_pnl:+.2f} | "
+            f"Losses={self.daily_losses}/{MAX_DAILY_LOSSES} | Wins={self.slices_won}"
+        )
 
-        // Build Round-Trips
-        const allTrips = buildRoundTrips(fills);
-        const todayTrips = allTrips.filter(t => t.isToday);
-        const activeTrips = todayTrips.length ? todayTrips : allTrips.slice(-20);
+    def _get_spot(self) -> float:
+        req = StockLatestTradeRequest(symbol_or_symbols=UNDERLYING)
+        res = self.stk_data.get_stock_latest_trade(req)
+        return float(res[UNDERLYING].price)
 
-        const todayLosses = todayTrips.filter(t => t.pnl < -0.01).length;
-        const lossEl = document.getElementById("lossCount");
-        lossEl.textContent = `${todayLosses} / 2`;
-        lossEl.className = "kpi-val " + (todayLosses >= 2 ? "neg" : "");
+    def _get_vix_optional(self) -> Optional[float]:
+        now = time.monotonic()
+        if (now - self._cached_vix_ts) < 30.0 and self._cached_vix is not None:
+            return self._cached_vix
+        for sym in ("VIXY", "VIX"):
+            try:
+                req = StockLatestTradeRequest(symbol_or_symbols=sym)
+                res = self.stk_data.get_stock_latest_trade(req)
+                if sym in res and res[sym].price:
+                    self._cached_vix = round(float(res[sym].price), 2)
+                    self._cached_vix_ts = now
+                    return self._cached_vix
+            except Exception:
+                continue
+        return self._cached_vix
 
-        const wins = activeTrips.filter(t => t.pnl > 0.01);
-        const losses = activeTrips.filter(t => t.pnl < -0.01);
-        const wr = activeTrips.length ? Math.round((wins.length / activeTrips.length) * 100) : 0;
-        const avgW = wins.length ? wins.reduce((a, b) => a + b.pnl, 0) / wins.length : 0;
-        const avgL = losses.length ? losses.reduce((a, b) => a + b.pnl, 0) / losses.length : 0;
+    def _get_spy_1m_bars(self) -> list[dict]:
+        now = time.monotonic()
+        if self._cached_spy_bars and (now - self._cached_bars_ts) < 10.0:
+            return self._cached_spy_bars
+        try:
+            start_et = datetime.now(ET).replace(hour=9, minute=30, second=0, microsecond=0)
+            start_dt = max(datetime.now(timezone.utc) - timedelta(hours=4), start_et.astimezone(timezone.utc))
+            req = StockBarsRequest(
+                symbol_or_symbols=UNDERLYING,
+                timeframe=TimeFrame.Minute,
+                start=start_dt,
+                limit=390,
+            )
+            bars = self.stk_data.get_stock_bars(req).data.get(UNDERLYING, [])
+            parsed = [
+                {
+                    "o": float(b.open),
+                    "h": float(b.high),
+                    "l": float(b.low),
+                    "c": float(b.close),
+                    "v": float(b.volume),
+                }
+                for b in bars
+            ]
+            if parsed:
+                self._cached_spy_bars = parsed
+                self._cached_bars_ts = now
+        except Exception:
+            pass
+        return self._cached_spy_bars
 
-        document.getElementById("winRateVal").textContent = `${wr}% (${wins.length}W/${losses.length}L)`;
-        document.getElementById("avgWinLoss").textContent = `Avg W: ${fmtMoney(avgW)} | Avg L: ${fmtMoney(avgL)}`;
-        const realizedSum = todayTrips.reduce((a, b) => a + b.pnl, 0);
-        document.getElementById("realizedSub").textContent = `Realized today: ${fmtMoney(realizedSum)}`;
+    def _capture_confluence(self, tick: Tick) -> dict:
+        now_et = datetime.now(ET)
+        hour_key = now_et.strftime("%H:00")
+        gex_val = self._gex_by_hour.get(hour_key)
+        if gex_val is None:
+            gex_regime = "UNSET"
+        elif gex_val > 0:
+            gex_regime = "POSITIVE_PIN"
+        elif gex_val < 0:
+            gex_regime = "NEGATIVE_ACCEL"
+        else:
+            gex_regime = "NEUTRAL"
 
-        // Update Chart 1: 1m SPY + Call/Put Entry Pins
-        const bars = spyBars?.bars || [];
-        if (bars.length) {
-          const labels = bars.map(b => new Date(b.t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false }));
-          const closes = bars.map(b => Number(b.c));
-          document.getElementById("spyRange").textContent = `Low $${Math.min(...closes).toFixed(2)} • High $${Math.max(...closes).toFixed(2)}`;
+        spot = tick.last
+        try:
+            spot = self._get_spot()
+        except Exception:
+            pass
 
-          const callPins = new Array(labels.length).fill(null);
-          const putPins = new Array(labels.length).fill(null);
+        bars = self._get_spy_1m_bars()
+        ema_9 = ema_13 = vwap = vwap_dist_pct = retrace_pct = atr_14 = atr_speed_pct = candle_shrink = 0.0
+        vix_fix_reg = 0.0
+        both_driving = False
+        regime_guess = "SCANNING"
 
-          todayTrips.forEach(tr => {
-            const hhmm = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
-            const idx = labels.indexOf(hhmm);
-            if (idx !== -1) {
-              if (tr.optType === "CALL") callPins[idx] = closes[idx];
-              else putPins[idx] = closes[idx];
-            }
-          });
+        if len(bars) >= 16:
+            closes = [b["c"] for b in bars]
+            highs = [b["h"] for b in bars]
+            lows = [b["l"] for b in bars]
+            vols = [max(1.0, b["v"]) for b in bars]
 
-          spyChart.data.labels = labels;
-          spyChart.data.datasets[0].data = closes;
-          spyChart.data.datasets[1].data = callPins;
-          spyChart.data.datasets[2].data = putPins;
-          spyChart.update("none");
-        }
+            ema_9 = self._ema(closes[-25:], 9)
+            ema_13 = self._ema(closes[-25:], 13)
 
-        // Update Chart 2: Cumulative P&L Curve
-        let running = 0;
-        const cumLabels = ["Start"];
-        const cumData = [0];
-        activeTrips.forEach((tr, i) => {
-          running += tr.pnl;
-          cumLabels.push(`#${i + 1} ${tr.exitTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false })}`);
-          cumData.push(Number(running.toFixed(2)));
-        });
-        pnlChart.data.labels = cumLabels;
-        pnlChart.data.datasets[0].data = cumData;
-        pnlChart.data.datasets[0].borderColor = running >= 0 ? "#10b981" : "#f43f5e";
-        pnlChart.update("none");
+            cum_pv = sum(((bars[i]["h"] + bars[i]["l"] + bars[i]["c"]) / 3.0) * vols[i] for i in range(len(bars)))
+            cum_v = sum(vols)
+            vwap = cum_pv / cum_v if cum_v > 0 else spot
+            vwap_dist_pct = ((spot - vwap) / vwap) * 100.0 if vwap > 0 else 0.0
 
-        // Update Chart 3: Edge Breakdown Bar Chart
-        let callPnl = 0, putPnl = 0, amPnl = 0, midPnl = 0, pmPnl = 0;
-        activeTrips.forEach(tr => {
-          if (tr.optType === "CALL") callPnl += tr.pnl;
-          else putPnl += tr.pnl;
+            # Retracement across last 12 bars
+            sw_hi = max(highs[-12:])
+            sw_lo = min(lows[-12:])
+            sw_rng = max(0.01, sw_hi - sw_lo)
+            retrace_pct = ((spot - sw_lo) / sw_rng) * 100.0
 
-          const etStr = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
-          if (etStr < "11:30") amPnl += tr.pnl;
-          else if (etStr < "14:00") midPnl += tr.pnl;
-          else pmPnl += tr.pnl;
-        });
-        edgeBarChart.data.datasets[0].data = [callPnl, putPnl, amPnl, midPnl, pmPnl].map(v => Number(v.toFixed(2)));
-        edgeBarChart.update("none");
+            # True Range & ATR(14) + speed of ATR
+            trs = []
+            for i in range(1, len(bars)):
+                tr = max(
+                    highs[i] - lows[i],
+                    abs(highs[i] - closes[i - 1]),
+                    abs(lows[i] - closes[i - 1]),
+                )
+                trs.append(tr)
+            atr_14 = sum(trs[-14:]) / min(14, len(trs)) if trs else 0.0
+            prev_trs = trs[:-1]
+            prev_atr = sum(prev_trs[-14:]) / min(14, len(prev_trs)) if len(prev_trs) >= 1 else atr_14
+            if prev_atr > 0:
+                atr_speed_pct = ((atr_14 - prev_atr) / prev_atr) * 100.0
 
-        // Update Chart 4: Donut
-        donutChart.data.datasets[0].data = activeTrips.length ? [wins.length, losses.length] : [1, 0];
-        donutChart.update("none");
+            # Candle body/range shrinkage (last 2 bars vs prior 4 bars)
+            recent_ranges = [max(0.005, abs(bars[i]["c"] - bars[i]["o"])) for i in range(len(bars) - 2, len(bars))]
+            prior_ranges = [max(0.005, abs(bars[i]["c"] - bars[i]["o"])) for i in range(max(0, len(bars) - 6), len(bars) - 2)]
+            avg_rec = sum(recent_ranges) / len(recent_ranges)
+            avg_pri = sum(prior_ranges) / len(prior_ranges) if prior_ranges else avg_rec
+            candle_shrink = (avg_rec / avg_pri) if avg_pri > 0 else 1.0
 
-        // Positions Table
-        const posBody = document.getElementById("positionsBody");
-        if (!positions.length) {
-          posBody.innerHTML = `<tr><td colspan="5" style="color: var(--muted);">Flat — scanning for post-flush hook</td></tr>`;
-        } else {
-          posBody.innerHTML = positions.map(p => {
-            const upl = Number(p.unrealized_pl || 0);
-            return `<tr>
-              <td><strong>${p.symbol}</strong></td>
-              <td>${p.qty}</td>
-              <td>$${Number(p.avg_entry_price).toFixed(2)}</td>
-              <td>$${Number(p.current_price).toFixed(2)}</td>
-              <td class="${upl >= 0 ? "pos" : "neg"}"><strong>${fmtMoney(upl)}</strong></td>
-            </tr>`;
-          }).join("");
-        }
+            # Regular Williams Vix Fix (0-100 scale)
+            hi_22 = max(closes[-22:]) if len(closes) >= 22 else max(closes)
+            wvf_raw = ((hi_22 - lows[-1]) / hi_22) * 100.0 if hi_22 > 0 else 0.0
+            vix_fix_reg = min(100.0, wvf_raw * 180.0)
 
-        // Round-Trip Attribution Table
-        const tripsBody = document.getElementById("tripsBody");
-        if (!activeTrips.length) {
-          tripsBody.innerHTML = `<tr><td colspan="8" style="color: var(--muted);">No completed round-trips yet</td></tr>`;
-        } else {
-          tripsBody.innerHTML = [...activeTrips].reverse().map(tr => {
-            const inT = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
-            const outT = tr.exitTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
-            const sideTag = tr.optType === "CALL" ? "tag-call" : "tag-put";
-            const resTag = tr.pnl >= 0 ? "tag-win" : "tag-loss";
-            return `<tr>
-              <td>${inT}</td>
-              <td>${outT}</td>
-              <td>${tr.holdSec}s</td>
-              <td><span class="tag ${sideTag}">${tr.optType}</span></td>
-              <td>${tr.symbol}</td>
-              <td>$${tr.entryPx.toFixed(2)} → $${tr.exitPx.toFixed(2)}</td>
-              <td class="${tr.retPct >= 0 ? "pos" : "neg"}">${tr.retPct >= 0 ? "+" : ""}${tr.retPct.toFixed(1)}%</td>
-              <td><span class="tag ${resTag}">${fmtMoney(tr.pnl)}</span></td>
-            </tr>`;
-          }).join("");
-        }
+            both_driving = (closes[-1] > closes[-2]) and (ema_9 >= ema_13)
 
-        document.getElementById("statusBadge").textContent = "LIVE • " + new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false }) + " ET";
-      } catch (e) {
-        document.getElementById("statusBadge").textContent = "SYNC ERROR";
-      }
-    }
+            if candle_shrink < 0.65 and abs(atr_speed_pct) < 8.0:
+                regime_guess = "PAUSE_OR_COMPRESSION"
+            elif abs(atr_speed_pct) >= 12.0 and abs(closes[-1] - closes[-3]) / max(0.01, closes[-3]) >= 0.0012:
+                regime_guess = "EXPANSION_CONTINUATION"
+            elif vix_fix_reg >= 80.0 and closes[-1] > closes[-2]:
+                regime_guess = "TURNAROUND_REVERSAL"
+            else:
+                regime_guess = "CHOP_ROTATION"
 
-    initCharts();
-    loadKeys();
-    refreshDashboard();
-    setInterval(refreshDashboard, 6000);
-  </script>
-</body>
-</html>
+        snap = ConfluenceSnapshot(
+            timestamp_et=now_et.strftime("%H:%M:%S"),
+            spy_spot=round(spot, 2),
+            option_bid=round(tick.bid, 2),
+            option_ask=round(tick.ask, 2),
+            option_mid=round(tick.last, 2),
+            option_spread=round(tick.spread, 3),
+            option_flush_pct=round(self._last_flush_pct * 100.0, 2),
+            option_hook_pct=round(self._last_hook_pct * 100.0, 2),
+            ema_9=round(ema_9, 2),
+            ema_13=round(ema_13, 2),
+            ema_9_13_diff=round(ema_9 - ema_13, 3),
+            vwap=round(vwap, 2),
+            vwap_dist_pct=round(vwap_dist_pct, 3),
+            retrace_pct=round(retrace_pct, 1),
+            atr_14=round(atr_14, 3),
+            atr_speed_pct=round(atr_speed_pct, 2),
+            candle_shrink_ratio=round(candle_shrink, 2),
+            market_regime_guess=regime_guess,
+            vix_fix_regular=round(vix_fix_reg, 1),
+            vix_spot=self._get_vix_optional(),
+            fear_greed_proxy=round(min(100.0, max(0.0, 50.0 + vwap_dist_pct * 35.0)), 1),
+            both_sides_driving=both_driving,
+            expected_move_pct=EXPECTED_MOVE_PCT,
+            hourly_gex=gex_val,
+            gex_regime=gex_regime,
+        )
+        data = asdict(snap)
+        self._write_telemetry(data)
+        return data
+
+    def _pick_best_contract(self, ctype: ContractType) -> Optional[str]:
+        spot = self._get_spot()
+        today = datetime.now(ET).date()
+        max_exp = today + timedelta(days=1)
+
+        req = GetOptionContractsRequest(
+            underlying_symbols=[UNDERLYING],
+            status=AssetStatus.ACTIVE,
+            expiration_date_gte=today,
+            expiration_date_lte=max_exp,
+            type=ctype,
+            strike_price_gte=str(round(spot - 3, 2)),
+            strike_price_lte=str(round(spot + 3, 2)),
+            limit=20,
+        )
+        contracts = self.trading.get_option_contracts(req).option_contracts or []
+        if not contracts:
+            return None
+
+        contracts.sort(key=lambda c: (c.expiration_date, abs(float(c.strike_price) - spot)))
+        candidates = [c.symbol for c in contracts[:6]]
+        quotes = self.opt_data.get_option_latest_quote(OptionLatestQuoteRequest(symbol_or_symbols=candidates))
+
+        best_sym = None
+        best_score = 999.0
+        for sym in candidates:
+            q = quotes.get(sym)
+            if not q or not q.bid_price or not q.ask_price:
+                continue
+            bid, ask = float(q.bid_price), float(q.ask_price)
+            mid = (bid + ask) / 2.0
+            spread = ask - bid
+            if 0.65 <= mid <= 2.30 and spread <= MAX_SPREAD:
+                score = spread + abs(mid - 1.25) * 0.02
+                if score < best_score:
+                    best_score = score
+                    best_sym = sym
+        return best_sym
+
+    def _get_option_tick(self, sym: str) -> Optional[Tick]:
+        res = self.opt_data.get_option_latest_quote(OptionLatestQuoteRequest(symbol_or_symbols=sym))
+        q = res.get(sym)
+        if not q or not q.bid_price or not q.ask_price:
+            return None
+        bid, ask = float(q.bid_price), float(q.ask_price)
+        return Tick(ts=time.monotonic(), bid=bid, ask=ask, last=(bid + ask) / 2.0)
+
+    def _submit_limit(self, sym: str, side: OrderSide, qty: int, price: float) -> str:
+        req = LimitOrderRequest(
+            symbol=sym,
+            qty=qty,
+            side=side,
+            time_in_force=TimeInForce.DAY,
+            limit_price=self._tick_px(price),
+        )
+        return str(self.trading.submit_order(order_data=req).id)
+
+    def _cancel_safe(self, order_id: str) -> None:
+        try:
+            self.trading.cancel_order_by_id(order_id)
+        except Exception:
+            pass
+
+    def _detect_flush_stall(self, t: Tick, now: float) -> bool:
+        while self.tape and (now - self.tape[0].ts) > 45.0:
+            self.tape.popleft()
+        if len(self.tape) < 7:
+            return False
+
+        recent = list(self.tape)
+        hi = max(x.last for x in recent)
+        lo = min(x.last for x in recent)
+        if hi <= 0 or lo <= 0:
+            return False
+
+        flush_pct = (hi - lo) / hi
+        if flush_pct < 0.065:
+            return False
+
+        last_lo_ts = max(x.ts for x in recent if x.last <= lo + 1e-9)
+        age_of_low = now - last_lo_ts
+        hook_pct = (t.last - lo) / lo
+
+        hooked_up = (0.008 < hook_pct <= 0.045)
+        if age_of_low >= 3.0 and hooked_up:
+            self._last_flush_pct = flush_pct
+            self._last_hook_pct = hook_pct
+            return True
+        return False
+
+    def _ratchet_floor(self, peak_gain: float) -> Optional[float]:
+        if peak_gain < SLICE_ARM_PCT:
+            return None
+        steps = int((peak_gain - SLICE_ARM_PCT) // 0.05)
+        floor = BASE_LOCK_PCT + steps * 0.04
+        return min(floor, peak_gain - 0.02)
+
+    def _close_position(self, t: Tick, reason: str) -> None:
+        if not self.lot:
+            return
+        lot = self.lot
+        self.lot = None
+        sell_px = self._tick_px(t.bid - 0.01)
+        order_id = self._submit_limit(lot.symbol, OrderSide.SELL, lot.qty, sell_px)
+
+        actual_exit_px = sell_px
+        for _ in range(5):
+            time.sleep(0.25)
+            try:
+                ord_obj = self.trading.get_order_by_id(order_id)
+                if getattr(ord_obj, "filled_avg_price", None):
+                    actual_exit_px = float(ord_obj.filled_avg_price)
+                    break
+            except Exception:
+                pass
+
+        pnl = (actual_exit_px - lot.entry_price) * lot.qty * 100.0
+        self.realized_pnl += pnl
+        self.last_exit_ts = t.ts
+        peak_pct = round(((lot.peaked_price - lot.entry_price) / lot.entry_price) * 100.0, 2)
+
+        if pnl > 0:
+            self.slices_won += 1
+            self.active_side = ContractType.PUT if self.active_side == ContractType.CALL else ContractType.CALL
+            self.symbol = None
+            self.tape.clear()
+        elif pnl < -0.01:
+            self.daily_losses += 1
+            self.last_loss_ts = t.ts
+            self.tape.clear()
+
+        self._save_state()
+        self._append_journal({
+            "date_et": self._today_et_str(),
+            "symbol": lot.symbol,
+            "side": lot.side_label,
+            "opened_et": lot.opened_et,
+            "closed_et": datetime.now(ET).strftime("%H:%M:%S"),
+            "hold_sec": round(t.ts - lot.opened_ts, 1),
+            "entry_px": round(lot.entry_price, 2),
+            "exit_px": round(actual_exit_px, 2),
+            "peak_gain_pct": peak_pct,
+            "pnl": round(pnl, 2),
+            "outcome": "WIN" if pnl > 0 else "LOSS",
+            "exit_reason": reason,
+            "confluence": lot.entry_confluence or {},
+        })
+        print(
+            f"[EXIT:{reason}] {lot.symbol} in={lot.entry_price:.2f} out={actual_exit_px:.2f} "
+            f"pnl={pnl:+.2f} | day={self.realized_pnl:+.2f} losses={self.daily_losses}/{MAX_DAILY_LOSSES} wins={self.slices_won}"
+        )
+
+    def run(self) -> None:
+        print(
+            f"Starting Alpaca Hands-Off Scalper | Paper={PAPER_MODE} | Underlying={UNDERLYING} | "
+            f"MaxLosses={MAX_DAILY_LOSSES} | LossCooldown={int(LOSS_COOLDOWN_SEC)}s"
+        )
+        self._save_state()
+
+        while True:
+            t0 = time.monotonic()
+            try:
+                now = time.monotonic()
+
+                if self.realized_pnl <= -abs(DAILY_MAX_LOSS) or self.daily_losses >= MAX_DAILY_LOSSES:
+                    self._save_state()
+                    print(
+                        f"[STOP] Daily limit reached (pnl={self.realized_pnl:+.2f}, "
+                        f"losses={self.daily_losses}/{MAX_DAILY_LOSSES}). Sleeping 60s..."
+                    )
+                    time.sleep(60.0)
+                    continue
+
+                if not self.lot and not self.pending_buy_id:
+                    if not self.symbol or (now - self.last_contract_refresh) > 120.0:
+                        picked = self._pick_best_contract(self.active_side)
+                        if picked and picked != self.symbol:
+                            self.symbol = picked
+                            self.tape.clear()
+                            print(f"[WATCHING] {self.symbol} ({self.active_side.value})")
+                        self.last_contract_refresh = now
+
+                if not self.symbol:
+                    time.sleep(2.0)
+                    continue
+
+                tick = self._get_option_tick(self.symbol)
+                if not tick:
+                    time.sleep(0.5)
+                    continue
+
+                now = tick.ts
+                self.tape.append(tick)
+
+                if self.last_seen_px is None or abs(tick.last - self.last_seen_px) >= 0.005:
+                    self.last_seen_px = tick.last
+                    self.last_move_ts = now
+                frozen_sec = now - self.last_move_ts
+
+                # Periodic live telemetry snapshot every ~5s
+                if int(now * 2) % 10 == 0:
+                    self._capture_confluence(tick)
+
+                if self.pending_buy_id and self.pending_buy_px is not None:
+                    order = self.trading.get_order_by_id(self.pending_buy_id)
+                    status = str(getattr(order, "status", "")).lower()
+                    if "filled" in status:
+                        fill_px = float(getattr(order, "filled_avg_price", None) or self.pending_buy_px)
+                        self.lot = Lot(
+                            symbol=self.symbol,
+                            side_label=self.active_side.value.upper(),
+                            qty=QTY,
+                            entry_price=fill_px,
+                            opened_ts=now,
+                            opened_et=datetime.now(ET).strftime("%H:%M:%S"),
+                            peaked_price=fill_px,
+                            entry_confluence=self.pending_confluence,
+                        )
+                        print(f"[FILLED] {self.symbol} qty={QTY} @ {fill_px:.2f} | conf={json.dumps(self.pending_confluence)}")
+                        self.pending_buy_id = None
+                        self.pending_buy_px = None
+                        self.pending_confluence = None
+                        self._save_state()
+                    elif (now - self.pending_buy_ts) > 20.0:
+                        self._cancel_safe(self.pending_buy_id)
+                        self.pending_buy_id = None
+                        self.pending_buy_px = None
+                        self.pending_confluence = None
+
+                elif self.lot:
+                    self.lot.peaked_price = max(self.lot.peaked_price, tick.last)
+                    gain = (tick.bid - self.lot.entry_price) / self.lot.entry_price
+                    peak_gain = (self.lot.peaked_price - self.lot.entry_price) / self.lot.entry_price
+                    loss = (self.lot.entry_price - tick.bid) / self.lot.entry_price
+
+                    floor = self._ratchet_floor(peak_gain)
+                    if floor is not None:
+                        self.lot.ratchet_floor_pct = max(self.lot.ratchet_floor_pct or floor, floor)
+
+                    if self.lot.ratchet_floor_pct is not None and gain <= self.lot.ratchet_floor_pct:
+                        self._close_position(tick, f"ratchet_{self.lot.ratchet_floor_pct:.0%}")
+                    elif loss >= HARD_STOP_PCT:
+                        self._close_position(tick, "hard_stop")
+                    elif (self.lot.peaked_price > self.lot.entry_price and frozen_sec >= 2.0) or (now - self.lot.opened_ts) >= 75.0:
+                        self._close_position(tick, "stall_or_timeout")
+
+                else:
+                    in_loss_cooldown = self.last_loss_ts > 0 and (now - self.last_loss_ts) < LOSS_COOLDOWN_SEC
+                    in_win_cooldown = (now - self.last_exit_ts) < WIN_COOLDOWN_SEC
+
+                    if (
+                        self._in_entry_window()
+                        and not in_loss_cooldown
+                        and not in_win_cooldown
+                        and tick.spread <= MAX_SPREAD
+                        and self._detect_flush_stall(tick, now)
+                    ):
+                        buy_px = self._tick_px(tick.bid * (1.0 - DIP_LIMIT_PCT))
+                        self.pending_buy_px = buy_px
+                        self.pending_buy_ts = now
+                        self.pending_confluence = self._capture_confluence(tick)
+                        self.pending_buy_id = self._submit_limit(self.symbol, OrderSide.BUY, QTY, buy_px)
+                        print(f"[STAGED] Limit Buy {self.symbol} @ {buy_px:.2f} (bid={tick.bid:.2f})")
+
+            except Exception as e:
+                print(f"[WARN] {e}")
+                time.sleep(1.0)
+
+            time.sleep(max(0.05, 0.4 - (time.monotonic() - t0)))
+
+
+if __name__ == "__main__":
+    bot = AlpacaHandsOffScalper(
+        api_key=os.environ["APCA_API_KEY_ID"],
+        secret_key=os.environ["APCA_API_SECRET_KEY"],
+        paper=PAPER_MODE,
+    )
+    bot.run()
