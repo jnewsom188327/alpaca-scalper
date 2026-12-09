@@ -21,22 +21,22 @@ from alpaca.trading.requests import GetOptionContractsRequest, GetOrdersRequest,
 # ==========================================
 # EASY SETTINGS (Adjust anytime)
 # ==========================================
-PAPER_MODE = True            # Keep True until paper fills look solid!
+PAPER_MODE = True            # Keep True while collecting paper reps
 UNDERLYING = "SPY"           # SPY on Alpaca
-QTY = 1                      # Start with 1 contract while testing
+QTY = 1                      # 1 contract per trade
 SLICE_ARM_PCT = 0.08         # Arm green ratchet at +8%
 BASE_LOCK_PCT = 0.03         # Lock +3% green floor once armed
 DIP_LIMIT_PCT = 0.05         # Resting limit 5% below current bid
 HARD_STOP_PCT = 0.16         # Max loss per trade (-16%)
-DAILY_MAX_LOSS = 150.0       # Auto-stop for the day at -$150
-MAX_DAILY_LOSSES = 2         # Hard cap on losing trades per day
-LOSS_COOLDOWN_SEC = 900.0    # 15-minute cooldown after any losing trade
-WIN_COOLDOWN_SEC = 15.0      # Short pause after a winning trade
+DAILY_MAX_LOSS = 5000.0      # High paper ceiling so it keeps firing all session
+MAX_DAILY_LOSSES = 999       # Unlimited reps while paper testing
+LOSS_COOLDOWN_SEC = 20.0     # 20s breather after a loss so it catches the next setup
+WIN_COOLDOWN_SEC = 15.0      # 15s pause after a winning trade
 MAX_SPREAD = 0.03            # Skip if bid-ask spread > $0.03
 ENTRY_START_ET = (9, 45)     # Start looking for entries at 09:45 ET
 ENTRY_CUTOFF_ET = (15, 30)   # No new entries after 15:30 ET
 
-# Optional external feeds via Railway env vars (hourly GEX / Expected Move / VIX)
+# Optional external feeds via Railway env vars (hourly GEX / Expected Move)
 HOURLY_GEX_JSON = os.environ.get("HOURLY_GEX_JSON", "")
 EXPECTED_MOVE_PCT = float(os.environ.get("EXPECTED_MOVE_PCT", "0.0") or 0.0)
 
@@ -131,7 +131,6 @@ class AlpacaHandsOffScalper:
         self._cached_spy_bars: list[dict] = []
         self._cached_vix_ts: float = 0.0
         self._cached_vix: Optional[float] = None
-        self._prev_atr: Optional[float] = None
         self._gex_by_hour: dict[str, float] = self._parse_hourly_gex(HOURLY_GEX_JSON)
 
         self._sync_startup_state()
@@ -198,7 +197,7 @@ class AlpacaHandsOffScalper:
             if JOURNAL_FILE.exists():
                 existing = json.loads(JOURNAL_FILE.read_text())
             existing.append(record)
-            JOURNAL_FILE.write_text(json.dumps(existing[-300:], indent=2))
+            JOURNAL_FILE.write_text(json.dumps(existing[-500:], indent=2))
         except Exception:
             pass
         print(f"[JOURNAL] {json.dumps(record)}")
@@ -223,7 +222,7 @@ class AlpacaHandsOffScalper:
                 GetOrdersRequest(
                     status=QueryOrderStatus.CLOSED,
                     after=start_of_day_et.astimezone(timezone.utc),
-                    limit=100,
+                    limit=200,
                 )
             ) or []
 
@@ -302,7 +301,7 @@ class AlpacaHandsOffScalper:
         self._save_state()
         print(
             f"[STARTUP-SYNC] Date={today_str} | DayPnL={self.realized_pnl:+.2f} | "
-            f"Losses={self.daily_losses}/{MAX_DAILY_LOSSES} | Wins={self.slices_won}"
+            f"Losses={self.daily_losses} | Wins={self.slices_won}"
         )
 
     def _get_spot(self) -> float:
@@ -396,13 +395,11 @@ class AlpacaHandsOffScalper:
             vwap = cum_pv / cum_v if cum_v > 0 else spot
             vwap_dist_pct = ((spot - vwap) / vwap) * 100.0 if vwap > 0 else 0.0
 
-            # Retracement across last 12 bars
             sw_hi = max(highs[-12:])
             sw_lo = min(lows[-12:])
             sw_rng = max(0.01, sw_hi - sw_lo)
             retrace_pct = ((spot - sw_lo) / sw_rng) * 100.0
 
-            # True Range & ATR(14) + speed of ATR
             trs = []
             for i in range(1, len(bars)):
                 tr = max(
@@ -417,14 +414,12 @@ class AlpacaHandsOffScalper:
             if prev_atr > 0:
                 atr_speed_pct = ((atr_14 - prev_atr) / prev_atr) * 100.0
 
-            # Candle body/range shrinkage (last 2 bars vs prior 4 bars)
             recent_ranges = [max(0.005, abs(bars[i]["c"] - bars[i]["o"])) for i in range(len(bars) - 2, len(bars))]
             prior_ranges = [max(0.005, abs(bars[i]["c"] - bars[i]["o"])) for i in range(max(0, len(bars) - 6), len(bars) - 2)]
             avg_rec = sum(recent_ranges) / len(recent_ranges)
             avg_pri = sum(prior_ranges) / len(prior_ranges) if prior_ranges else avg_rec
             candle_shrink = (avg_rec / avg_pri) if avg_pri > 0 else 1.0
 
-            # Regular Williams Vix Fix (0-100 scale)
             hi_22 = max(closes[-22:]) if len(closes) >= 22 else max(closes)
             wvf_raw = ((hi_22 - lows[-1]) / hi_22) * 100.0 if hi_22 > 0 else 0.0
             vix_fix_reg = min(100.0, wvf_raw * 180.0)
@@ -620,13 +615,13 @@ class AlpacaHandsOffScalper:
         })
         print(
             f"[EXIT:{reason}] {lot.symbol} in={lot.entry_price:.2f} out={actual_exit_px:.2f} "
-            f"pnl={pnl:+.2f} | day={self.realized_pnl:+.2f} losses={self.daily_losses}/{MAX_DAILY_LOSSES} wins={self.slices_won}"
+            f"pnl={pnl:+.2f} | day={self.realized_pnl:+.2f} wins={self.slices_won} losses={self.daily_losses}"
         )
 
     def run(self) -> None:
         print(
             f"Starting Alpaca Hands-Off Scalper | Paper={PAPER_MODE} | Underlying={UNDERLYING} | "
-            f"MaxLosses={MAX_DAILY_LOSSES} | LossCooldown={int(LOSS_COOLDOWN_SEC)}s"
+            f"HighRepMode=ON | LossCooldown={int(LOSS_COOLDOWN_SEC)}s"
         )
         self._save_state()
 
@@ -638,8 +633,8 @@ class AlpacaHandsOffScalper:
                 if self.realized_pnl <= -abs(DAILY_MAX_LOSS) or self.daily_losses >= MAX_DAILY_LOSSES:
                     self._save_state()
                     print(
-                        f"[STOP] Daily limit reached (pnl={self.realized_pnl:+.2f}, "
-                        f"losses={self.daily_losses}/{MAX_DAILY_LOSSES}). Sleeping 60s..."
+                        f"[STOP] Paper ceiling reached (pnl={self.realized_pnl:+.2f}, "
+                        f"losses={self.daily_losses}). Sleeping 60s..."
                     )
                     time.sleep(60.0)
                     continue
@@ -670,7 +665,6 @@ class AlpacaHandsOffScalper:
                     self.last_move_ts = now
                 frozen_sec = now - self.last_move_ts
 
-                # Periodic live telemetry snapshot every ~5s
                 if int(now * 2) % 10 == 0:
                     self._capture_confluence(tick)
 
