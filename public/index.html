@@ -253,10 +253,16 @@
       return out;
     }
 
-    async function alpacaGet(url, k, s) {
-      const res = await fetch(url, { headers: { "APCA-API-KEY-ID": k, "APCA-API-SECRET-KEY": s } });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
+    async function safeAlpacaGet(url, k, s) {
+      try {
+        const res = await fetch(url, {
+          headers: { "APCA-API-KEY-ID": k, "APCA-API-SECRET-KEY": s }
+        });
+        if (!res.ok) return { __error: `HTTP ${res.status}` };
+        return await res.json();
+      } catch (err) {
+        return { __error: err.message || "Network error" };
+      }
     }
 
     function buildRoundTrips(fills) {
@@ -352,180 +358,201 @@
       const { k, s, gex, em } = getConfig();
       if (!k || !s) return;
 
-      try {
-        const startIso = new Date(Date.now() - 8 * 3600 * 1000).toISOString();
-        const [acct, positions, spyTrade, spyBars, fills] = await Promise.all([
-          alpacaGet(`${TRADE_BASE}/account`, k, s),
-          alpacaGet(`${TRADE_BASE}/positions`, k, s),
-          alpacaGet(`${DATA_BASE}/stocks/SPY/trades/latest?feed=iex`, k, s),
-          alpacaGet(`${DATA_BASE}/stocks/SPY/bars?timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390&feed=iex`, k, s),
-          alpacaGet(`${TRADE_BASE}/account/activities/FILL?page_size=200`, k, s)
-        ]);
+      const startIso = new Date(Date.now() - 12 * 3600 * 1000).toISOString();
 
-        const eq = Number(acct.equity || 0), lastEq = Number(acct.last_equity || eq), acctPnl = eq - lastEq;
+      const [acct, positions, spyTrade, spyBars, fills] = await Promise.all([
+        safeAlpacaGet(`${TRADE_BASE}/account`, k, s),
+        safeAlpacaGet(`${TRADE_BASE}/positions`, k, s),
+        safeAlpacaGet(`${DATA_BASE}/stocks/SPY/trades/latest?feed=iex`, k, s),
+        safeAlpacaGet(`${DATA_BASE}/stocks/SPY/bars?timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390&feed=iex`, k, s),
+        safeAlpacaGet(`${TRADE_BASE}/account/activities/FILL?page_size=200`, k, s)
+      ]);
+
+      const errs = [];
+      if (acct?.__error) errs.push("Acct:" + acct.__error);
+      if (spyTrade?.__error) errs.push("Spy:" + spyTrade.__error);
+      if (spyBars?.__error) errs.push("Bars:" + spyBars.__error);
+      if (fills?.__error) errs.push("Fills:" + fills.__error);
+
+      if (acct && !acct.__error) {
+        const eq = Number(acct.equity || 0);
+        const lastEq = Number(acct.last_equity || eq);
+        const acctPnl = eq - lastEq;
+        const bp = Number(acct.options_buying_power ?? acct.buying_power ?? 0);
         document.getElementById("equity").textContent = "$" + eq.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById("bpText").textContent = "BP: $" + Number(acct.options_buying_power || acct.buying_power || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
+        document.getElementById("bpText").textContent = "BP: $" + bp.toLocaleString(undefined, { maximumFractionDigits: 0 });
         const pnlEl = document.getElementById("dayPnl");
         pnlEl.textContent = fmtMoney(acctPnl);
         pnlEl.className = "val " + (acctPnl >= 0 ? "pos" : "neg");
+      }
 
-        const spot = Number(spyTrade?.trade?.p || 0);
-        if (spot) document.getElementById("spySpot").textContent = "$" + spot.toFixed(2);
+      const spot = Number(spyTrade?.trade?.p || 0);
+      if (spot > 0) document.getElementById("spySpot").textContent = "$" + spot.toFixed(2);
 
-        const bars = spyBars?.bars || [];
-        if (bars.length) {
-          const labels = bars.map(b => new Date(b.t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false }));
-          const closes = bars.map(b => Number(b.c));
-          const highs = bars.map(b => Number(b.h));
-          const lows = bars.map(b => Number(b.l));
-          const vols = bars.map(b => Math.max(1, Number(b.v)));
-          const bodies = bars.map(b => Number(Math.abs(Number(b.c) - Number(b.o)).toFixed(3)));
+      const bars = (!spyBars?.__error && Array.isArray(spyBars?.bars)) ? spyBars.bars : [];
+      if (bars.length) {
+        const labels = bars.map(b => new Date(b.t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false }));
+        const closes = bars.map(b => Number(b.c));
+        const highs = bars.map(b => Number(b.h));
+        const lows = bars.map(b => Number(b.l));
+        const vols = bars.map(b => Math.max(1, Number(b.v)));
+        const bodies = bars.map(b => Number(Math.abs(Number(b.c) - Number(b.o)).toFixed(3)));
 
-          const ema9s = calcEmaSeries(closes, 9);
-          const ema13s = calcEmaSeries(closes, 13);
+        const ema9s = calcEmaSeries(closes, 9);
+        const ema13s = calcEmaSeries(closes, 13);
 
-          let cumPv = 0, cumV = 0;
-          const vwapSeries = bars.map((b, i) => {
-            const tp = (highs[i] + lows[i] + closes[i]) / 3;
-            cumPv += tp * vols[i]; cumV += vols[i];
-            return Number((cumPv / cumV).toFixed(2));
-          });
+        let cumPv = 0, cumV = 0;
+        const vwapSeries = bars.map((b, i) => {
+          const tp = (highs[i] + lows[i] + closes[i]) / 3;
+          cumPv += tp * vols[i];
+          cumV += vols[i];
+          return Number((cumPv / cumV).toFixed(2));
+        });
 
-          const lastE9 = ema9s[ema9s.length - 1] || 0;
-          const lastE13 = ema13s[ema13s.length - 1] || 0;
-          const lastVwap = vwapSeries[vwapSeries.length - 1] || spot;
-          const vwapDist = lastVwap > 0 ? ((spot - lastVwap) / lastVwap) * 100 : 0;
+        const curSpot = spot > 0 ? spot : closes[closes.length - 1];
+        if (curSpot > 0) document.getElementById("spySpot").textContent = "$" + curSpot.toFixed(2);
 
-          const trs = [];
-          for (let i = 1; i < bars.length; i++) trs.push(Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1])));
-          const atr = trs.length ? trs.slice(-14).reduce((a, b) => a + b, 0) / Math.min(14, trs.length) : 0;
-          const prevTrs = trs.slice(0, -1);
-          const prevAtr = prevTrs.length ? prevTrs.slice(-14).reduce((a, b) => a + b, 0) / Math.min(14, prevTrs.length) : atr;
-          const atrSpeed = prevAtr > 0 ? ((atr - prevAtr) / prevAtr) * 100 : 0;
+        const lastE9 = ema9s[ema9s.length - 1] || 0;
+        const lastE13 = ema13s[ema13s.length - 1] || 0;
+        const lastVwap = vwapSeries[vwapSeries.length - 1] || curSpot;
+        const vwapDist = lastVwap > 0 ? ((curSpot - lastVwap) / lastVwap) * 100 : 0;
 
-          const recBody = bodies.slice(-2).reduce((a, b) => a + b, 0) / Math.max(1, bodies.slice(-2).length);
-          const priBody = bodies.slice(-6, -2).reduce((a, b) => a + b, 0) / Math.max(1, bodies.slice(-6, -2).length);
-          const shrinkRatio = priBody > 0 ? recBody / priBody : 1;
-
-          const hi22 = Math.max(...closes.slice(-22));
-          const loNow = lows[lows.length - 1];
-          const vixFix = Math.min(100, hi22 > 0 ? ((hi22 - loNow) / hi22) * 18000 : 0);
-
-          const swHi = Math.max(...highs.slice(-12)), swLo = Math.min(...lows.slice(-12));
-          const retrace = swHi > swLo ? ((spot - swLo) / (swHi - swLo)) * 100 : 0;
-
-          document.getElementById("spyRange").textContent = `L $${Math.min(...closes).toFixed(2)} • H $${Math.max(...closes).toFixed(2)}`;
-          document.getElementById("cEma").textContent = `${lastE9.toFixed(2)} / ${lastE13.toFixed(2)}`;
-          document.getElementById("cEmaDiff").textContent = `9-13 Diff: ${(lastE9 - lastE13) >= 0 ? "+" : ""}${(lastE9 - lastE13).toFixed(2)}`;
-          document.getElementById("cVwap").textContent = `$${lastVwap.toFixed(2)}`;
-          document.getElementById("cVwapDist").textContent = `Dist: ${vwapDist >= 0 ? "+" : ""}${vwapDist.toFixed(2)}%`;
-          document.getElementById("cAtr").textContent = `$${atr.toFixed(2)}`;
-          document.getElementById("cAtrSpeed").textContent = `ATR Speed: ${atrSpeed >= 0 ? "+" : ""}${atrSpeed.toFixed(1)}%`;
-          document.getElementById("cShrink").textContent = `${shrinkRatio.toFixed(2)}x`;
-          document.getElementById("cRegime").textContent = shrinkRatio < 0.65 ? "Shrink / Pause" : (Math.abs(atrSpeed) > 12 ? "Thrust / Exp" : "Active Tape");
-          document.getElementById("cVixFix").textContent = `${vixFix.toFixed(1)}`;
-          document.getElementById("cRetrace").textContent = `Retrace: ${retrace.toFixed(0)}%`;
-
-          const gexNum = parseFloat(gex);
-          document.getElementById("cGex").textContent = !isNaN(gexNum) ? `${gexNum >= 0 ? "+" : ""}${gexNum.toFixed(2)}B` : "--";
-          document.getElementById("cGex").className = "cval " + (!isNaN(gexNum) ? (gexNum >= 0 ? "pos" : "neg") : "");
-          const emNum = parseFloat(em);
-          document.getElementById("cEm").textContent = !isNaN(emNum) ? `EM ±${emNum.toFixed(2)}%` : "EM --";
-
-          const trips = buildRoundTrips(fills);
-          const callPins = new Array(labels.length).fill(null);
-          const putPins = new Array(labels.length).fill(null);
-          trips.filter(t => t.isToday).forEach(tr => {
-            const hhmm = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
-            const idx = labels.indexOf(hhmm);
-            if (idx !== -1) {
-              if (tr.optType === "CALL") callPins[idx] = closes[idx];
-              else putPins[idx] = closes[idx];
-            }
-          });
-
-          priceChart.data.labels = labels;
-          priceChart.data.datasets[0].data = closes;
-          priceChart.data.datasets[1].data = ema9s;
-          priceChart.data.datasets[2].data = ema13s;
-          priceChart.data.datasets[3].data = vwapSeries;
-          priceChart.data.datasets[4].data = callPins;
-          priceChart.data.datasets[5].data = putPins;
-          priceChart.update("none");
-
-          volChart.data.labels = labels.slice(-30);
-          volChart.data.datasets[0].data = bodies.slice(-30);
-          volChart.update("none");
+        const trs = [];
+        for (let i = 1; i < bars.length; i++) {
+          trs.push(Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1])));
         }
+        const atr = trs.length ? trs.slice(-14).reduce((a, b) => a + b, 0) / Math.min(14, trs.length) : 0;
+        const prevTrs = trs.slice(0, -1);
+        const prevAtr = prevTrs.length ? prevTrs.slice(-14).reduce((a, b) => a + b, 0) / Math.min(14, prevTrs.length) : atr;
+        const atrSpeed = prevAtr > 0 ? ((atr - prevAtr) / prevAtr) * 100 : 0;
 
-        const allTrips = buildRoundTrips(fills);
-        const todayTrips = allTrips.filter(t => t.isToday);
-        const activeTrips = todayTrips.length ? todayTrips : allTrips.slice(-30);
+        const recBody = bodies.slice(-2).reduce((a, b) => a + b, 0) / Math.max(1, bodies.slice(-2).length);
+        const priBody = bodies.slice(-6, -2).reduce((a, b) => a + b, 0) / Math.max(1, bodies.slice(-6, -2).length);
+        const shrinkRatio = priBody > 0 ? recBody / priBody : 1;
 
-        const todayWins = todayTrips.filter(t => t.pnl > 0.01).length;
-        const todayLosses = todayTrips.filter(t => t.pnl < -0.01).length;
-        document.getElementById("repCount").textContent = `${todayTrips.length} (${todayWins}W / ${todayLosses}L)`;
+        const hi22 = Math.max(...closes.slice(-22));
+        const loNow = lows[lows.length - 1];
+        const vixFix = Math.min(100, hi22 > 0 ? ((hi22 - loNow) / hi22) * 18000 : 0);
 
-        const wins = activeTrips.filter(t => t.pnl > 0.01);
-        const losses = activeTrips.filter(t => t.pnl < -0.01);
-        const wr = activeTrips.length ? Math.round((wins.length / activeTrips.length) * 100) : 0;
-        const avgW = wins.length ? wins.reduce((a, b) => a + b.pnl, 0) / wins.length : 0;
-        const avgL = losses.length ? losses.reduce((a, b) => a + b.pnl, 0) / losses.length : 0;
-        document.getElementById("winRateVal").textContent = `${wr}% (${wins.length}W/${losses.length}L)`;
-        document.getElementById("avgWinLoss").textContent = `W: ${fmtMoney(avgW)} | L: ${fmtMoney(avgL)}`;
-        document.getElementById("realizedSub").textContent = `Realized: ${fmtMoney(todayTrips.reduce((a, b) => a + b.pnl, 0))}`;
+        const swHi = Math.max(...highs.slice(-12));
+        const swLo = Math.min(...lows.slice(-12));
+        const retrace = swHi > swLo ? ((curSpot - swLo) / (swHi - swLo)) * 100 : 0;
 
-        let run = 0;
-        const pLbl = ["Start"], pVal = [0];
-        activeTrips.forEach((tr, i) => {
-          run += tr.pnl;
-          pLbl.push(`#${i + 1}`);
-          pVal.push(Number(run.toFixed(2)));
+        document.getElementById("spyRange").textContent = `L $${Math.min(...closes).toFixed(2)} • H $${Math.max(...closes).toFixed(2)}`;
+        document.getElementById("cEma").textContent = `${lastE9.toFixed(2)} / ${lastE13.toFixed(2)}`;
+        document.getElementById("cEmaDiff").textContent = `9-13 Diff: ${(lastE9 - lastE13) >= 0 ? "+" : ""}${(lastE9 - lastE13).toFixed(2)}`;
+        document.getElementById("cVwap").textContent = `$${lastVwap.toFixed(2)}`;
+        document.getElementById("cVwapDist").textContent = `Dist: ${vwapDist >= 0 ? "+" : ""}${vwapDist.toFixed(2)}%`;
+        document.getElementById("cAtr").textContent = `$${atr.toFixed(2)}`;
+        document.getElementById("cAtrSpeed").textContent = `ATR Speed: ${atrSpeed >= 0 ? "+" : ""}${atrSpeed.toFixed(1)}%`;
+        document.getElementById("cShrink").textContent = `${shrinkRatio.toFixed(2)}x`;
+        document.getElementById("cRegime").textContent = shrinkRatio < 0.65 ? "Shrink / Pause" : (Math.abs(atrSpeed) > 12 ? "Thrust / Exp" : "Active Tape");
+        document.getElementById("cVixFix").textContent = `${vixFix.toFixed(1)}`;
+        document.getElementById("cRetrace").textContent = `Retrace: ${retrace.toFixed(0)}%`;
+
+        const gexNum = parseFloat(gex);
+        document.getElementById("cGex").textContent = !isNaN(gexNum) ? `${gexNum >= 0 ? "+" : ""}${gexNum.toFixed(2)}B` : "--";
+        document.getElementById("cGex").className = "cval " + (!isNaN(gexNum) ? (gexNum >= 0 ? "pos" : "neg") : "");
+        const emNum = parseFloat(em);
+        document.getElementById("cEm").textContent = !isNaN(emNum) ? `EM ±${emNum.toFixed(2)}%` : "EM --";
+
+        const allTrips = (!fills?.__error && Array.isArray(fills)) ? buildRoundTrips(fills) : [];
+        const callPins = new Array(labels.length).fill(null);
+        const putPins = new Array(labels.length).fill(null);
+        allTrips.filter(t => t.isToday).forEach(tr => {
+          const hhmm = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
+          const idx = labels.indexOf(hhmm);
+          if (idx !== -1) {
+            if (tr.optType === "CALL") callPins[idx] = closes[idx];
+            else putPins[idx] = closes[idx];
+          }
         });
-        pnlChart.data.labels = pLbl;
-        pnlChart.data.datasets[0].data = pVal;
-        pnlChart.data.datasets[0].borderColor = run >= 0 ? "#10b981" : "#f43f5e";
-        pnlChart.update("none");
 
-        let cP = 0, pP = 0, am = 0, mid = 0, pm = 0;
-        activeTrips.forEach(tr => {
-          if (tr.optType === "CALL") cP += tr.pnl; else pP += tr.pnl;
-          const hm = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
-          if (hm < "11:30") am += tr.pnl; else if (hm < "14:00") mid += tr.pnl; else pm += tr.pnl;
-        });
-        edgeChart.data.datasets[0].data = [cP, pP, am, mid, pm].map(x => Number(x.toFixed(2)));
-        edgeChart.update("none");
+        priceChart.data.labels = labels;
+        priceChart.data.datasets[0].data = closes;
+        priceChart.data.datasets[1].data = ema9s;
+        priceChart.data.datasets[2].data = ema13s;
+        priceChart.data.datasets[3].data = vwapSeries;
+        priceChart.data.datasets[4].data = callPins;
+        priceChart.data.datasets[5].data = putPins;
+        priceChart.update("none");
 
-        donutChart.data.datasets[0].data = activeTrips.length ? [wins.length, losses.length] : [1, 0];
-        donutChart.update("none");
+        volChart.data.labels = labels.slice(-30);
+        volChart.data.datasets[0].data = bodies.slice(-30);
+        volChart.update("none");
+      }
 
-        const posBody = document.getElementById("positionsBody");
-        posBody.innerHTML = !positions.length
-          ? `<tr><td colspan="5" style="color:var(--muted);">Flat — scanning post-flush hooks</td></tr>`
-          : positions.map(p => {
-              const u = Number(p.unrealized_pl || 0);
-              return `<tr><td><strong>${p.symbol}</strong></td><td>${p.qty}</td><td>$${Number(p.avg_entry_price).toFixed(2)}</td><td>$${Number(p.current_price).toFixed(2)}</td><td class="${u >= 0 ? "pos" : "neg"}"><strong>${fmtMoney(u)}</strong></td></tr>`;
-            }).join("");
+      const allTrips = (!fills?.__error && Array.isArray(fills)) ? buildRoundTrips(fills) : [];
+      const todayTrips = allTrips.filter(t => t.isToday);
+      const activeTrips = todayTrips.length ? todayTrips : allTrips.slice(-30);
 
-        const tripsBody = document.getElementById("tripsBody");
-        tripsBody.innerHTML = !activeTrips.length
-          ? `<tr><td colspan="8" style="color:var(--muted);">No round-trips yet</td></tr>`
-          : [...activeTrips].reverse().map(tr => {
-              const inT = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
-              const outT = tr.exitTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
-              return `<tr>
-                <td>${inT}</td><td>${outT}</td><td>${tr.holdSec}s</td>
-                <td><span class="tag ${tr.optType === "CALL" ? "c" : "p"}">${tr.optType}</span></td>
-                <td>${tr.symbol}</td>
-                <td>$${tr.entryPx.toFixed(2)} → $${tr.exitPx.toFixed(2)}</td>
-                <td class="${tr.retPct >= 0 ? "pos" : "neg"}">${tr.retPct >= 0 ? "+" : ""}${tr.retPct.toFixed(1)}%</td>
-                <td><span class="tag ${tr.pnl >= 0 ? "w" : "l"}">${fmtMoney(tr.pnl)}</span></td>
-              </tr>`;
-            }).join("");
+      const todayWins = todayTrips.filter(t => t.pnl > 0.01).length;
+      const todayLosses = todayTrips.filter(t => t.pnl < -0.01).length;
+      document.getElementById("repCount").textContent = `${todayTrips.length} (${todayWins}W / ${todayLosses}L)`;
 
-        document.getElementById("statusBadge").textContent = "LIVE • " + new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false }) + " ET";
-      } catch (e) {
-        document.getElementById("statusBadge").textContent = "SYNC ERROR";
+      const wins = activeTrips.filter(t => t.pnl > 0.01);
+      const losses = activeTrips.filter(t => t.pnl < -0.01);
+      const wr = activeTrips.length ? Math.round((wins.length / activeTrips.length) * 100) : 0;
+      const avgW = wins.length ? wins.reduce((a, b) => a + b.pnl, 0) / wins.length : 0;
+      const avgL = losses.length ? losses.reduce((a, b) => a + b.pnl, 0) / losses.length : 0;
+      document.getElementById("winRateVal").textContent = `${wr}% (${wins.length}W/${losses.length}L)`;
+      document.getElementById("avgWinLoss").textContent = `W: ${fmtMoney(avgW)} | L: ${fmtMoney(avgL)}`;
+      document.getElementById("realizedSub").textContent = `Realized: ${fmtMoney(todayTrips.reduce((a, b) => a + b.pnl, 0))}`;
+
+      let run = 0;
+      const pLbl = ["Start"], pVal = [0];
+      activeTrips.forEach((tr, i) => {
+        run += tr.pnl;
+        pLbl.push(`#${i + 1}`);
+        pVal.push(Number(run.toFixed(2)));
+      });
+      pnlChart.data.labels = pLbl;
+      pnlChart.data.datasets[0].data = pVal;
+      pnlChart.data.datasets[0].borderColor = run >= 0 ? "#10b981" : "#f43f5e";
+      pnlChart.update("none");
+
+      let cP = 0, pP = 0, am = 0, mid = 0, pm = 0;
+      activeTrips.forEach(tr => {
+        if (tr.optType === "CALL") cP += tr.pnl; else pP += tr.pnl;
+        const hm = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
+        if (hm < "11:30") am += tr.pnl; else if (hm < "14:00") mid += tr.pnl; else pm += tr.pnl;
+      });
+      edgeChart.data.datasets[0].data = [cP, pP, am, mid, pm].map(x => Number(x.toFixed(2)));
+      edgeChart.update("none");
+
+      donutChart.data.datasets[0].data = activeTrips.length ? [wins.length, losses.length] : [1, 0];
+      donutChart.update("none");
+
+      const posList = (!positions?.__error && Array.isArray(positions)) ? positions : [];
+      const posBody = document.getElementById("positionsBody");
+      posBody.innerHTML = !posList.length
+        ? `<tr><td colspan="5" style="color:var(--muted);">Flat — scanning post-flush hooks</td></tr>`
+        : posList.map(p => {
+            const u = Number(p.unrealized_pl || 0);
+            return `<tr><td><strong>${p.symbol}</strong></td><td>${p.qty}</td><td>$${Number(p.avg_entry_price).toFixed(2)}</td><td>$${Number(p.current_price).toFixed(2)}</td><td class="${u >= 0 ? "pos" : "neg"}"><strong>${fmtMoney(u)}</strong></td></tr>`;
+          }).join("");
+
+      const tripsBody = document.getElementById("tripsBody");
+      tripsBody.innerHTML = !activeTrips.length
+        ? `<tr><td colspan="8" style="color:var(--muted);">No round-trips yet</td></tr>`
+        : [...activeTrips].reverse().map(tr => {
+            const inT = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
+            const outT = tr.exitTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
+            return `<tr>
+              <td>${inT}</td><td>${outT}</td><td>${tr.holdSec}s</td>
+              <td><span class="tag ${tr.optType === "CALL" ? "c" : "p"}">${tr.optType}</span></td>
+              <td>${tr.symbol}</td>
+              <td>$${tr.entryPx.toFixed(2)} → $${tr.exitPx.toFixed(2)}</td>
+              <td class="${tr.retPct >= 0 ? "pos" : "neg"}">${tr.retPct >= 0 ? "+" : ""}${tr.retPct.toFixed(1)}%</td>
+              <td><span class="tag ${tr.pnl >= 0 ? "w" : "l"}">${fmtMoney(tr.pnl)}</span></td>
+            </tr>`;
+          }).join("");
+
+      const badge = document.getElementById("statusBadge");
+      if (errs.length) {
+        badge.textContent = errs.join(" • ");
+      } else {
+        badge.textContent = "LIVE • " + new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false }) + " ET";
       }
     }
 
