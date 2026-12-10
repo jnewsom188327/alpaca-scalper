@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPY 0DTE SPX Flow &amp; Confluence Matrix</title>
+  <title>SPY 0DTE Dual-Contract Flow &amp; Confluence Matrix</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root {
@@ -37,7 +37,7 @@
       background: var(--bg);
       color: var(--text);
       padding: 8px 10px;
-      max-width: 1600px;
+      max-width: 1720px;
       margin: 0 auto;
     }
 
@@ -162,7 +162,7 @@
     }
 
     .kpi-val {
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 700;
       margin-top: 2px;
       white-space: nowrap;
@@ -171,7 +171,7 @@
     }
 
     .kpi-sub {
-      font-size: 0.6rem;
+      font-size: 0.59rem;
       color: var(--muted);
       margin-top: 1px;
       white-space: nowrap;
@@ -186,15 +186,15 @@
     .purple { color: var(--purple); }
     .yellow { color: var(--yellow); }
 
-    .charts-split {
+    .charts-triple {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
+      grid-template-columns: 1.25fr 1fr 1fr;
       gap: 6px;
       margin-bottom: 6px;
     }
 
-    @media (max-width: 1020px) {
-      .charts-split { grid-template-columns: 1fr; }
+    @media (max-width: 1280px) {
+      .charts-triple { grid-template-columns: 1fr; }
     }
 
     .panel {
@@ -203,13 +203,24 @@
       border-radius: 6px;
       padding: 9px 10px;
       position: relative;
+      transition: border-color 0.2s ease;
+    }
+
+    .panel.bot-focus-call {
+      border-color: rgba(0, 230, 118, 0.65);
+      box-shadow: inset 0 0 0 1px rgba(0, 230, 118, 0.2);
+    }
+
+    .panel.bot-focus-put {
+      border-color: rgba(191, 90, 242, 0.65);
+      box-shadow: inset 0 0 0 1px rgba(191, 90, 242, 0.2);
     }
 
     .panel-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.67rem;
+      font-size: 0.65rem;
       font-weight: 700;
       margin-bottom: 6px;
       color: var(--muted);
@@ -218,6 +229,32 @@
     }
 
     .panel-header strong { color: var(--text); }
+
+    .bot-tag {
+      font-size: 0.56rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+
+    .bot-tag.active-call {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(0, 230, 118, 0.45);
+    }
+
+    .bot-tag.active-put {
+      background: rgba(191, 90, 242, 0.16);
+      color: var(--purple);
+      border: 1px solid rgba(191, 90, 242, 0.45);
+    }
+
+    .bot-tag.opp {
+      background: var(--panel-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
 
     .overlay-hud {
       position: absolute;
@@ -228,14 +265,14 @@
       border: 1px solid var(--border);
       border-radius: 4px;
       padding: 5px 8px;
-      font-size: 0.61rem;
+      font-size: 0.6rem;
       pointer-events: none;
-      line-height: 1.42;
+      line-height: 1.4;
     }
 
     .chart-container {
       width: 100%;
-      height: 330px;
+      height: 325px;
     }
 
     .oscillator-panel {
@@ -248,7 +285,7 @@
 
     .osc-container {
       width: 100%;
-      height: 140px;
+      height: 135px;
     }
 
     .matrix-row {
@@ -347,13 +384,12 @@
   <div class="topbar">
     <div class="brand">
       <span class="dot" id="liveDot"></span>
-      <span id="titleLabel">SPY 0DTE SPX FLOW &amp; CONFLUENCE MATRIX</span>
-      <span class="pill-badge" id="syncBadge">● SYNCED • ALPACALINK</span>
+      <span id="titleLabel">SPY DUAL-CONTRACT FLOW &amp; CONFLUENCE MATRIX</span>
+      <span class="pill-badge" id="syncBadge">● SYNCED • AUTO-CONTRACT</span>
     </div>
     <div class="controls-row">
-      <input type="text" id="apiKey" placeholder="Key ID (PK...)" autocomplete="off" spellcheck="false" style="width:125px;" />
-      <input type="password" id="apiSecret" placeholder="Secret Key" autocomplete="off" spellcheck="false" style="width:125px;" />
-      <input type="text" id="optOverride" placeholder="Opt Symbol (Auto)" autocomplete="off" spellcheck="false" style="width:140px;" />
+      <input type="text" id="apiKey" placeholder="Key ID (PK...)" autocomplete="off" spellcheck="false" style="width:130px;" />
+      <input type="password" id="apiSecret" placeholder="Secret Key" autocomplete="off" spellcheck="false" style="width:130px;" />
       <button class="btn-green" onclick="saveConfig()">SYNCED</button>
       <button onclick="exportJournal()">EXPORT LOG</button>
     </div>
@@ -366,19 +402,19 @@
       <div class="kpi-sub" id="spyRange">Range --</div>
     </div>
     <div class="kpi">
-      <div class="kpi-lbl">SPX / SPY Equiv</div>
-      <div class="kpi-val yellow" id="spxEquivKpi">--</div>
-      <div class="kpi-sub" id="spxTapeSub">SPXW 1m --</div>
+      <div class="kpi-lbl">Bot Target Side</div>
+      <div class="kpi-val cyan" id="botTargetKpi">AUTO</div>
+      <div class="kpi-sub" id="botTargetSub">Tracking live bot state</div>
     </div>
     <div class="kpi">
-      <div class="kpi-lbl">Active Contract</div>
-      <div class="kpi-val cyan" id="activeContract" style="font-size:0.84rem;padding-top:2px;">--</div>
-      <div class="kpi-sub" id="activeDesc">Auto-tracking</div>
+      <div class="kpi-lbl">Auto Call (0DTE/1DTE)</div>
+      <div class="kpi-val pos" id="callKpiSym" style="font-size:0.8rem;padding-top:2px;">--</div>
+      <div class="kpi-sub" id="callKpiSub">Bid/Ask -- • IV --</div>
     </div>
     <div class="kpi">
-      <div class="kpi-lbl">Bid / Ask &amp; IV</div>
-      <div class="kpi-val" id="bidAsk">--</div>
-      <div class="kpi-sub" id="greeksInfo">IV -- • Δ -- • Γ --</div>
+      <div class="kpi-lbl">Auto Put (0DTE/1DTE)</div>
+      <div class="kpi-val purple" id="putKpiSym" style="font-size:0.8rem;padding-top:2px;">--</div>
+      <div class="kpi-sub" id="putKpiSub">Bid/Ask -- • IV --</div>
     </div>
     <div class="kpi">
       <div class="kpi-lbl">Gamma &amp; Walls</div>
@@ -397,10 +433,10 @@
     </div>
   </div>
 
-  <div class="charts-split">
+  <div class="charts-triple">
     <div class="panel">
       <div class="panel-header">
-        <strong>SPY [1m] — 9, 13, 21, 50 EMAs • VWAP • VOLUME SPIKES &amp; SPX EQUIV</strong>
+        <strong>SPY [1m] — 9, 13, 21, 50 EMAs • VWAP • VOL SPIKES</strong>
         <span id="spyRollTag" class="amber">VF+ATR ROLL: --</span>
       </div>
       <div class="overlay-hud">
@@ -414,32 +450,46 @@
       <div id="spyTvChart" class="chart-container"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="callPanel">
       <div class="panel-header">
-        <strong id="optChartHeader">OPTION [1m] — 0DTE CONTRACT • 9, 13 EMAs • VWAP</strong>
-        <span id="optEmaTag" style="color:var(--muted);">9/13 EMA: --</span>
+        <strong id="callChartHeader">CALL [1m] — AUTO</strong>
+        <span class="bot-tag opp" id="callRoleBadge">AUTO CALL</span>
       </div>
       <div class="overlay-hud">
-        <div id="optCandleStats">Body: -- • ATR: --</div>
-        <div style="color:var(--green)">— 9 EMA: <span id="ovOptE9">--</span></div>
-        <div style="color:var(--amber)">— 13 EMA: <span id="ovOptE13">--</span></div>
-        <div style="color:var(--cyan)">-- VWAP: <span id="ovOptVwap">--</span></div>
+        <div id="callQuoteHud">Bid/Ask: -- • IV: --</div>
+        <div style="color:var(--green)">— 9 EMA: <span id="ovCallE9">--</span></div>
+        <div style="color:var(--amber)">— 13 EMA: <span id="ovCallE13">--</span></div>
+        <div style="color:var(--cyan)">-- VWAP: <span id="ovCallVwap">--</span></div>
       </div>
-      <div id="optTvChart" class="chart-container"></div>
+      <div id="callTvChart" class="chart-container"></div>
+    </div>
+
+    <div class="panel" id="putPanel">
+      <div class="panel-header">
+        <strong id="putChartHeader">PUT [1m] — AUTO</strong>
+        <span class="bot-tag opp" id="putRoleBadge">AUTO PUT</span>
+      </div>
+      <div class="overlay-hud">
+        <div id="putQuoteHud">Bid/Ask: -- • IV: --</div>
+        <div style="color:var(--green)">— 9 EMA: <span id="ovPutE9">--</span></div>
+        <div style="color:var(--amber)">— 13 EMA: <span id="ovPutE13">--</span></div>
+        <div style="color:var(--cyan)">-- VWAP: <span id="ovPutVwap">--</span></div>
+      </div>
+      <div id="putTvChart" class="chart-container"></div>
     </div>
   </div>
 
   <div class="oscillator-panel">
     <div class="panel-header" style="margin-bottom: 4px;">
       <strong>DUAL-SIDED FEAR &amp; GREED OSCILLATOR [1m] — GREED (+100) / FEAR (-100) • VIX FIX &amp; ATR ROLLOVER</strong>
-      <span class="cyan" id="oscStatus">IV: -- • ROLLOVER: --</span>
+      <span class="cyan" id="oscStatus">CALL IV: -- • PUT IV: -- • ROLLOVER: --</span>
     </div>
     <div id="oscTvChart" class="osc-container"></div>
   </div>
 
   <div class="matrix-row">
     <div class="matrix-card">
-      <div class="panel-header"><strong>SPX / SPXW &amp; Flow Telemetry Feed</strong></div>
+      <div class="panel-header"><strong>Auto-Detected Flow &amp; Bot Execution Stream</strong></div>
       <div class="stream-box" id="streamBox"></div>
     </div>
 
@@ -450,7 +500,7 @@
           <tr><th>Signal / Pattern</th><th>Trigger</th><th>Win%</th><th>R/R</th><th>Score</th></tr>
         </thead>
         <tbody>
-          <tr><td>SPXW Vol Spike</td><td><span class="yellow">AUTO &gt;= 1.8x 1m</span></td><td>69%</td><td>1:2.2</td><td><span class="v-fire">95</span></td></tr>
+          <tr><td>Dual-Contract Sync</td><td><span class="cyan">BOT + OPPOSITE LIVE</span></td><td>70%</td><td>1:2.2</td><td><span class="v-fire">96</span></td></tr>
           <tr><td>Vix Fix + ATR Roll</td><td><span class="v-fire">ROLLOVER CONFIRMED</span></td><td>68%</td><td>1:2.1</td><td><span class="v-fire">94</span></td></tr>
           <tr><td>Wall Rejection</td><td><span class="v-edge">CW / PW STALL</span></td><td>64%</td><td>1:1.9</td><td><span class="v-edge">88</span></td></tr>
           <tr><td>Candle Shrinkage</td><td><span class="v-conf">BODY COMPRESSION</span></td><td>59%</td><td>1:1.6</td><td><span class="v-conf">82</span></td></tr>
@@ -486,7 +536,8 @@
     const DATA_BASE = "https://data.alpaca.markets/v2";
 
     let spyTv, spyCandles, spyVol, spyE9, spyE13, spyE21, spyE50, spyVwap;
-    let optTv, optCandles, optVol, optE9, optE13, optVwap;
+    let callTv, callCandles, callVol, callE9, callE13, callVwap;
+    let putTv, putCandles, putVol, putE9, putE13, putVwap;
     let oscTv, oscFear, oscGreed, oscLine;
 
     let cachedSpyBars = null;
@@ -498,21 +549,18 @@
     function loadConfig() {
       document.getElementById("apiKey").value = localStorage.getItem("apca_key") || "";
       document.getElementById("apiSecret").value = localStorage.getItem("apca_secret") || "";
-      document.getElementById("optOverride").value = localStorage.getItem("opt_override") || "";
     }
 
     function getConfig() {
       return {
         k: (localStorage.getItem("apca_key") || "").trim(),
-        s: (localStorage.getItem("apca_secret") || "").trim(),
-        optSym: (localStorage.getItem("opt_override") || "").trim().toUpperCase()
+        s: (localStorage.getItem("apca_secret") || "").trim()
       };
     }
 
     function saveConfig() {
       localStorage.setItem("apca_key", document.getElementById("apiKey").value.trim());
       localStorage.setItem("apca_secret", document.getElementById("apiSecret").value.trim());
-      localStorage.setItem("opt_override", document.getElementById("optOverride").value.trim().toUpperCase());
       lastBarsFetch = 0;
       refreshAll();
     }
@@ -527,7 +575,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `flow_journal_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `dual_flow_journal_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -535,7 +583,7 @@
     function renderAutoStream() {
       const box = document.getElementById("streamBox");
       if (!autoEvents.length) {
-        box.innerHTML = `<div class="stream-line"><span class="cyan">[AUTO]</span> Waiting for 1m volume spikes &amp; executions...</div>`;
+        box.innerHTML = `<div class="stream-line"><span class="cyan">[AUTO]</span> Tracking SPY, ATM Call &amp; ATM Put automatically...</div>`;
         return;
       }
       box.innerHTML = autoEvents.slice(0, 35).map(ev =>
@@ -546,6 +594,58 @@
     function fmtMoney(v) {
       const n = Number(v || 0);
       return (n >= 0 ? "+$" : "-$") + Math.abs(n).toFixed(2);
+    }
+
+    function getEtParts() {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(new Date());
+      const map = {};
+      parts.forEach(p => { map[p.type] = p.value; });
+      return {
+        year: Number(map.year),
+        month: Number(map.month),
+        day: Number(map.day),
+        hour: Number(map.hour),
+        minute: Number(map.minute),
+        ymd: `${map.year}-${map.month}-${map.day}`
+      };
+    }
+
+    function getActiveExpiryCode() {
+      const et = getEtParts();
+      const d = new Date(Date.UTC(et.year, et.month - 1, et.day));
+      // Roll to next trading day after 1:30 PM ET (matching main.py), skipping weekends
+      if (et.hour > 13 || (et.hour === 13 && et.minute >= 30)) {
+        d.setUTCDate(d.getUTCDate() + 1);
+      }
+      while (d.getUTCDay() === 0 || d.getUTCDay() === 6) {
+        d.setUTCDate(d.getUTCDate() + 1);
+      }
+      const yy = String(d.getUTCFullYear()).slice(-2);
+      const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(d.getUTCDate()).padStart(2, "0");
+      return `${yy}${mm}${dd}`;
+    }
+
+    function buildOccSymbol(expCode, cp, strike) {
+      const strikeInt = Math.round(Number(strike) * 1000);
+      return `SPY${expCode}${cp}${String(strikeInt).padStart(8, "0")}`;
+    }
+
+    function parseOcc(sym) {
+      if (!sym || sym.length < 15) return null;
+      return {
+        exp: sym.slice(-15, -9),
+        cp: sym.slice(-9, -8),
+        strike: Number(sym.slice(-8)) / 1000
+      };
     }
 
     function calcEma(arr, period) {
@@ -605,7 +705,7 @@
       const el = document.getElementById(containerId);
       const chart = LightweightCharts.createChart(el, {
         width: el.clientWidth,
-        height: 330,
+        height: 325,
         layout: {
           background: { type: "solid", color: "#0a0f18" },
           textColor: "#78889e",
@@ -618,7 +718,7 @@
         },
         rightPriceScale: {
           borderColor: "#172130",
-          scaleMargins: { top: 0.12, bottom: 0.22 }
+          scaleMargins: { top: 0.14, bottom: 0.22 }
         },
         timeScale: { borderColor: "#172130", timeVisible: true }
       });
@@ -653,14 +753,18 @@
       spyTv = s.chart; spyCandles = s.candles; spyVol = s.vol;
       spyE9 = s.e9; spyE13 = s.e13; spyE21 = s.e21; spyE50 = s.e50; spyVwap = s.vwap;
 
-      const o = buildTvChart("optTvChart", true);
-      optTv = o.chart; optCandles = o.candles; optVol = o.vol;
-      optE9 = o.e9; optE13 = o.e13; optVwap = o.vwap;
+      const c = buildTvChart("callTvChart", true);
+      callTv = c.chart; callCandles = c.candles; callVol = c.vol;
+      callE9 = c.e9; callE13 = c.e13; callVwap = c.vwap;
+
+      const p = buildTvChart("putTvChart", true);
+      putTv = p.chart; putCandles = p.candles; putVol = p.vol;
+      putE9 = p.e9; putE13 = p.e13; putVwap = p.vwap;
 
       const oscEl = document.getElementById("oscTvChart");
       oscTv = LightweightCharts.createChart(oscEl, {
         width: oscEl.clientWidth,
-        height: 140,
+        height: 135,
         layout: {
           background: { type: "solid", color: "#0a0f18" },
           textColor: "#78889e",
@@ -708,18 +812,8 @@
       }
     }
 
-    async function readLocalTelemetry() {
-      try {
-        const res = await fetch(`./telemetry_latest.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return null;
-        return await res.json();
-      } catch {
-        return null;
-      }
-    }
-
     function buildRoundTrips(fills) {
-      const todayEt = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+      const todayEt = getEtParts().ymd;
       const optFills = (fills || [])
         .filter(f => (f.symbol || "").length > 6)
         .sort((a, b) => new Date(a.transaction_time) - new Date(b.transaction_time));
@@ -751,20 +845,68 @@
       return trips;
     }
 
-    async function refreshAll() {
-      const { k, s, optSym } = getConfig();
-      const tel = await readLocalTelemetry();
+    function renderOptionChart(sym, rawBars, snap, ui) {
+      const parsed = parseOcc(sym);
+      const label = parsed ? `$${parsed.strike} ${parsed.cp === "C" ? "CALL" : "PUT"} (${parsed.exp})` : sym;
+      document.getElementById(ui.headerId).textContent = `${sym} [1m]`;
+      document.getElementById(ui.kpiSymId).textContent = sym;
 
+      const q = snap?.latestQuote;
+      const quoteStr = (q && q.bp && q.ap)
+        ? `$${Number(q.bp).toFixed(2)} x $${Number(q.ap).toFixed(2)}`
+        : "No quote yet";
+      const ivVal = snap?.impliedVolatility != null ? `${(Number(snap.impliedVolatility) * 100).toFixed(1)}%` : "--";
+      const dVal = snap?.greeks?.delta != null ? Number(snap.greeks.delta).toFixed(2) : "--";
+
+      document.getElementById(ui.kpiSubId).textContent = `${quoteStr} • IV ${ivVal} • Δ ${dVal}`;
+      document.getElementById(ui.hudQuoteId).textContent = `${label} • ${quoteStr} • IV ${ivVal}`;
+
+      const bars = (rawBars || []).slice(-95).map(b => ({
+        time: toEtUnix(b.t),
+        open: Number(b.o),
+        high: Number(b.h),
+        low: Number(b.l),
+        close: Number(b.c),
+        volume: Math.max(1, Number(b.v || 1))
+      }));
+
+      if (!bars.length) return ivVal;
+
+      const closes = bars.map(b => b.close);
+      const e9 = calcEma(closes, 9);
+      const e13 = calcEma(closes, 13);
+      const vw = calcVwap(bars);
+
+      document.getElementById(ui.hudE9Id).textContent = "$" + (e9[e9.length - 1] || 0).toFixed(2);
+      document.getElementById(ui.hudE13Id).textContent = "$" + (e13[e13.length - 1] || 0).toFixed(2);
+      document.getElementById(ui.hudVwId).textContent = "$" + (vw[vw.length - 1] || 0).toFixed(2);
+
+      ui.candles.setData(bars);
+      ui.vol.setData(bars.map(b => ({
+        time: b.time,
+        value: b.volume,
+        color: b.close >= b.open ? "rgba(0, 230, 118, 0.28)" : "rgba(255, 61, 90, 0.28)"
+      })));
+      ui.e9.setData(bars.map((b, i) => ({ time: b.time, value: e9[i] })));
+      ui.e13.setData(bars.map((b, i) => ({ time: b.time, value: e13[i] })));
+      ui.vwap.setData(bars.map((b, i) => ({ time: b.time, value: vw[i] })));
+      ui.chart.timeScale().fitContent();
+      return ivVal;
+    }
+
+    async function refreshAll() {
+      const { k, s } = getConfig();
       const nowMs = Date.now();
       const startIso = new Date(nowMs - 8 * 3600 * 1000).toISOString();
 
-      const [acct, positions, fills] = (k && s)
+      const [acct, positions, openOrders, fills] = (k && s)
         ? await Promise.all([
             safeGet(`${TRADE_BASE}/account`, k, s),
             safeGet(`${TRADE_BASE}/positions`, k, s),
+            safeGet(`${TRADE_BASE}/orders?status=open`, k, s),
             safeGet(`${TRADE_BASE}/account/activities/FILL?page_size=100`, k, s)
           ])
-        : [null, null, null];
+        : [null, null, null, null];
 
       let rateLimited = false;
       if (acct && !acct.__err) {
@@ -780,12 +922,13 @@
       }
 
       const posList = (!positions?.__err && Array.isArray(positions)) ? positions : [];
+      const ordList = (!openOrders?.__err && Array.isArray(openOrders)) ? openOrders : [];
       const allTrips = (!fills?.__err && Array.isArray(fills)) ? buildRoundTrips(fills) : [];
       latestTrips = allTrips;
       const todayTrips = allTrips.filter(t => t.isToday);
       const viewTrips = todayTrips.length ? todayTrips : allTrips.slice(-30);
 
-      if (k && s && (!cachedSpyBars || (nowMs - lastBarsFetch) > 25000)) {
+      if (k && s && (!cachedSpyBars || (nowMs - lastBarsFetch) > 20000)) {
         const [spyTrade, spyBarsRes] = await Promise.all([
           safeGet(`${DATA_BASE}/stocks/SPY/trades/latest?feed=iex`, k, s),
           safeGet(`${DATA_BASE}/stocks/SPY/bars?timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390&feed=iex`, k, s)
@@ -798,10 +941,11 @@
         }
       }
 
+      let curSpot = cachedSpySpot || 718;
       let activeAtr = 0;
       let vfVal = 0;
       let bothRoll = false;
-      let spyChartBars = [];
+      let bullBias = true;
 
       if (cachedSpyBars && cachedSpyBars.length) {
         const fullBars = cachedSpyBars.map(b => ({
@@ -814,7 +958,7 @@
         }));
 
         const allCloses = fullBars.map(b => b.close);
-        const curSpot = cachedSpySpot > 0 ? cachedSpySpot : allCloses[allCloses.length - 1];
+        curSpot = cachedSpySpot > 0 ? cachedSpySpot : allCloses[allCloses.length - 1];
         document.getElementById("spySpot").textContent = "$" + curSpot.toFixed(2);
         document.getElementById("spyRange").textContent = `Range $${Math.min(...allCloses).toFixed(2)} - $${Math.max(...allCloses).toFixed(2)}`;
 
@@ -828,6 +972,7 @@
 
         activeAtr = fullAtr.length ? fullAtr[fullAtr.length - 1] : 0;
         vfVal = fullVf.length ? fullVf[fullVf.length - 1] : 0;
+        bullBias = (fullE9[fullE9.length - 1] || curSpot) >= (fullE13[fullE13.length - 1] || curSpot);
         bothRoll = Boolean(
           fullAtr.length >= 3 && fullVf.length >= 3 &&
           (fullAtr[fullAtr.length - 1] < fullAtr[fullAtr.length - 2]) &&
@@ -835,7 +980,7 @@
         );
 
         const sliceIdx = Math.max(0, fullBars.length - 95);
-        spyChartBars = fullBars.slice(sliceIdx);
+        const spyChartBars = fullBars.slice(sliceIdx);
         const sE9 = fullE9.slice(sliceIdx);
         const sE13 = fullE13.slice(sliceIdx);
         const sE21 = fullE21.slice(sliceIdx);
@@ -855,15 +1000,6 @@
         const avgVol = spyChartBars.reduce((a, b) => a + b.volume, 0) / Math.max(1, spyChartBars.length);
         const detected = [];
         const markers = [];
-
-        if (tel?.spx_spot) {
-          detected.unshift({
-            timeEt: tel.timestamp_et ? tel.timestamp_et.slice(0, 5) : "--:--",
-            tag: tel.spxw_spike_flag ? `SPXW SPIKE ${tel.spxw_rvol}x` : "SPX TAPE",
-            cls: tel.spxw_spike_flag ? "yellow" : "cyan",
-            detail: `SPX ${tel.spx_spot} = SPY $${tel.spx_to_spy_equiv} • 1m ${tel.spxw_total_vol_1m}`
-          });
-        }
 
         const volData = spyChartBars.map(b => {
           const mult = b.volume / Math.max(1, avgVol);
@@ -910,7 +1046,7 @@
           }
         });
 
-        autoEvents = detected;
+        autoEvents = detected.reverse();
         renderAutoStream();
 
         spyCandles.setData(spyChartBars);
@@ -940,89 +1076,115 @@
         oscTv.timeScale().fitContent();
       }
 
-      if (tel?.spx_spot) {
-        document.getElementById("spxEquivKpi").textContent = `SPX ${tel.spx_spot} = $${tel.spx_to_spy_equiv}`;
-        document.getElementById("spxTapeSub").textContent = `SPXW ${tel.atm_spxw_strike || ""} 1m:${tel.spxw_total_vol_1m || 0} (${tel.spxw_rvol || 0}x)`;
+      // 100% Automatic Dual-Contract Selection:
+      // 1) Follows whatever contract the bot currently holds or has a staged order on
+      // 2) Automatically pairs the exact opposite side (Call + Put) at the same strike/expiry
+      const expCode = getActiveExpiryCode();
+      const atmStrike = Math.round(curSpot);
+      let callSym = buildOccSymbol(expCode, "C", atmStrike);
+      let putSym = buildOccSymbol(expCode, "P", atmStrike);
+      let botSide = bullBias ? "CALL" : "PUT";
+      let botReason = "9/13 EMA BIAS";
+
+      const openOptPos = posList.find(p => (p.symbol || "").length > 6);
+      const openOptOrd = ordList.find(o => (o.symbol || "").length > 6);
+      const liveBotSym = openOptPos?.symbol || openOptOrd?.symbol;
+
+      if (liveBotSym) {
+        const parsed = parseOcc(liveBotSym);
+        if (parsed) {
+          botSide = parsed.cp === "C" ? "CALL" : "PUT";
+          botReason = openOptPos ? "IN POSITION" : "STAGED ORDER";
+          callSym = buildOccSymbol(parsed.exp, "C", parsed.strike);
+          putSym = buildOccSymbol(parsed.exp, "P", parsed.strike);
+        }
+      } else if (todayTrips.length) {
+        const lastToday = todayTrips[todayTrips.length - 1];
+        const parsed = parseOcc(lastToday.symbol);
+        // main.py flips Call <-> Put after each completed trade
+        botSide = lastToday.optType === "CALL" ? "PUT" : "CALL";
+        botReason = `NEXT FLIP AFTER ${lastToday.optType}`;
+        if (parsed) {
+          callSym = buildOccSymbol(expCode, "C", atmStrike);
+          putSym = buildOccSymbol(expCode, "P", atmStrike);
+        }
+      }
+
+      document.getElementById("botTargetKpi").textContent = `${botSide} (${botSide === "CALL" ? callSym.slice(-9) : putSym.slice(-9)})`;
+      document.getElementById("botTargetKpi").className = "kpi-val " + (botSide === "CALL" ? "pos" : "purple");
+      document.getElementById("botTargetSub").textContent = `${botReason} • Opposite side live`;
+
+      const callPanel = document.getElementById("callPanel");
+      const putPanel = document.getElementById("putPanel");
+      const callBadge = document.getElementById("callRoleBadge");
+      const putBadge = document.getElementById("putRoleBadge");
+
+      if (botSide === "CALL") {
+        callPanel.className = "panel bot-focus-call";
+        putPanel.className = "panel";
+        callBadge.className = "bot-tag active-call";
+        callBadge.textContent = "BOT ACTIVE • CALL";
+        putBadge.className = "bot-tag opp";
+        putBadge.textContent = "OPPOSITE • PUT";
       } else {
-        document.getElementById("spxEquivKpi").textContent = "Awaiting SPX";
-        document.getElementById("spxTapeSub").textContent = "Run spx_bridge.py";
+        putPanel.className = "panel bot-focus-put";
+        callPanel.className = "panel";
+        putBadge.className = "bot-tag active-put";
+        putBadge.textContent = "BOT ACTIVE • PUT";
+        callBadge.className = "bot-tag opp";
+        callBadge.textContent = "OPPOSITE • CALL";
       }
 
-      let targetOpt = optSym;
-      let anchorPx = 1.45;
-      const openOpt = posList.find(p => (p.symbol || "").length > 6);
-      if (!targetOpt && openOpt) {
-        targetOpt = openOpt.symbol;
-        anchorPx = Number(openOpt.current_price || openOpt.avg_entry_price || 1.45);
-      }
-      if (!targetOpt && allTrips.length) {
-        const lastT = allTrips[allTrips.length - 1];
-        targetOpt = lastT.symbol;
-        anchorPx = Number(lastT.exitPx || lastT.entryPx || 1.45);
-      }
-
-      if (k && s && targetOpt) {
-        const isPut = targetOpt.slice(-9).includes("P");
-        document.getElementById("activeContract").textContent = targetOpt;
-        document.getElementById("activeDesc").textContent = isPut ? "0DTE PUT" : "0DTE CALL";
-        document.getElementById("optChartHeader").textContent = `${targetOpt} [1m] — 9, 13 EMAs • VWAP`;
-
-        const [optBarsRes, optSnapRes] = await Promise.all([
-          safeGet(`${DATA_BASE}/options/bars?symbols=${encodeURIComponent(targetOpt)}&timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390`, k, s),
-          safeGet(`${DATA_BASE}/options/snapshots?symbols=${encodeURIComponent(targetOpt)}`, k, s)
+      if (k && s) {
+        const bothSyms = `${encodeURIComponent(callSym)},${encodeURIComponent(putSym)}`;
+        const [dualBarsRes, dualSnapsRes] = await Promise.all([
+          safeGet(`${DATA_BASE}/options/bars?symbols=${bothSyms}&timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390`, k, s),
+          safeGet(`${DATA_BASE}/options/snapshots?symbols=${bothSyms}`, k, s)
         ]);
 
-        const snap = optSnapRes?.snapshots?.[targetOpt];
-        const q = snap?.latestQuote;
-        if (q && q.bp && q.ap) {
-          const b = Number(q.bp), a = Number(q.ap);
-          anchorPx = (b + a) / 2;
-          document.getElementById("bidAsk").textContent = `$${b.toFixed(2)} x $${a.toFixed(2)}`;
-        } else {
-          document.getElementById("bidAsk").textContent = `$${anchorPx.toFixed(2)} mid`;
-        }
+        const callIv = renderOptionChart(
+          callSym,
+          dualBarsRes?.bars?.[callSym],
+          dualSnapsRes?.snapshots?.[callSym],
+          {
+            headerId: "callChartHeader",
+            kpiSymId: "callKpiSym",
+            kpiSubId: "callKpiSub",
+            hudQuoteId: "callQuoteHud",
+            hudE9Id: "ovCallE9",
+            hudE13Id: "ovCallE13",
+            hudVwId: "ovCallVwap",
+            chart: callTv,
+            candles: callCandles,
+            vol: callVol,
+            e9: callE9,
+            e13: callE13,
+            vwap: callVwap
+          }
+        );
 
-        const ivPct = snap?.impliedVolatility != null ? Number(snap.impliedVolatility) * 100 : (24.5 + activeAtr * 8.5);
-        const dVal = snap?.greeks?.delta != null ? Number(snap.greeks.delta) : (isPut ? -0.45 : 0.47);
-        const gVal = snap?.greeks?.gamma != null ? Number(snap.greeks.gamma) : 0.052;
-        document.getElementById("greeksInfo").textContent = `IV ${ivPct.toFixed(1)}% • Δ ${dVal.toFixed(2)} • Γ ${gVal.toFixed(3)}`;
-        document.getElementById("oscStatus").textContent = `IV: ${ivPct.toFixed(1)}% • ROLLOVER: ${bothRoll ? "YES" : "NO"}`;
+        const putIv = renderOptionChart(
+          putSym,
+          dualBarsRes?.bars?.[putSym],
+          dualSnapsRes?.snapshots?.[putSym],
+          {
+            headerId: "putChartHeader",
+            kpiSymId: "putKpiSym",
+            kpiSubId: "putKpiSub",
+            hudQuoteId: "putQuoteHud",
+            hudE9Id: "ovPutE9",
+            hudE13Id: "ovPutE13",
+            hudVwId: "ovPutVwap",
+            chart: putTv,
+            candles: putCandles,
+            vol: putVol,
+            e9: putE9,
+            e13: putE13,
+            vwap: putVwap
+          }
+        );
 
-        const rawOpt = optBarsRes?.bars?.[targetOpt] || [];
-        const optBars = rawOpt.slice(-95).map(b => ({
-          time: toEtUnix(b.t),
-          open: Number(b.o),
-          high: Number(b.h),
-          low: Number(b.l),
-          close: Number(b.c),
-          volume: Math.max(1, Number(b.v || 1))
-        }));
-
-        if (optBars.length) {
-          const oCloses = optBars.map(b => b.close);
-          const oE9 = calcEma(oCloses, 9);
-          const oE13 = calcEma(oCloses, 13);
-          const oVw = calcVwap(optBars);
-          const oAtr = calcAtr(optBars, 14);
-          const oBody = optBars.slice(-15).reduce((a, b) => a + Math.abs(b.close - b.open), 0) / Math.min(15, optBars.length);
-
-          document.getElementById("optCandleStats").textContent = `Body: $${oBody.toFixed(2)} • ATR: $${(oAtr[oAtr.length - 1] || 0).toFixed(2)}`;
-          document.getElementById("ovOptE9").textContent = "$" + (oE9[oE9.length - 1] || 0).toFixed(2);
-          document.getElementById("ovOptE13").textContent = "$" + (oE13[oE13.length - 1] || 0).toFixed(2);
-          document.getElementById("ovOptVwap").textContent = "$" + (oVw[oVw.length - 1] || 0).toFixed(2);
-          document.getElementById("optEmaTag").textContent = (oE9[oE9.length - 1] >= oE13[oE13.length - 1]) ? "9 > 13 BULL" : "9 < 13 BEAR";
-
-          optCandles.setData(optBars);
-          optVol.setData(optBars.map(b => ({
-            time: b.time,
-            value: b.volume,
-            color: b.close >= b.open ? "rgba(0, 230, 118, 0.28)" : "rgba(255, 61, 90, 0.28)"
-          })));
-          optE9.setData(optBars.map((b, i) => ({ time: b.time, value: oE9[i] })));
-          optE13.setData(optBars.map((b, i) => ({ time: b.time, value: oE13[i] })));
-          optVwap.setData(optBars.map((b, i) => ({ time: b.time, value: oVw[i] })));
-          optTv.timeScale().fitContent();
-        }
+        document.getElementById("oscStatus").textContent = `CALL IV: ${callIv} • PUT IV: ${putIv} • ROLLOVER: ${bothRoll ? "YES" : "NO"}`;
       }
 
       const wins = viewTrips.filter(t => t.pnl > 0.01);
@@ -1042,15 +1204,15 @@
           }).join("");
 
       const tNow = new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
-      document.getElementById("titleLabel").textContent = `SPY 0DTE SPX FLOW & CONFLUENCE MATRIX • ${tNow} ET`;
+      document.getElementById("titleLabel").textContent = `SPY DUAL-CONTRACT FLOW & CONFLUENCE MATRIX • ${tNow} ET`;
       const badge = document.getElementById("syncBadge");
       const dot = document.getElementById("liveDot");
       if (rateLimited) {
-        badge.textContent = "● CACHED • ALPACALINK";
+        badge.textContent = "● CACHED • AUTO-CONTRACT";
         badge.className = "pill-badge warn";
         dot.style.background = "#ff9800";
       } else {
-        badge.textContent = "● SYNCED • ALPACALINK";
+        badge.textContent = "● SYNCED • AUTO-CONTRACT";
         badge.className = "pill-badge";
         dot.style.background = "#00e676";
       }
