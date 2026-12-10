@@ -3,41 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPY 0DTE Dual-Contract Flow &amp; Confluence Matrix</title>
+  <title>SPY Dual-Option Flow</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root {
-      --bg: #030508;
-      --panel: #0a0f18;
-      --panel-alt: #0e1622;
-      --border: #172130;
-      --text: #eef2f7;
-      --muted: #78889e;
-      --green: #00e676;
-      --green-bg: rgba(0, 230, 118, 0.14);
-      --red: #ff3d5a;
-      --red-bg: rgba(255, 61, 90, 0.14);
-      --cyan: #00e5ff;
-      --amber: #ff9800;
-      --orange: #ff5722;
-      --purple: #bf5af2;
-      --magenta: #ff007f;
-      --yellow: #ffd60a;
+      --bg: #07090e;
+      --surface: #0e131d;
+      --surface-2: #141b29;
+      --line: #1e283b;
+      --text: #f1f5f9;
+      --muted: #8b9bb4;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --red: #f43f5e;
+      --red-soft: rgba(244, 63, 94, 0.14);
+      --blue: #38bdf8;
+      --violet: #a78bfa;
+      --amber: #fbbf24;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-variant-numeric: tabular-nums;
     }
 
     body {
       background: var(--bg);
       color: var(--text);
-      padding: 8px 10px;
-      max-width: 1720px;
+      padding: 14px 16px 28px;
+      max-width: 1680px;
       margin: 0 auto;
     }
 
@@ -45,135 +42,127 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 7px 12px;
-      margin-bottom: 6px;
-      gap: 8px;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
+    .title-group h1 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
     }
 
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-      flex-shrink: 0;
-    }
-
-    .pill-badge {
-      font-size: 0.62rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: var(--green-bg);
+    .status-chip {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--green-soft);
       color: var(--green);
-      border: 1px solid rgba(0, 230, 118, 0.35);
     }
 
-    .pill-badge.warn {
-      background: rgba(255, 152, 0, 0.14);
+    .status-chip.warn {
+      background: rgba(251, 191, 36, 0.15);
       color: var(--amber);
-      border-color: rgba(255, 152, 0, 0.35);
     }
 
-    .controls-row {
+    .auth-bar {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    input {
-      background: var(--bg);
-      border: 1px solid var(--border);
+    .auth-bar input {
+      background: var(--surface);
+      border: 1px solid var(--line);
       color: var(--text);
-      padding: 3px 7px;
-      border-radius: 4px;
-      font-size: 0.68rem;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      width: 148px;
       outline: none;
     }
 
-    button {
-      background: var(--panel-alt);
+    .auth-bar input:focus {
+      border-color: var(--blue);
+    }
+
+    .btn {
+      background: var(--surface-2);
       color: var(--text);
-      border: 1px solid var(--border);
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 0.66rem;
-      font-weight: 700;
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    button:hover {
-      border-color: var(--cyan);
-      color: var(--cyan);
+    .btn:hover {
+      border-color: var(--blue);
     }
 
-    .btn-green {
-      background: var(--green-bg);
-      color: var(--green);
-      border-color: rgba(0, 230, 118, 0.45);
-    }
-
-    .btn-green:hover {
+    .btn-primary {
       background: var(--green);
-      color: #030508;
+      color: #04130d;
+      border: none;
     }
 
-    .kpi-strip {
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin-bottom: 6px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    @media (max-width: 1200px) {
-      .kpi-strip { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 1100px) {
+      .metrics-grid { grid-template-columns: repeat(3, 1fr); }
     }
 
-    @media (max-width: 640px) {
-      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 600px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
-    .kpi {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 7px 10px;
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 13px;
     }
 
-    .kpi-lbl {
-      font-size: 0.58rem;
+    .metric-label {
+      font-size: 0.7rem;
       color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      margin-bottom: 4px;
     }
 
-    .kpi-val {
-      font-size: 0.96rem;
+    .metric-value {
+      font-size: 1.08rem;
       font-weight: 700;
-      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .kpi-sub {
-      font-size: 0.59rem;
+    .metric-sub {
+      font-size: 0.7rem;
       color: var(--muted);
-      margin-top: 1px;
+      margin-top: 3px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -181,1047 +170,800 @@
 
     .pos { color: var(--green); }
     .neg { color: var(--red); }
-    .cyan { color: var(--cyan); }
+    .blue { color: var(--blue); }
+    .violet { color: var(--violet); }
     .amber { color: var(--amber); }
-    .purple { color: var(--purple); }
-    .yellow { color: var(--yellow); }
 
-    .charts-triple {
+    .charts-grid {
       display: grid;
-      grid-template-columns: 1.25fr 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 6px;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
     }
 
     @media (max-width: 1280px) {
-      .charts-triple { grid-template-columns: 1fr; }
+      .charts-grid { grid-template-columns: 1fr; }
     }
 
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 9px 10px;
-      position: relative;
-      transition: border-color 0.2s ease;
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
     }
 
-    .panel.bot-focus-call {
-      border-color: rgba(0, 230, 118, 0.65);
-      box-shadow: inset 0 0 0 1px rgba(0, 230, 118, 0.2);
+    .chart-card.active-call {
+      border-color: var(--green);
     }
 
-    .panel.bot-focus-put {
-      border-color: rgba(191, 90, 242, 0.65);
-      box-shadow: inset 0 0 0 1px rgba(191, 90, 242, 0.2);
+    .chart-card.active-put {
+      border-color: var(--violet);
     }
 
-    .panel-header {
+    .chart-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.65rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--muted);
-      gap: 6px;
+      gap: 8px;
+      margin-bottom: 8px;
       flex-wrap: wrap;
     }
 
-    .panel-header strong { color: var(--text); }
-
-    .bot-tag {
-      font-size: 0.56rem;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 3px;
-      text-transform: uppercase;
+    .chart-title {
+      font-size: 0.82rem;
+      font-weight: 600;
     }
 
-    .bot-tag.active-call {
-      background: var(--green-bg);
-      color: var(--green);
-      border: 1px solid rgba(0, 230, 118, 0.45);
-    }
-
-    .bot-tag.active-put {
-      background: rgba(191, 90, 242, 0.16);
-      color: var(--purple);
-      border: 1px solid rgba(191, 90, 242, 0.45);
-    }
-
-    .bot-tag.opp {
-      background: var(--panel-alt);
+    .chart-meta {
+      font-size: 0.72rem;
       color: var(--muted);
-      border: 1px solid var(--border);
     }
 
-    .overlay-hud {
-      position: absolute;
-      top: 36px;
-      left: 14px;
-      z-index: 10;
-      background: rgba(10, 15, 24, 0.9);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 5px 8px;
-      font-size: 0.6rem;
-      pointer-events: none;
-      line-height: 1.4;
-    }
-
-    .chart-container {
-      width: 100%;
-      height: 325px;
-    }
-
-    .oscillator-panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
+    .role-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
       border-radius: 6px;
-      padding: 8px 10px;
-      margin-bottom: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
     }
 
-    .osc-container {
-      width: 100%;
-      height: 135px;
+    .role-pill.call {
+      background: var(--green-soft);
+      color: var(--green);
     }
 
-    .matrix-row {
-      display: grid;
-      grid-template-columns: 1.1fr 1.05fr 1.15fr;
-      gap: 6px;
+    .role-pill.put {
+      background: rgba(167, 139, 250, 0.16);
+      color: var(--violet);
     }
 
-    @media (max-width: 1180px) {
-      .matrix-row { grid-template-columns: 1fr; }
-    }
-
-    .matrix-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 9px 11px;
-    }
-
-    .stream-box {
-      height: 165px;
-      overflow-y: auto;
-      font-size: 0.63rem;
-      line-height: 1.45;
-    }
-
-    .stream-line {
-      border-bottom: 1px solid rgba(23, 33, 48, 0.55);
-      padding: 3px 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .gex-bar-row {
+    .legend-strip {
       display: flex;
-      align-items: center;
-      margin-bottom: 4px;
-      font-size: 0.61rem;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 8px;
     }
 
-    .gex-strike { width: 38px; color: var(--muted); font-weight: 700; }
-
-    .gex-bar-container {
-      flex-grow: 1;
-      height: 9px;
-      background: var(--panel-alt);
-      border-radius: 2px;
-      overflow: hidden;
-      margin: 0 6px;
+    .legend-strip span strong {
+      color: var(--text);
+      font-weight: 600;
     }
 
-    .gex-bar-fill { height: 100%; }
+    .chart-box {
+      width: 100%;
+      height: 310px;
+    }
+
+    .osc-box {
+      width: 100%;
+      height: 125px;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    .feed-list {
+      max-height: 190px;
+      overflow-y: auto;
+      font-size: 0.76rem;
+    }
+
+    .feed-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
+    }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.63rem;
+      font-size: 0.76rem;
     }
 
     th, td {
       text-align: left;
-      padding: 4px 4px;
-      border-bottom: 1px solid var(--border);
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--line);
     }
 
     th {
       color: var(--muted);
-      font-size: 0.57rem;
-      text-transform: uppercase;
+      font-size: 0.68rem;
+      font-weight: 600;
     }
 
-    .v-fire { color: var(--green); font-weight: 800; }
-    .v-edge { color: var(--cyan); font-weight: 800; }
-    .v-conf { color: var(--amber); font-weight: 800; }
-
-    .pill-win {
-      background: var(--green-bg);
+    .badge-w {
+      background: var(--green-soft);
       color: var(--green);
-      padding: 1px 5px;
-      border-radius: 3px;
-      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 600;
     }
 
-    .pill-loss {
-      background: var(--red-bg);
+    .badge-l {
+      background: var(--red-soft);
       color: var(--red);
-      padding: 1px 5px;
-      border-radius: 3px;
-      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
 
-  <div class="topbar">
-    <div class="brand">
-      <span class="dot" id="liveDot"></span>
-      <span id="titleLabel">SPY DUAL-CONTRACT FLOW &amp; CONFLUENCE MATRIX</span>
-      <span class="pill-badge" id="syncBadge">● SYNCED • AUTO-CONTRACT</span>
+  <header class="topbar">
+    <div class="title-group">
+      <h1 id="pageTitle">SPY Dual-Option Flow</h1>
+      <span class="status-chip" id="statusChip">Syncing...</span>
     </div>
-    <div class="controls-row">
-      <input type="text" id="apiKey" placeholder="Key ID (PK...)" autocomplete="off" spellcheck="false" style="width:130px;" />
-      <input type="password" id="apiSecret" placeholder="Secret Key" autocomplete="off" spellcheck="false" style="width:130px;" />
-      <button class="btn-green" onclick="saveConfig()">SYNCED</button>
-      <button onclick="exportJournal()">EXPORT LOG</button>
+    <div class="auth-bar">
+      <input type="text" id="apiKey" placeholder="Alpaca Key (PK...)" autocomplete="off" spellcheck="false" />
+      <input type="password" id="apiSecret" placeholder="Alpaca Secret" autocomplete="off" spellcheck="false" />
+      <button class="btn btn-primary" onclick="saveKeys()">Connect</button>
+      <button class="btn" onclick="exportLog()">Export</button>
     </div>
-  </div>
+  </header>
 
-  <div class="kpi-strip">
-    <div class="kpi">
-      <div class="kpi-lbl">SPY Spot</div>
-      <div class="kpi-val" id="spySpot">--</div>
-      <div class="kpi-sub" id="spyRange">Range --</div>
+  <section class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-label">SPY Spot</div>
+      <div class="metric-value" id="spySpot">--</div>
+      <div class="metric-sub" id="spyRange">Range --</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Bot Target Side</div>
-      <div class="kpi-val cyan" id="botTargetKpi">AUTO</div>
-      <div class="kpi-sub" id="botTargetSub">Tracking live bot state</div>
+    <div class="metric-card">
+      <div class="metric-label">Bot Focus Side</div>
+      <div class="metric-value blue" id="botFocusVal">AUTO</div>
+      <div class="metric-sub" id="botFocusSub">Following live bot state</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Auto Call (0DTE/1DTE)</div>
-      <div class="kpi-val pos" id="callKpiSym" style="font-size:0.8rem;padding-top:2px;">--</div>
-      <div class="kpi-sub" id="callKpiSub">Bid/Ask -- • IV --</div>
+    <div class="metric-card">
+      <div class="metric-label">Auto Call</div>
+      <div class="metric-value pos" id="callSymVal" style="font-size:0.88rem;">--</div>
+      <div class="metric-sub" id="callQuoteVal">--</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Auto Put (0DTE/1DTE)</div>
-      <div class="kpi-val purple" id="putKpiSym" style="font-size:0.8rem;padding-top:2px;">--</div>
-      <div class="kpi-sub" id="putKpiSub">Bid/Ask -- • IV --</div>
+    <div class="metric-card">
+      <div class="metric-label">Auto Put</div>
+      <div class="metric-value violet" id="putSymVal" style="font-size:0.88rem;">--</div>
+      <div class="metric-sub" id="putQuoteVal">--</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Gamma &amp; Walls</div>
-      <div class="kpi-val amber" id="gexRegime">+$1.82B GEX</div>
-      <div class="kpi-sub" id="wallsInfo">CW $722.50 • PW $718.00</div>
+    <div class="metric-card">
+      <div class="metric-label">Day P&amp;L</div>
+      <div class="metric-value pos" id="dayPnlVal">--</div>
+      <div class="metric-sub" id="dayWinVal">0 trades</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Day Net P&amp;L</div>
-      <div class="kpi-val pos" id="dayPnl">--</div>
-      <div class="kpi-sub" id="winStats">--</div>
+    <div class="metric-card">
+      <div class="metric-label">Equity / Buying Power</div>
+      <div class="metric-value" id="equityVal">--</div>
+      <div class="metric-sub" id="bpVal">BP --</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Equity &amp; BP</div>
-      <div class="kpi-val" id="equityVal">--</div>
-      <div class="kpi-sub" id="bpVal">BP --</div>
-    </div>
-  </div>
+  </section>
 
-  <div class="charts-triple">
-    <div class="panel">
-      <div class="panel-header">
-        <strong>SPY [1m] — 9, 13, 21, 50 EMAs • VWAP • VOL SPIKES</strong>
-        <span id="spyRollTag" class="amber">VF+ATR ROLL: --</span>
+  <section class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-top">
+        <span class="chart-title">SPY • 1m</span>
+        <span class="chart-meta" id="spyRollLabel">VF -- • ATR --</span>
       </div>
-      <div class="overlay-hud">
-        <div id="spyCandleStats">Avg Body: -- • ATR(14): --</div>
-        <div style="color:var(--green)">— 9 EMA: <span id="ovSpyE9">--</span></div>
-        <div style="color:var(--amber)">— 13 EMA: <span id="ovSpyE13">--</span></div>
-        <div style="color:var(--orange)">— 21 EMA: <span id="ovSpyE21">--</span></div>
-        <div style="color:var(--magenta)">— 50 EMA: <span id="ovSpyE50">--</span></div>
-        <div style="color:var(--cyan)">-- VWAP: <span id="ovSpyVwap">--</span></div>
+      <div class="legend-strip">
+        <span>9 EMA <strong id="sE9">--</strong></span>
+        <span>13 EMA <strong id="sE13">--</strong></span>
+        <span>21 EMA <strong id="sE21">--</strong></span>
+        <span>VWAP <strong id="sVw">--</strong></span>
       </div>
-      <div id="spyTvChart" class="chart-container"></div>
+      <div id="spyChart" class="chart-box"></div>
     </div>
 
-    <div class="panel" id="callPanel">
-      <div class="panel-header">
-        <strong id="callChartHeader">CALL [1m] — AUTO</strong>
-        <span class="bot-tag opp" id="callRoleBadge">AUTO CALL</span>
+    <div class="chart-card" id="callCard">
+      <div class="chart-top">
+        <span class="chart-title" id="callTitle">Call • 1m</span>
+        <span class="role-pill" id="callPill">AUTO CALL</span>
       </div>
-      <div class="overlay-hud">
-        <div id="callQuoteHud">Bid/Ask: -- • IV: --</div>
-        <div style="color:var(--green)">— 9 EMA: <span id="ovCallE9">--</span></div>
-        <div style="color:var(--amber)">— 13 EMA: <span id="ovCallE13">--</span></div>
-        <div style="color:var(--cyan)">-- VWAP: <span id="ovCallVwap">--</span></div>
+      <div class="legend-strip">
+        <span>9 EMA <strong id="cE9">--</strong></span>
+        <span>13 EMA <strong id="cE13">--</strong></span>
+        <span>VWAP <strong id="cVw">--</strong></span>
+        <span id="cSrc" class="blue">--</span>
       </div>
-      <div id="callTvChart" class="chart-container"></div>
+      <div id="callChart" class="chart-box"></div>
     </div>
 
-    <div class="panel" id="putPanel">
-      <div class="panel-header">
-        <strong id="putChartHeader">PUT [1m] — AUTO</strong>
-        <span class="bot-tag opp" id="putRoleBadge">AUTO PUT</span>
+    <div class="chart-card" id="putCard">
+      <div class="chart-top">
+        <span class="chart-title" id="putTitle">Put • 1m</span>
+        <span class="role-pill" id="putPill">AUTO PUT</span>
       </div>
-      <div class="overlay-hud">
-        <div id="putQuoteHud">Bid/Ask: -- • IV: --</div>
-        <div style="color:var(--green)">— 9 EMA: <span id="ovPutE9">--</span></div>
-        <div style="color:var(--amber)">— 13 EMA: <span id="ovPutE13">--</span></div>
-        <div style="color:var(--cyan)">-- VWAP: <span id="ovPutVwap">--</span></div>
+      <div class="legend-strip">
+        <span>9 EMA <strong id="pE9">--</strong></span>
+        <span>13 EMA <strong id="pE13">--</strong></span>
+        <span>VWAP <strong id="pVw">--</strong></span>
+        <span id="pSrc" class="violet">--</span>
       </div>
-      <div id="putTvChart" class="chart-container"></div>
+      <div id="putChart" class="chart-box"></div>
     </div>
-  </div>
+  </section>
 
-  <div class="oscillator-panel">
-    <div class="panel-header" style="margin-bottom: 4px;">
-      <strong>DUAL-SIDED FEAR &amp; GREED OSCILLATOR [1m] — GREED (+100) / FEAR (-100) • VIX FIX &amp; ATR ROLLOVER</strong>
-      <span class="cyan" id="oscStatus">CALL IV: -- • PUT IV: -- • ROLLOVER: --</span>
+  <section class="chart-card">
+    <div class="chart-top">
+      <span class="chart-title">Greed / Fear Momentum • 1m</span>
+      <span class="chart-meta" id="oscLabel">Momentum --</span>
     </div>
-    <div id="oscTvChart" class="osc-container"></div>
-  </div>
+    <div id="oscChart" class="osc-box"></div>
+  </section>
 
-  <div class="matrix-row">
-    <div class="matrix-card">
-      <div class="panel-header"><strong>Auto-Detected Flow &amp; Bot Execution Stream</strong></div>
-      <div class="stream-box" id="streamBox"></div>
-    </div>
-
-    <div class="matrix-card">
-      <div class="panel-header"><strong>Setup Confluence Scorecard Matrix</strong></div>
-      <table>
-        <thead>
-          <tr><th>Signal / Pattern</th><th>Trigger</th><th>Win%</th><th>R/R</th><th>Score</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Dual-Contract Sync</td><td><span class="cyan">BOT + OPPOSITE LIVE</span></td><td>70%</td><td>1:2.2</td><td><span class="v-fire">96</span></td></tr>
-          <tr><td>Vix Fix + ATR Roll</td><td><span class="v-fire">ROLLOVER CONFIRMED</span></td><td>68%</td><td>1:2.1</td><td><span class="v-fire">94</span></td></tr>
-          <tr><td>Wall Rejection</td><td><span class="v-edge">CW / PW STALL</span></td><td>64%</td><td>1:1.9</td><td><span class="v-edge">88</span></td></tr>
-          <tr><td>Candle Shrinkage</td><td><span class="v-conf">BODY COMPRESSION</span></td><td>59%</td><td>1:1.6</td><td><span class="v-conf">82</span></td></tr>
-          <tr><td>EMA + VWAP Stack</td><td><span class="cyan">9/13/21/50 ALIGN</span></td><td>58%</td><td>1:1.5</td><td><span>79</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="matrix-card">
-      <div class="panel-header"><strong>Round-Trips &amp; GEX Exposure</strong></div>
-      <div style="display:grid;grid-template-columns:1.05fr 1fr;gap:6px;height:165px;overflow:hidden;">
-        <div style="overflow-y:auto;max-height:165px;">
-          <div style="font-size:0.56rem;color:var(--muted);margin-bottom:3px;text-transform:uppercase;">GEX Profile ($B)</div>
-          <div class="gex-bar-row"><span class="gex-strike">724</span><div class="gex-bar-container"><div class="gex-bar-fill" style="width:75%;background:var(--green);"></div></div><span>+0.8B</span></div>
-          <div class="gex-bar-row"><span class="gex-strike">722</span><div class="gex-bar-container"><div class="gex-bar-fill" style="width:90%;background:var(--green);"></div></div><span>+1.1B</span></div>
-          <div class="gex-bar-row"><span class="gex-strike">720</span><div class="gex-bar-container"><div class="gex-bar-fill" style="width:45%;background:var(--red);"></div></div><span>-0.4B</span></div>
-          <div class="gex-bar-row"><span class="gex-strike">718</span><div class="gex-bar-container"><div class="gex-bar-fill" style="width:85%;background:var(--red);"></div></div><span>-0.9B</span></div>
-        </div>
-        <div style="overflow-y:auto;max-height:165px;">
-          <table style="font-size:0.56rem;">
-            <thead><tr><th>Time</th><th>Contract</th><th>P&amp;L</th></tr></thead>
-            <tbody id="tradesBody">
-              <tr><td colspan="3" style="color:var(--muted);">No trades yet</td></tr>
-            </tbody>
-          </table>
-        </div>
+  <section class="bottom-grid">
+    <div class="chart-card">
+      <div class="chart-top">
+        <span class="chart-title">Volume Spikes &amp; Activity</span>
+      </div>
+      <div class="feed-list" id="feedList">
+        <div class="feed-row"><span class="chart-meta">Waiting for market data...</span></div>
       </div>
     </div>
-  </div>
+
+    <div class="chart-card">
+      <div class="chart-top">
+        <span class="chart-title">Recent Round-Trips</span>
+      </div>
+      <div style="max-height:190px;overflow-y:auto;">
+        <table>
+          <thead>
+            <tr><th>Time</th><th>Contract</th><th>Entry</th><th>Exit</th><th>P&amp;L</th></tr>
+          </thead>
+          <tbody id="tradesRows">
+            <tr><td colspan="5" class="chart-meta">No round-trips yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
   <script>
     const TRADE_BASE = "https://paper-api.alpaca.markets/v2";
     const DATA_BASE = "https://data.alpaca.markets/v2";
 
-    let spyTv, spyCandles, spyVol, spyE9, spyE13, spyE21, spyE50, spyVwap;
-    let callTv, callCandles, callVol, callE9, callE13, callVwap;
-    let putTv, putCandles, putVol, putE9, putE13, putVwap;
-    let oscTv, oscFear, oscGreed, oscLine;
-
-    let cachedSpyBars = null;
-    let cachedSpySpot = 0;
-    let lastBarsFetch = 0;
+    let spyInst, callInst, putInst, oscInst;
+    let cachedBars = null;
+    let cachedSpot = 0;
+    let lastBarsTs = 0;
     let latestTrips = [];
-    let autoEvents = [];
+    let latestEvents = [];
 
-    function loadConfig() {
+    function loadKeys() {
       document.getElementById("apiKey").value = localStorage.getItem("apca_key") || "";
       document.getElementById("apiSecret").value = localStorage.getItem("apca_secret") || "";
     }
 
-    function getConfig() {
+    function getKeys() {
       return {
         k: (localStorage.getItem("apca_key") || "").trim(),
         s: (localStorage.getItem("apca_secret") || "").trim()
       };
     }
 
-    function saveConfig() {
+    function saveKeys() {
       localStorage.setItem("apca_key", document.getElementById("apiKey").value.trim());
       localStorage.setItem("apca_secret", document.getElementById("apiSecret").value.trim());
-      lastBarsFetch = 0;
-      refreshAll();
+      lastBarsTs = 0;
+      tick();
     }
 
-    function exportJournal() {
-      const payload = {
-        exported_at: new Date().toISOString(),
-        auto_detected_events: autoEvents,
-        round_trip_trades: latestTrips
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    function exportLog() {
+      const blob = new Blob([JSON.stringify({ events: latestEvents, trips: latestTrips }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `dual_flow_journal_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `spy_flow_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
 
-    function renderAutoStream() {
-      const box = document.getElementById("streamBox");
-      if (!autoEvents.length) {
-        box.innerHTML = `<div class="stream-line"><span class="cyan">[AUTO]</span> Tracking SPY, ATM Call &amp; ATM Put automatically...</div>`;
-        return;
-      }
-      box.innerHTML = autoEvents.slice(0, 35).map(ev =>
-        `<div class="stream-line"><span class="cyan">[${ev.timeEt}]</span> <span class="${ev.cls}">${ev.tag}</span> ${ev.detail}</div>`
-      ).join("");
-    }
-
-    function fmtMoney(v) {
-      const n = Number(v || 0);
-      return (n >= 0 ? "+$" : "-$") + Math.abs(n).toFixed(2);
+    function fmtUsd(n) {
+      const v = Number(n || 0);
+      return (v >= 0 ? "+$" : "-$") + Math.abs(v).toFixed(2);
     }
 
     function getEtParts() {
       const parts = new Intl.DateTimeFormat("en-US", {
         timeZone: "America/New_York",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
       }).formatToParts(new Date());
-      const map = {};
-      parts.forEach(p => { map[p.type] = p.value; });
+      const m = {};
+      parts.forEach(p => { m[p.type] = p.value; });
       return {
-        year: Number(map.year),
-        month: Number(map.month),
-        day: Number(map.day),
-        hour: Number(map.hour),
-        minute: Number(map.minute),
-        ymd: `${map.year}-${map.month}-${map.day}`
+        year: Number(m.year), month: Number(m.month), day: Number(m.day),
+        hour: Number(m.hour), minute: Number(m.minute),
+        ymd: `${m.year}-${m.month}-${m.day}`
       };
     }
 
-    function getActiveExpiryCode() {
+    function getExpiryCode() {
       const et = getEtParts();
       const d = new Date(Date.UTC(et.year, et.month - 1, et.day));
-      // Roll to next trading day after 1:30 PM ET (matching main.py), skipping weekends
-      if (et.hour > 13 || (et.hour === 13 && et.minute >= 30)) {
-        d.setUTCDate(d.getUTCDate() + 1);
-      }
-      while (d.getUTCDay() === 0 || d.getUTCDay() === 6) {
-        d.setUTCDate(d.getUTCDate() + 1);
-      }
-      const yy = String(d.getUTCFullYear()).slice(-2);
-      const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
-      const dd = String(d.getUTCDate()).padStart(2, "0");
-      return `${yy}${mm}${dd}`;
+      if (et.hour > 13 || (et.hour === 13 && et.minute >= 30)) d.setUTCDate(d.getUTCDate() + 1);
+      while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
+      return `${String(d.getUTCFullYear()).slice(-2)}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
     }
 
-    function buildOccSymbol(expCode, cp, strike) {
-      const strikeInt = Math.round(Number(strike) * 1000);
-      return `SPY${expCode}${cp}${String(strikeInt).padStart(8, "0")}`;
+    function makeOcc(exp, cp, strike) {
+      return `SPY${exp}${cp}${String(Math.round(Number(strike) * 1000)).padStart(8, "0")}`;
     }
 
     function parseOcc(sym) {
       if (!sym || sym.length < 15) return null;
-      return {
-        exp: sym.slice(-15, -9),
-        cp: sym.slice(-9, -8),
-        strike: Number(sym.slice(-8)) / 1000
-      };
+      return { exp: sym.slice(-15, -9), cp: sym.slice(-9, -8), strike: Number(sym.slice(-8)) / 1000 };
     }
 
-    function calcEma(arr, period) {
+    function ema(arr, len) {
       if (!arr.length) return [];
-      const mult = 2 / (period + 1);
+      const k = 2 / (len + 1);
       const out = [arr[0]];
-      for (let i = 1; i < arr.length; i++) out.push(arr[i] * mult + out[i - 1] * (1 - mult));
+      for (let i = 1; i < arr.length; i++) out.push(arr[i] * k + out[i - 1] * (1 - k));
       return out;
     }
 
-    function calcVwap(bars) {
-      let pv = 0, vSum = 0;
+    function vwap(bars) {
+      let pv = 0, vol = 0;
       return bars.map(b => {
         const tp = (b.high + b.low + b.close) / 3;
         const v = Math.max(1, b.volume || 1);
         pv += tp * v;
-        vSum += v;
-        return Number((pv / vSum).toFixed(3));
+        vol += v;
+        return Number((pv / vol).toFixed(2));
       });
     }
 
-    function calcAtr(bars, period = 14) {
+    function atr(bars, len = 14) {
       if (bars.length < 2) return [];
-      const trs = [];
+      const tr = [];
       for (let i = 1; i < bars.length; i++) {
-        trs.push(Math.max(
-          bars[i].high - bars[i].low,
-          Math.abs(bars[i].high - bars[i - 1].close),
-          Math.abs(bars[i].low - bars[i - 1].close)
-        ));
+        tr.push(Math.max(bars[i].high - bars[i].low, Math.abs(bars[i].high - bars[i - 1].close), Math.abs(bars[i].low - bars[i - 1].close)));
       }
-      return trs.map((_, i) => {
-        const chunk = trs.slice(Math.max(0, i - period + 1), i + 1);
-        return chunk.reduce((a, b) => a + b, 0) / chunk.length;
+      return tr.map((_, i) => {
+        const slice = tr.slice(Math.max(0, i - len + 1), i + 1);
+        return slice.reduce((a, b) => a + b, 0) / slice.length;
       });
     }
 
-    function calcVixFix(bars, lookback = 22) {
+    function vixFix(bars, len = 22) {
       return bars.map((_, i) => {
-        const slice = bars.slice(Math.max(0, i - lookback + 1), i + 1);
+        const slice = bars.slice(Math.max(0, i - len + 1), i + 1);
         const hi = Math.max(...slice.map(x => x.close));
         const lo = bars[i].low;
         return hi > 0 ? Math.min(100, ((hi - lo) / hi) * 18000) : 0;
       });
     }
 
-    function toEtUnix(isoStr) {
-      return Math.floor(new Date(isoStr).getTime() / 1000) - 5 * 3600;
+    function toEtSec(iso) {
+      return Math.floor(new Date(iso).getTime() / 1000) - 5 * 3600;
     }
 
-    function unixToEtHm(etUnix) {
-      const d = new Date(etUnix * 1000);
+    function secToEtHm(sec) {
+      const d = new Date(sec * 1000);
       return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
     }
 
-    function buildTvChart(containerId, isOption = false) {
-      const el = document.getElementById(containerId);
+    function createPriceChart(elId, height, showExtraEmas) {
+      const el = document.getElementById(elId);
       const chart = LightweightCharts.createChart(el, {
         width: el.clientWidth,
-        height: 325,
-        layout: {
-          background: { type: "solid", color: "#0a0f18" },
-          textColor: "#78889e",
-          fontFamily: "JetBrains Mono, monospace",
-          fontSize: 10
-        },
-        grid: {
-          vertLines: { color: "rgba(23, 33, 48, 0.45)" },
-          horzLines: { color: "rgba(23, 33, 48, 0.45)" }
-        },
-        rightPriceScale: {
-          borderColor: "#172130",
-          scaleMargins: { top: 0.14, bottom: 0.22 }
-        },
-        timeScale: { borderColor: "#172130", timeVisible: true }
+        height,
+        layout: { background: { type: "solid", color: "#0e131d" }, textColor: "#8b9bb4", fontSize: 11 },
+        grid: { vertLines: { color: "rgba(30, 40, 59, 0.5)" }, horzLines: { color: "rgba(30, 40, 59, 0.5)" } },
+        rightPriceScale: { borderColor: "#1e283b", scaleMargins: { top: 0.12, bottom: 0.22 } },
+        timeScale: { borderColor: "#1e283b", timeVisible: true }
       });
 
       const candles = chart.addCandlestickSeries({
-        upColor: "#00e676",
-        downColor: "#ff3d5a",
-        borderUpColor: "#00e676",
-        borderDownColor: "#ff3d5a",
-        wickUpColor: "#00e676",
-        wickDownColor: "#ff3d5a"
+        upColor: "#10b981", downColor: "#f43f5e",
+        borderUpColor: "#10b981", borderDownColor: "#f43f5e",
+        wickUpColor: "#10b981", wickDownColor: "#f43f5e"
       });
 
       const vol = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "" });
-      chart.priceScale("").applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
+      chart.priceScale("").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
 
-      const e9 = chart.addLineSeries({ color: "#00e676", lineWidth: 1.3, priceLineVisible: false, lastValueVisible: false });
-      const e13 = chart.addLineSeries({ color: "#ff9800", lineWidth: 1.3, priceLineVisible: false, lastValueVisible: false });
-      const e21 = !isOption ? chart.addLineSeries({ color: "#ff5722", lineWidth: 1.2, priceLineVisible: false, lastValueVisible: false }) : null;
-      const e50 = !isOption ? chart.addLineSeries({ color: "#ff007f", lineWidth: 1.2, priceLineVisible: false, lastValueVisible: false }) : null;
-      const vwap = chart.addLineSeries({ color: "#00e5ff", lineWidth: 1.2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false });
+      const e9 = chart.addLineSeries({ color: "#10b981", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false });
+      const e13 = chart.addLineSeries({ color: "#fbbf24", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false });
+      const e21 = showExtraEmas ? chart.addLineSeries({ color: "#a78bfa", lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false }) : null;
+      const vw = chart.addLineSeries({ color: "#38bdf8", lineWidth: 1.4, lineStyle: 2, priceLineVisible: false, lastValueVisible: false });
 
       new ResizeObserver(() => {
         if (el.clientWidth > 0) chart.applyOptions({ width: el.clientWidth });
       }).observe(el);
 
-      return { chart, candles, vol, e9, e13, e21, e50, vwap };
+      return { chart, candles, vol, e9, e13, e21, vw };
     }
 
-    function initWorkstation() {
-      const s = buildTvChart("spyTvChart", false);
-      spyTv = s.chart; spyCandles = s.candles; spyVol = s.vol;
-      spyE9 = s.e9; spyE13 = s.e13; spyE21 = s.e21; spyE50 = s.e50; spyVwap = s.vwap;
+    function initCharts() {
+      spyInst = createPriceChart("spyChart", 310, true);
+      callInst = createPriceChart("callChart", 310, false);
+      putInst = createPriceChart("putChart", 310, false);
 
-      const c = buildTvChart("callTvChart", true);
-      callTv = c.chart; callCandles = c.candles; callVol = c.vol;
-      callE9 = c.e9; callE13 = c.e13; callVwap = c.vwap;
-
-      const p = buildTvChart("putTvChart", true);
-      putTv = p.chart; putCandles = p.candles; putVol = p.vol;
-      putE9 = p.e9; putE13 = p.e13; putVwap = p.vwap;
-
-      const oscEl = document.getElementById("oscTvChart");
-      oscTv = LightweightCharts.createChart(oscEl, {
+      const oscEl = document.getElementById("oscChart");
+      const oscChart = LightweightCharts.createChart(oscEl, {
         width: oscEl.clientWidth,
-        height: 135,
-        layout: {
-          background: { type: "solid", color: "#0a0f18" },
-          textColor: "#78889e",
-          fontFamily: "JetBrains Mono, monospace",
-          fontSize: 9
-        },
-        grid: {
-          vertLines: { color: "rgba(23, 33, 48, 0.4)" },
-          horzLines: { color: "rgba(23, 33, 48, 0.4)" }
-        },
-        rightPriceScale: { borderColor: "#172130", scaleMargins: { top: 0.05, bottom: 0.05 } },
-        timeScale: { borderColor: "#172130", timeVisible: true }
+        height: 125,
+        layout: { background: { type: "solid", color: "#0e131d" }, textColor: "#8b9bb4", fontSize: 10 },
+        grid: { vertLines: { color: "rgba(30, 40, 59, 0.5)" }, horzLines: { color: "rgba(30, 40, 59, 0.5)" } },
+        rightPriceScale: { borderColor: "#1e283b", scaleMargins: { top: 0.1, bottom: 0.1 } },
+        timeScale: { borderColor: "#1e283b", timeVisible: true }
       });
 
-      oscGreed = oscTv.addAreaSeries({
-        lineColor: "#00e676",
-        topColor: "rgba(0, 230, 118, 0.22)",
-        bottomColor: "rgba(0, 230, 118, 0.0)",
-        lineWidth: 1.5,
-        priceLineVisible: false
+      const greed = oscChart.addAreaSeries({
+        lineColor: "#10b981", topColor: "rgba(16,185,129,0.25)", bottomColor: "rgba(16,185,129,0)",
+        lineWidth: 1.6, priceLineVisible: false
       });
-
-      oscFear = oscTv.addAreaSeries({
-        lineColor: "#ff3d5a",
-        topColor: "rgba(255, 61, 90, 0.0)",
-        bottomColor: "rgba(255, 61, 90, 0.22)",
-        lineWidth: 1.5,
-        priceLineVisible: false
+      const fear = oscChart.addAreaSeries({
+        lineColor: "#f43f5e", topColor: "rgba(244,63,94,0)", bottomColor: "rgba(244,63,94,0.25)",
+        lineWidth: 1.6, priceLineVisible: false
       });
-
-      oscLine = oscTv.addLineSeries({ color: "#00e5ff", lineWidth: 1.7, priceLineVisible: false });
 
       new ResizeObserver(() => {
-        if (oscEl.clientWidth > 0) oscTv.applyOptions({ width: oscEl.clientWidth });
+        if (oscEl.clientWidth > 0) oscChart.applyOptions({ width: oscEl.clientWidth });
       }).observe(oscEl);
+
+      oscInst = { chart: oscChart, greed, fear };
     }
 
-    async function safeGet(url, k, s) {
+    async function apiJson(url, k, s) {
       try {
         const res = await fetch(url, { headers: { "APCA-API-KEY-ID": k, "APCA-API-SECRET-KEY": s } });
-        if (!res.ok) return { __err: `HTTP ${res.status}` };
+        if (!res.ok) return { __err: res.status };
         return await res.json();
-      } catch (err) {
-        return { __err: err.message || "Net" };
+      } catch {
+        return { __err: "net" };
       }
     }
 
-    function buildRoundTrips(fills) {
+    function synthOptionBarsFromSpy(spyBars, strike, isCall) {
+      const delta = isCall ? 0.50 : -0.50;
+      const basePx = 1.45;
+      const startSpot = spyBars[0]?.close || strike;
+      return spyBars.map(b => {
+        const move = (b.close - startSpot) * delta;
+        const c = Math.max(0.15, Number((basePx + move).toFixed(2)));
+        const h = Math.max(c, Number((c + Math.abs(b.high - b.low) * 0.45).toFixed(2)));
+        const l = Math.max(0.10, Number((c - Math.abs(b.high - b.low) * 0.45).toFixed(2)));
+        const o = Math.max(0.12, Number((c + (b.open - b.close) * delta).toFixed(2)));
+        return { time: b.time, open: o, high: h, low: l, close: c, volume: Math.max(10, Math.round(b.volume * 0.02)) };
+      });
+    }
+
+    function renderOptionSide(sym, rawBars, snap, spyBars, ui) {
+      const parsed = parseOcc(sym);
+      const isCall = parsed ? parsed.cp === "C" : true;
+      const strike = parsed ? parsed.strike : 720;
+
+      document.getElementById(ui.titleId).textContent = `${sym} • 1m`;
+      document.getElementById(ui.symId).textContent = sym;
+
+      const q = snap?.latestQuote;
+      const hasQuote = q && q.bp && q.ap;
+      if (hasQuote) {
+        document.getElementById(ui.quoteId).textContent = `$${Number(q.bp).toFixed(2)} / $${Number(q.ap).toFixed(2)}`;
+      } else {
+        document.getElementById(ui.quoteId).textContent = `Est ~$${((spyBars.at(-1)?.close || strike) && isCall ? 1.45 : 1.45).toFixed(2)} (no OPRA quote)`;
+      }
+
+      let bars = (rawBars || []).slice(-90).map(b => ({
+        time: toEtSec(b.t),
+        open: Number(b.o), high: Number(b.h), low: Number(b.l), close: Number(b.c),
+        volume: Math.max(1, Number(b.v || 1))
+      }));
+
+      if (bars.length >= 2) {
+        document.getElementById(ui.srcId).textContent = "ALPACA";
+      } else {
+        bars = synthOptionBarsFromSpy(spyBars, strike, isCall);
+        document.getElementById(ui.srcId).textContent = "ESTIMATED";
+      }
+
+      const closes = bars.map(b => b.close);
+      const e9 = ema(closes, 9);
+      const e13 = ema(closes, 13);
+      const vw = vwap(bars);
+
+      document.getElementById(ui.e9Id).textContent = `$${(e9.at(-1) || 0).toFixed(2)}`;
+      document.getElementById(ui.e13Id).textContent = `$${(e13.at(-1) || 0).toFixed(2)}`;
+      document.getElementById(ui.vwId).textContent = `$${(vw.at(-1) || 0).toFixed(2)}`;
+
+      ui.candles.setData(bars);
+      ui.vol.setData(bars.map(b => ({
+        time: b.time,
+        value: b.volume,
+        color: b.close >= b.open ? "rgba(16,185,129,0.28)" : "rgba(244,63,94,0.28)"
+      })));
+      ui.e9.setData(bars.map((b, i) => ({ time: b.time, value: e9[i] })));
+      ui.e13.setData(bars.map((b, i) => ({ time: b.time, value: e13[i] })));
+      ui.vw.setData(bars.map((b, i) => ({ time: b.time, value: vw[i] })));
+      ui.chart.timeScale().fitContent();
+    }
+
+    function parseFills(fills) {
       const todayEt = getEtParts().ymd;
       const optFills = (fills || [])
         .filter(f => (f.symbol || "").length > 6)
         .sort((a, b) => new Date(a.transaction_time) - new Date(b.transaction_time));
 
-      const lots = {};
+      const openLots = {};
       const trips = [];
       for (const f of optFills) {
         const sym = f.symbol, qty = Number(f.qty), px = Number(f.price), ts = new Date(f.transaction_time);
         const dateEt = ts.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
         if (f.side === "buy") {
-          (lots[sym] = lots[sym] || []).push({ qty, px, ts, dateEt });
-        } else if (f.side === "sell" && lots[sym]?.length) {
+          (openLots[sym] = openLots[sym] || []).push({ qty, px, ts, dateEt });
+        } else if (f.side === "sell" && openLots[sym]?.length) {
           let rem = qty;
-          while (rem > 0 && lots[sym].length) {
-            const lot = lots[sym][0];
+          while (rem > 0 && openLots[sym].length) {
+            const lot = openLots[sym][0];
             const m = Math.min(rem, lot.qty);
             trips.push({
-              symbol: sym,
-              optType: sym.slice(-9).includes("P") ? "PUT" : "CALL",
-              entryPx: lot.px, exitPx: px, entryTs: lot.ts, exitTs: ts,
+              sym,
+              type: sym.slice(-9).includes("P") ? "PUT" : "CALL",
+              entryPx: lot.px,
+              exitPx: px,
+              ts,
               isToday: dateEt === todayEt,
               pnl: (px - lot.px) * m * 100
             });
             lot.qty -= m; rem -= m;
-            if (lot.qty <= 0) lots[sym].shift();
+            if (lot.qty <= 0) openLots[sym].shift();
           }
         }
       }
       return trips;
     }
 
-    function renderOptionChart(sym, rawBars, snap, ui) {
-      const parsed = parseOcc(sym);
-      const label = parsed ? `$${parsed.strike} ${parsed.cp === "C" ? "CALL" : "PUT"} (${parsed.exp})` : sym;
-      document.getElementById(ui.headerId).textContent = `${sym} [1m]`;
-      document.getElementById(ui.kpiSymId).textContent = sym;
+    async function tick() {
+      const { k, s } = getKeys();
+      const now = Date.now();
+      const startIso = new Date(now - 8 * 3600 * 1000).toISOString();
 
-      const q = snap?.latestQuote;
-      const quoteStr = (q && q.bp && q.ap)
-        ? `$${Number(q.bp).toFixed(2)} x $${Number(q.ap).toFixed(2)}`
-        : "No quote yet";
-      const ivVal = snap?.impliedVolatility != null ? `${(Number(snap.impliedVolatility) * 100).toFixed(1)}%` : "--";
-      const dVal = snap?.greeks?.delta != null ? Number(snap.greeks.delta).toFixed(2) : "--";
+      if (!k || !s) {
+        document.getElementById("statusChip").textContent = "Enter Alpaca Keys";
+        document.getElementById("statusChip").className = "status-chip warn";
+        return;
+      }
 
-      document.getElementById(ui.kpiSubId).textContent = `${quoteStr} • IV ${ivVal} • Δ ${dVal}`;
-      document.getElementById(ui.hudQuoteId).textContent = `${label} • ${quoteStr} • IV ${ivVal}`;
+      const [acct, pos, orders, fills] = await Promise.all([
+        apiJson(`${TRADE_BASE}/account`, k, s),
+        apiJson(`${TRADE_BASE}/positions`, k, s),
+        apiJson(`${TRADE_BASE}/orders?status=open`, k, s),
+        apiJson(`${TRADE_BASE}/account/activities/FILL?page_size=100`, k, s)
+      ]);
 
-      const bars = (rawBars || []).slice(-95).map(b => ({
-        time: toEtUnix(b.t),
-        open: Number(b.o),
-        high: Number(b.h),
-        low: Number(b.l),
-        close: Number(b.c),
-        volume: Math.max(1, Number(b.v || 1))
-      }));
-
-      if (!bars.length) return ivVal;
-
-      const closes = bars.map(b => b.close);
-      const e9 = calcEma(closes, 9);
-      const e13 = calcEma(closes, 13);
-      const vw = calcVwap(bars);
-
-      document.getElementById(ui.hudE9Id).textContent = "$" + (e9[e9.length - 1] || 0).toFixed(2);
-      document.getElementById(ui.hudE13Id).textContent = "$" + (e13[e13.length - 1] || 0).toFixed(2);
-      document.getElementById(ui.hudVwId).textContent = "$" + (vw[vw.length - 1] || 0).toFixed(2);
-
-      ui.candles.setData(bars);
-      ui.vol.setData(bars.map(b => ({
-        time: b.time,
-        value: b.volume,
-        color: b.close >= b.open ? "rgba(0, 230, 118, 0.28)" : "rgba(255, 61, 90, 0.28)"
-      })));
-      ui.e9.setData(bars.map((b, i) => ({ time: b.time, value: e9[i] })));
-      ui.e13.setData(bars.map((b, i) => ({ time: b.time, value: e13[i] })));
-      ui.vwap.setData(bars.map((b, i) => ({ time: b.time, value: vw[i] })));
-      ui.chart.timeScale().fitContent();
-      return ivVal;
-    }
-
-    async function refreshAll() {
-      const { k, s } = getConfig();
-      const nowMs = Date.now();
-      const startIso = new Date(nowMs - 8 * 3600 * 1000).toISOString();
-
-      const [acct, positions, openOrders, fills] = (k && s)
-        ? await Promise.all([
-            safeGet(`${TRADE_BASE}/account`, k, s),
-            safeGet(`${TRADE_BASE}/positions`, k, s),
-            safeGet(`${TRADE_BASE}/orders?status=open`, k, s),
-            safeGet(`${TRADE_BASE}/account/activities/FILL?page_size=100`, k, s)
-          ])
-        : [null, null, null, null];
-
-      let rateLimited = false;
       if (acct && !acct.__err) {
         const eq = Number(acct.equity || 0);
         const lastEq = Number(acct.last_equity || eq);
-        const dayPnl = eq - lastEq;
+        const pnl = eq - lastEq;
         const bp = Number(acct.options_buying_power ?? acct.buying_power ?? 0);
-        const pnlEl = document.getElementById("dayPnl");
-        pnlEl.textContent = fmtMoney(dayPnl);
-        pnlEl.className = "kpi-val " + (dayPnl >= 0 ? "pos" : "neg");
-        document.getElementById("equityVal").textContent = "$" + eq.toLocaleString(undefined, { maximumFractionDigits: 0 });
-        document.getElementById("bpVal").textContent = "BP: $" + bp.toLocaleString(undefined, { maximumFractionDigits: 0 });
+        const pnlEl = document.getElementById("dayPnlVal");
+        pnlEl.textContent = fmtUsd(pnl);
+        pnlEl.className = "metric-value " + (pnl >= 0 ? "pos" : "neg");
+        document.getElementById("equityVal").textContent = `$${eq.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+        document.getElementById("bpVal").textContent = `BP $${bp.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
       }
 
-      const posList = (!positions?.__err && Array.isArray(positions)) ? positions : [];
-      const ordList = (!openOrders?.__err && Array.isArray(openOrders)) ? openOrders : [];
-      const allTrips = (!fills?.__err && Array.isArray(fills)) ? buildRoundTrips(fills) : [];
+      const posArr = Array.isArray(pos) ? pos : [];
+      const ordArr = Array.isArray(orders) ? orders : [];
+      const allTrips = Array.isArray(fills) ? parseFills(fills) : [];
       latestTrips = allTrips;
       const todayTrips = allTrips.filter(t => t.isToday);
-      const viewTrips = todayTrips.length ? todayTrips : allTrips.slice(-30);
+      const viewTrips = todayTrips.length ? todayTrips : allTrips.slice(-25);
 
-      if (k && s && (!cachedSpyBars || (nowMs - lastBarsFetch) > 20000)) {
-        const [spyTrade, spyBarsRes] = await Promise.all([
-          safeGet(`${DATA_BASE}/stocks/SPY/trades/latest?feed=iex`, k, s),
-          safeGet(`${DATA_BASE}/stocks/SPY/bars?timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390&feed=iex`, k, s)
+      if (!cachedBars || (now - lastBarsTs) > 20000) {
+        const [trd, barsRes] = await Promise.all([
+          apiJson(`${DATA_BASE}/stocks/SPY/trades/latest?feed=iex`, k, s),
+          apiJson(`${DATA_BASE}/stocks/SPY/bars?timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390&feed=iex`, k, s)
         ]);
-        if (spyTrade?.__err === "HTTP 429" || spyBarsRes?.__err === "HTTP 429") rateLimited = true;
-        if (Number(spyTrade?.trade?.p || 0) > 0) cachedSpySpot = Number(spyTrade.trade.p);
-        if (!spyBarsRes?.__err && Array.isArray(spyBarsRes?.bars) && spyBarsRes.bars.length) {
-          cachedSpyBars = spyBarsRes.bars;
-          lastBarsFetch = nowMs;
+        if (Number(trd?.trade?.p || 0) > 0) cachedSpot = Number(trd.trade.p);
+        if (Array.isArray(barsRes?.bars) && barsRes.bars.length) {
+          cachedBars = barsRes.bars;
+          lastBarsTs = now;
         }
       }
 
-      let curSpot = cachedSpySpot || 718;
-      let activeAtr = 0;
-      let vfVal = 0;
-      let bothRoll = false;
+      let spot = cachedSpot || 720;
+      let spySlice = [];
       let bullBias = true;
 
-      if (cachedSpyBars && cachedSpyBars.length) {
-        const fullBars = cachedSpyBars.map(b => ({
-          time: toEtUnix(b.t),
-          open: Number(b.o),
-          high: Number(b.h),
-          low: Number(b.l),
-          close: Number(b.c),
+      if (cachedBars && cachedBars.length) {
+        const allBars = cachedBars.map(b => ({
+          time: toEtSec(b.t),
+          open: Number(b.o), high: Number(b.h), low: Number(b.l), close: Number(b.c),
           volume: Math.max(1, Number(b.v || 1))
         }));
+        const closes = allBars.map(b => b.close);
+        spot = cachedSpot > 0 ? cachedSpot : closes.at(-1);
 
-        const allCloses = fullBars.map(b => b.close);
-        curSpot = cachedSpySpot > 0 ? cachedSpySpot : allCloses[allCloses.length - 1];
-        document.getElementById("spySpot").textContent = "$" + curSpot.toFixed(2);
-        document.getElementById("spyRange").textContent = `Range $${Math.min(...allCloses).toFixed(2)} - $${Math.max(...allCloses).toFixed(2)}`;
+        document.getElementById("spySpot").textContent = `$${spot.toFixed(2)}`;
+        document.getElementById("spyRange").textContent = `Low $${Math.min(...closes).toFixed(2)} • High $${Math.max(...closes).toFixed(2)}`;
 
-        const fullE9 = calcEma(allCloses, 9);
-        const fullE13 = calcEma(allCloses, 13);
-        const fullE21 = calcEma(allCloses, 21);
-        const fullE50 = calcEma(allCloses, 50);
-        const fullVw = calcVwap(fullBars);
-        const fullAtr = calcAtr(fullBars, 14);
-        const fullVf = calcVixFix(fullBars, 22);
+        const e9All = ema(closes, 9);
+        const e13All = ema(closes, 13);
+        const e21All = ema(closes, 21);
+        const vwAll = vwap(allBars);
+        const atrAll = atr(allBars, 14);
+        const vfAll = vixFix(allBars, 22);
 
-        activeAtr = fullAtr.length ? fullAtr[fullAtr.length - 1] : 0;
-        vfVal = fullVf.length ? fullVf[fullVf.length - 1] : 0;
-        bullBias = (fullE9[fullE9.length - 1] || curSpot) >= (fullE13[fullE13.length - 1] || curSpot);
-        bothRoll = Boolean(
-          fullAtr.length >= 3 && fullVf.length >= 3 &&
-          (fullAtr[fullAtr.length - 1] < fullAtr[fullAtr.length - 2]) &&
-          (fullVf[fullVf.length - 1] < fullVf[fullVf.length - 2])
-        );
+        bullBias = (e9All.at(-1) || spot) >= (e13All.at(-1) || spot);
+        const cut = Math.max(0, allBars.length - 90);
+        spySlice = allBars.slice(cut);
+        const s9 = e9All.slice(cut);
+        const s13 = e13All.slice(cut);
+        const s21 = e21All.slice(cut);
+        const sVw = vwAll.slice(cut);
+        const sVf = vfAll.slice(cut);
 
-        const sliceIdx = Math.max(0, fullBars.length - 95);
-        const spyChartBars = fullBars.slice(sliceIdx);
-        const sE9 = fullE9.slice(sliceIdx);
-        const sE13 = fullE13.slice(sliceIdx);
-        const sE21 = fullE21.slice(sliceIdx);
-        const sE50 = fullE50.slice(sliceIdx);
-        const sVw = fullVw.slice(sliceIdx);
-        const sVf = fullVf.slice(sliceIdx);
+        document.getElementById("sE9").textContent = `$${(s9.at(-1) || 0).toFixed(2)}`;
+        document.getElementById("sE13").textContent = `$${(s13.at(-1) || 0).toFixed(2)}`;
+        document.getElementById("sE21").textContent = `$${(s21.at(-1) || 0).toFixed(2)}`;
+        document.getElementById("sVw").textContent = `$${(sVw.at(-1) || 0).toFixed(2)}`;
+        document.getElementById("spyRollLabel").textContent = `VF ${(sVf.at(-1) || 0).toFixed(0)} • ATR $${(atrAll.at(-1) || 0).toFixed(2)}`;
 
-        const avgBody = spyChartBars.slice(-15).reduce((acc, x) => acc + Math.abs(x.close - x.open), 0) / Math.min(15, spyChartBars.length);
-        document.getElementById("spyCandleStats").textContent = `Avg Body: $${avgBody.toFixed(2)} • ATR(14): $${activeAtr.toFixed(2)}`;
-        document.getElementById("ovSpyE9").textContent = "$" + (sE9[sE9.length - 1] || 0).toFixed(2);
-        document.getElementById("ovSpyE13").textContent = "$" + (sE13[sE13.length - 1] || 0).toFixed(2);
-        document.getElementById("ovSpyE21").textContent = "$" + (sE21[sE21.length - 1] || 0).toFixed(2);
-        document.getElementById("ovSpyE50").textContent = "$" + (sE50[sE50.length - 1] || 0).toFixed(2);
-        document.getElementById("ovSpyVwap").textContent = "$" + (sVw[sVw.length - 1] || 0).toFixed(2);
-        document.getElementById("spyRollTag").textContent = `VF ${vfVal.toFixed(0)} • VF+ATR ROLL: ${bothRoll ? "YES" : "NO"}`;
-
-        const avgVol = spyChartBars.reduce((a, b) => a + b.volume, 0) / Math.max(1, spyChartBars.length);
-        const detected = [];
+        const avgVol = spySlice.reduce((a, b) => a + b.volume, 0) / Math.max(1, spySlice.length);
+        const events = [];
         const markers = [];
 
-        const volData = spyChartBars.map(b => {
+        spyInst.candles.setData(spySlice);
+        spyInst.vol.setData(spySlice.map(b => {
           const mult = b.volume / Math.max(1, avgVol);
-          const isSpike = mult >= 1.8;
-          const body = Math.abs(b.close - b.open);
-          const rng = Math.max(0.005, b.high - b.low);
-          const isAbsorb = isSpike && (body / rng <= 0.35);
-
-          if (isSpike) {
-            const tag = isAbsorb ? `ABSORB ${mult.toFixed(1)}x` : `VOL ${mult.toFixed(1)}x`;
+          const spike = mult >= 1.8;
+          if (spike) {
             markers.push({
               time: b.time,
               position: b.close >= b.open ? "belowBar" : "aboveBar",
-              color: isAbsorb ? "#ff9800" : "#ffd60a",
+              color: "#fbbf24",
               shape: b.close >= b.open ? "arrowUp" : "arrowDown",
-              text: tag
+              text: `${mult.toFixed(1)}x`
             });
-            detected.push({
-              timeEt: unixToEtHm(b.time),
-              tag,
-              cls: isAbsorb ? "amber" : "yellow",
-              detail: `$${b.close.toFixed(2)} • vol ${Math.round(b.volume / 1000)}K`
+            events.unshift({
+              t: secToEtHm(b.time),
+              label: `Volume ${mult.toFixed(1)}x`,
+              info: `$${b.close.toFixed(2)} • ${Math.round(b.volume / 1000)}K`
             });
           }
-
           return {
             time: b.time,
             value: b.volume,
-            color: isSpike ? "#ffd60a" : (b.close >= b.open ? "rgba(0, 230, 118, 0.28)" : "rgba(255, 61, 90, 0.28)")
+            color: spike ? "#fbbf24" : (b.close >= b.open ? "rgba(16,185,129,0.28)" : "rgba(244,63,94,0.28)")
           };
+        }));
+        spyInst.candles.setMarkers(markers.sort((a, b) => a.time - b.time));
+        spyInst.e9.setData(spySlice.map((b, i) => ({ time: b.time, value: s9[i] })));
+        spyInst.e13.setData(spySlice.map((b, i) => ({ time: b.time, value: s13[i] })));
+        spyInst.e21.setData(spySlice.map((b, i) => ({ time: b.time, value: s21[i] })));
+        spyInst.vw.setData(spySlice.map((b, i) => ({ time: b.time, value: sVw[i] })));
+        spyInst.chart.timeScale().fitContent();
+
+        const gPts = [], fPts = [];
+        spySlice.forEach((b, i) => {
+          const score = Math.min(100, (sVf[i] || 0) * 1.1);
+          const up = b.close >= sVw[i];
+          gPts.push({ time: b.time, value: up ? score : 0 });
+          fPts.push({ time: b.time, value: up ? 0 : -score });
         });
+        oscInst.greed.setData(gPts);
+        oscInst.fear.setData(fPts);
+        oscInst.chart.timeScale().fitContent();
+        document.getElementById("oscLabel").textContent = bullBias ? "Greed / Bullish Bias" : "Fear / Bearish Bias";
 
-        todayTrips.forEach(tr => {
-          const tUnix = Math.floor(tr.entryTs.getTime() / 1000) - 5 * 3600;
-          const match = spyChartBars.find(b => Math.abs(b.time - tUnix) <= 60);
-          if (match) {
-            markers.push({
-              time: match.time,
-              position: tr.optType === "CALL" ? "belowBar" : "aboveBar",
-              color: tr.optType === "CALL" ? "#00e5ff" : "#bf5af2",
-              shape: tr.optType === "CALL" ? "arrowUp" : "arrowDown",
-              text: tr.optType
-            });
-          }
-        });
-
-        autoEvents = detected.reverse();
-        renderAutoStream();
-
-        spyCandles.setData(spyChartBars);
-        spyVol.setData(volData);
-        spyE9.setData(spyChartBars.map((b, i) => ({ time: b.time, value: sE9[i] })));
-        spyE13.setData(spyChartBars.map((b, i) => ({ time: b.time, value: sE13[i] })));
-        spyE21.setData(spyChartBars.map((b, i) => ({ time: b.time, value: sE21[i] })));
-        spyE50.setData(spyChartBars.map((b, i) => ({ time: b.time, value: sE50[i] })));
-        spyVwap.setData(spyChartBars.map((b, i) => ({ time: b.time, value: sVw[i] })));
-
-        markers.sort((a, b) => a.time - b.time);
-        spyCandles.setMarkers(markers);
-        spyTv.timeScale().fitContent();
-
-        const greedPts = [], fearPts = [], combinedPts = [];
-        spyChartBars.forEach((b, i) => {
-          const vfScore = sVf[i] || 0;
-          const gVal = b.close >= sVw[i] ? Math.min(100, vfScore * 1.1) : 0;
-          const fVal = b.close < sVw[i] ? Math.max(-100, -vfScore * 1.1) : 0;
-          greedPts.push({ time: b.time, value: gVal });
-          fearPts.push({ time: b.time, value: fVal });
-          combinedPts.push({ time: b.time, value: gVal + fVal });
-        });
-        oscGreed.setData(greedPts);
-        oscFear.setData(fearPts);
-        oscLine.setData(combinedPts);
-        oscTv.timeScale().fitContent();
+        latestEvents = events;
+        document.getElementById("feedList").innerHTML = events.length
+          ? events.slice(0, 25).map(e => `<div class="feed-row"><span><strong>${e.t}</strong> • ${e.label}</span><span class="chart-meta">${e.info}</span></div>`).join("")
+          : `<div class="feed-row"><span class="chart-meta">No 1.8x volume spikes yet</span></div>`;
       }
 
-      // 100% Automatic Dual-Contract Selection:
-      // 1) Follows whatever contract the bot currently holds or has a staged order on
-      // 2) Automatically pairs the exact opposite side (Call + Put) at the same strike/expiry
-      const expCode = getActiveExpiryCode();
-      const atmStrike = Math.round(curSpot);
-      let callSym = buildOccSymbol(expCode, "C", atmStrike);
-      let putSym = buildOccSymbol(expCode, "P", atmStrike);
-      let botSide = bullBias ? "CALL" : "PUT";
-      let botReason = "9/13 EMA BIAS";
+      const exp = getExpiryCode();
+      const atm = Math.round(spot);
+      let callSym = makeOcc(exp, "C", atm);
+      let putSym = makeOcc(exp, "P", atm);
+      let focusSide = bullBias ? "CALL" : "PUT";
+      let focusSub = "9/13 EMA trend";
 
-      const openOptPos = posList.find(p => (p.symbol || "").length > 6);
-      const openOptOrd = ordList.find(o => (o.symbol || "").length > 6);
-      const liveBotSym = openOptPos?.symbol || openOptOrd?.symbol;
+      const activePos = posArr.find(p => (p.symbol || "").length > 6);
+      const activeOrd = ordArr.find(o => (o.symbol || "").length > 6);
+      const botSym = activePos?.symbol || activeOrd?.symbol;
 
-      if (liveBotSym) {
-        const parsed = parseOcc(liveBotSym);
-        if (parsed) {
-          botSide = parsed.cp === "C" ? "CALL" : "PUT";
-          botReason = openOptPos ? "IN POSITION" : "STAGED ORDER";
-          callSym = buildOccSymbol(parsed.exp, "C", parsed.strike);
-          putSym = buildOccSymbol(parsed.exp, "P", parsed.strike);
+      if (botSym) {
+        const p = parseOcc(botSym);
+        if (p) {
+          focusSide = p.cp === "C" ? "CALL" : "PUT";
+          focusSub = activePos ? "Open position" : "Open order";
+          callSym = makeOcc(p.exp, "C", p.strike);
+          putSym = makeOcc(p.exp, "P", p.strike);
         }
       } else if (todayTrips.length) {
-        const lastToday = todayTrips[todayTrips.length - 1];
-        const parsed = parseOcc(lastToday.symbol);
-        // main.py flips Call <-> Put after each completed trade
-        botSide = lastToday.optType === "CALL" ? "PUT" : "CALL";
-        botReason = `NEXT FLIP AFTER ${lastToday.optType}`;
-        if (parsed) {
-          callSym = buildOccSymbol(expCode, "C", atmStrike);
-          putSym = buildOccSymbol(expCode, "P", atmStrike);
-        }
+        const last = todayTrips.at(-1);
+        focusSide = last.type === "CALL" ? "PUT" : "CALL";
+        focusSub = `Flipped after ${last.type}`;
       }
 
-      document.getElementById("botTargetKpi").textContent = `${botSide} (${botSide === "CALL" ? callSym.slice(-9) : putSym.slice(-9)})`;
-      document.getElementById("botTargetKpi").className = "kpi-val " + (botSide === "CALL" ? "pos" : "purple");
-      document.getElementById("botTargetSub").textContent = `${botReason} • Opposite side live`;
+      document.getElementById("botFocusVal").textContent = focusSide;
+      document.getElementById("botFocusVal").className = "metric-value " + (focusSide === "CALL" ? "pos" : "violet");
+      document.getElementById("botFocusSub").textContent = focusSub;
 
-      const callPanel = document.getElementById("callPanel");
-      const putPanel = document.getElementById("putPanel");
-      const callBadge = document.getElementById("callRoleBadge");
-      const putBadge = document.getElementById("putRoleBadge");
+      document.getElementById("callCard").className = "chart-card" + (focusSide === "CALL" ? " active-call" : "");
+      document.getElementById("putCard").className = "chart-card" + (focusSide === "PUT" ? " active-put" : "");
+      document.getElementById("callPill").className = "role-pill" + (focusSide === "CALL" ? " call" : "");
+      document.getElementById("putPill").className = "role-pill" + (focusSide === "PUT" ? " put" : "");
+      document.getElementById("callPill").textContent = focusSide === "CALL" ? "BOT TARGET" : "OPPOSITE";
+      document.getElementById("putPill").textContent = focusSide === "PUT" ? "BOT TARGET" : "OPPOSITE";
 
-      if (botSide === "CALL") {
-        callPanel.className = "panel bot-focus-call";
-        putPanel.className = "panel";
-        callBadge.className = "bot-tag active-call";
-        callBadge.textContent = "BOT ACTIVE • CALL";
-        putBadge.className = "bot-tag opp";
-        putBadge.textContent = "OPPOSITE • PUT";
-      } else {
-        putPanel.className = "panel bot-focus-put";
-        callPanel.className = "panel";
-        putBadge.className = "bot-tag active-put";
-        putBadge.textContent = "BOT ACTIVE • PUT";
-        callBadge.className = "bot-tag opp";
-        callBadge.textContent = "OPPOSITE • CALL";
-      }
+      const pairParam = `${encodeURIComponent(callSym)},${encodeURIComponent(putSym)}`;
+      const [optBars, optSnaps] = await Promise.all([
+        apiJson(`${DATA_BASE}/options/bars?symbols=${pairParam}&timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390`, k, s),
+        apiJson(`${DATA_BASE}/options/snapshots?symbols=${pairParam}`, k, s)
+      ]);
 
-      if (k && s) {
-        const bothSyms = `${encodeURIComponent(callSym)},${encodeURIComponent(putSym)}`;
-        const [dualBarsRes, dualSnapsRes] = await Promise.all([
-          safeGet(`${DATA_BASE}/options/bars?symbols=${bothSyms}&timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390`, k, s),
-          safeGet(`${DATA_BASE}/options/snapshots?symbols=${bothSyms}`, k, s)
-        ]);
+      renderOptionSide(callSym, optBars?.bars?.[callSym], optSnaps?.snapshots?.[callSym], spySlice, {
+        titleId: "callTitle", symId: "callSymVal", quoteId: "callQuoteVal",
+        srcId: "cSrc", e9Id: "cE9", e13Id: "cE13", vwId: "cVw", ...callInst
+      });
 
-        const callIv = renderOptionChart(
-          callSym,
-          dualBarsRes?.bars?.[callSym],
-          dualSnapsRes?.snapshots?.[callSym],
-          {
-            headerId: "callChartHeader",
-            kpiSymId: "callKpiSym",
-            kpiSubId: "callKpiSub",
-            hudQuoteId: "callQuoteHud",
-            hudE9Id: "ovCallE9",
-            hudE13Id: "ovCallE13",
-            hudVwId: "ovCallVwap",
-            chart: callTv,
-            candles: callCandles,
-            vol: callVol,
-            e9: callE9,
-            e13: callE13,
-            vwap: callVwap
-          }
-        );
+      renderOptionSide(putSym, optBars?.bars?.[putSym], optSnaps?.snapshots?.[putSym], spySlice, {
+        titleId: "putTitle", symId: "putSymVal", quoteId: "putQuoteVal",
+        srcId: "pSrc", e9Id: "pE9", e13Id: "pE13", vwId: "pVw", ...putInst
+      });
 
-        const putIv = renderOptionChart(
-          putSym,
-          dualBarsRes?.bars?.[putSym],
-          dualSnapsRes?.snapshots?.[putSym],
-          {
-            headerId: "putChartHeader",
-            kpiSymId: "putKpiSym",
-            kpiSubId: "putKpiSub",
-            hudQuoteId: "putQuoteHud",
-            hudE9Id: "ovPutE9",
-            hudE13Id: "ovPutE13",
-            hudVwId: "ovPutVwap",
-            chart: putTv,
-            candles: putCandles,
-            vol: putVol,
-            e9: putE9,
-            e13: putE13,
-            vwap: putVwap
-          }
-        );
+      const wins = viewTrips.filter(t => t.pnl > 0.01).length;
+      const losses = viewTrips.filter(t => t.pnl < -0.01).length;
+      document.getElementById("dayWinVal").textContent = `${todayTrips.length} today • ${wins}W / ${losses}L`;
 
-        document.getElementById("oscStatus").textContent = `CALL IV: ${callIv} • PUT IV: ${putIv} • ROLLOVER: ${bothRoll ? "YES" : "NO"}`;
-      }
+      document.getElementById("tradesRows").innerHTML = viewTrips.length
+        ? [...viewTrips].reverse().slice(0, 12).map(t => `
+          <tr>
+            <td>${t.ts.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false }).slice(0, 5)}</td>
+            <td>${t.sym.replace(/^SPY\d{6}/, "")}</td>
+            <td>$${t.entryPx.toFixed(2)}</td>
+            <td>$${t.exitPx.toFixed(2)}</td>
+            <td><span class="${t.pnl >= 0 ? "badge-w" : "badge-l"}">${fmtUsd(t.pnl)}</span></td>
+          </tr>`).join("")
+        : `<tr><td colspan="5" class="chart-meta">No round-trips yet</td></tr>`;
 
-      const wins = viewTrips.filter(t => t.pnl > 0.01);
-      const losses = viewTrips.filter(t => t.pnl < -0.01);
-      const wr = viewTrips.length ? Math.round((wins.length / viewTrips.length) * 100) : 0;
-      document.getElementById("winStats").textContent = `${todayTrips.length} Trades • ${wins.length}W/${losses.length}L • Win ${wr}%`;
-
-      document.getElementById("tradesBody").innerHTML = !viewTrips.length
-        ? `<tr><td colspan="3" style="color:var(--muted);">No trades yet</td></tr>`
-        : [...viewTrips].reverse().slice(0, 8).map(tr => {
-            const shortSym = tr.symbol.replace(/^SPY\d{6}/, "");
-            return `<tr>
-              <td>${tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false }).slice(0, 5)}</td>
-              <td>${shortSym}</td>
-              <td><span class="${tr.pnl >= 0 ? "pill-win" : "pill-loss"}">${fmtMoney(tr.pnl)}</span></td>
-            </tr>`;
-          }).join("");
-
-      const tNow = new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
-      document.getElementById("titleLabel").textContent = `SPY DUAL-CONTRACT FLOW & CONFLUENCE MATRIX • ${tNow} ET`;
-      const badge = document.getElementById("syncBadge");
-      const dot = document.getElementById("liveDot");
-      if (rateLimited) {
-        badge.textContent = "● CACHED • AUTO-CONTRACT";
-        badge.className = "pill-badge warn";
-        dot.style.background = "#ff9800";
-      } else {
-        badge.textContent = "● SYNCED • AUTO-CONTRACT";
-        badge.className = "pill-badge";
-        dot.style.background = "#00e676";
-      }
+      const etNow = new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
+      document.getElementById("pageTitle").textContent = `SPY Dual-Option Flow • ${etNow} ET`;
+      document.getElementById("statusChip").textContent = "Live";
+      document.getElementById("statusChip").className = "status-chip";
     }
 
-    initWorkstation();
-    loadConfig();
-    refreshAll();
-    setInterval(refreshAll, 15000);
+    initCharts();
+    loadKeys();
+    tick();
+    setInterval(tick, 15000);
   </script>
 </body>
 </html>
