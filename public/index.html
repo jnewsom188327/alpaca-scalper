@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPY 0DTE Big-Dawg Flow &amp; Pattern Matrix</title>
+  <title>SPY 0DTE SPX Flow &amp; Confluence Matrix</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root {
@@ -95,7 +95,7 @@
       flex-wrap: wrap;
     }
 
-    input, select {
+    input {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
@@ -103,10 +103,6 @@
       border-radius: 4px;
       font-size: 0.68rem;
       outline: none;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--cyan);
     }
 
     button {
@@ -133,17 +129,6 @@
 
     .btn-green:hover {
       background: var(--green);
-      color: #030508;
-    }
-
-    .btn-dawg {
-      background: rgba(255, 214, 10, 0.14);
-      color: var(--yellow);
-      border-color: rgba(255, 214, 10, 0.5);
-    }
-
-    .btn-dawg:hover {
-      background: var(--yellow);
       color: #030508;
     }
 
@@ -283,17 +268,8 @@
       padding: 9px 11px;
     }
 
-    .spike-bar {
-      display: flex;
-      gap: 4px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-    }
-
-    .spike-bar input { width: 64px; }
-
     .stream-box {
-      height: 140px;
+      height: 165px;
       overflow-y: auto;
       font-size: 0.63rem;
       line-height: 1.45;
@@ -371,7 +347,7 @@
   <div class="topbar">
     <div class="brand">
       <span class="dot" id="liveDot"></span>
-      <span id="titleLabel">SPY 0DTE BIG-DAWG FLOW &amp; PATTERN MATRIX</span>
+      <span id="titleLabel">SPY 0DTE SPX FLOW &amp; CONFLUENCE MATRIX</span>
       <span class="pill-badge" id="syncBadge">● SYNCED • ALPACALINK</span>
     </div>
     <div class="controls-row">
@@ -390,9 +366,9 @@
       <div class="kpi-sub" id="spyRange">Range --</div>
     </div>
     <div class="kpi">
-      <div class="kpi-lbl">Big-Dawg Vol Tag</div>
-      <div class="kpi-val yellow" id="dawgKpi">1.8x+ RVOL</div>
-      <div class="kpi-sub" id="dawgSub">Spikes tagged on SPY 1m</div>
+      <div class="kpi-lbl">SPX / SPY Equiv</div>
+      <div class="kpi-val yellow" id="spxEquivKpi">--</div>
+      <div class="kpi-sub" id="spxTapeSub">SPXW 1m --</div>
     </div>
     <div class="kpi">
       <div class="kpi-lbl">Active Contract</div>
@@ -424,7 +400,7 @@
   <div class="charts-split">
     <div class="panel">
       <div class="panel-header">
-        <strong>SPY [1m] — 9, 13, 21, 50 EMAs • VWAP • BIG-DAWG VOL SPIKES &amp; WALLS</strong>
+        <strong>SPY [1m] — 9, 13, 21, 50 EMAs • VWAP • VOLUME SPIKES &amp; SPX EQUIV</strong>
         <span id="spyRollTag" class="amber">VF+ATR ROLL: --</span>
       </div>
       <div class="overlay-hud">
@@ -463,20 +439,7 @@
 
   <div class="matrix-row">
     <div class="matrix-card">
-      <div class="panel-header">
-        <strong>Big-Dawg Spike Tagger &amp; Pattern Tape</strong>
-      </div>
-      <div class="spike-bar">
-        <input type="text" id="spikeTime" placeholder="15:33" maxlength="5" />
-        <select id="spikeType">
-          <option value="DAWG CALL">DAWG CALL</option>
-          <option value="DAWG PUT">DAWG PUT</option>
-          <option value="ABSORB">ABSORB</option>
-          <option value="X STALL">X STALL</option>
-        </select>
-        <input type="text" id="spikeNote" placeholder="note (e.g. 38K surge)" style="width:95px;" />
-        <button class="btn-dawg" onclick="addSpikeTag()">+ TAG SPIKE</button>
-      </div>
+      <div class="panel-header"><strong>SPX / SPXW &amp; Flow Telemetry Feed</strong></div>
       <div class="stream-box" id="streamBox"></div>
     </div>
 
@@ -484,10 +447,10 @@
       <div class="panel-header"><strong>Setup Confluence Scorecard Matrix</strong></div>
       <table>
         <thead>
-          <tr><th>Signal / Pattern</th><th>Context</th><th>Win%</th><th>R/R</th><th>Score</th></tr>
+          <tr><th>Signal / Pattern</th><th>Trigger</th><th>Win%</th><th>R/R</th><th>Score</th></tr>
         </thead>
         <tbody>
-          <tr><td>Big-Dawg Vol Spike</td><td><span class="yellow">1.8x+ / SPXW TAG</span></td><td>69%</td><td>1:2.2</td><td><span class="v-fire">95</span></td></tr>
+          <tr><td>SPXW Vol Spike</td><td><span class="yellow">AUTO &gt;= 1.8x 1m</span></td><td>69%</td><td>1:2.2</td><td><span class="v-fire">95</span></td></tr>
           <tr><td>Vix Fix + ATR Roll</td><td><span class="v-fire">ROLLOVER CONFIRMED</span></td><td>68%</td><td>1:2.1</td><td><span class="v-fire">94</span></td></tr>
           <tr><td>Wall Rejection</td><td><span class="v-edge">CW / PW STALL</span></td><td>64%</td><td>1:1.9</td><td><span class="v-edge">88</span></td></tr>
           <tr><td>Candle Shrinkage</td><td><span class="v-conf">BODY COMPRESSION</span></td><td>59%</td><td>1:1.6</td><td><span class="v-conf">82</span></td></tr>
@@ -529,19 +492,13 @@
     let cachedSpyBars = null;
     let cachedSpySpot = 0;
     let lastBarsFetch = 0;
-    let customSpikes = [];
     let latestTrips = [];
+    let autoEvents = [];
 
     function loadConfig() {
       document.getElementById("apiKey").value = localStorage.getItem("apca_key") || "";
       document.getElementById("apiSecret").value = localStorage.getItem("apca_secret") || "";
       document.getElementById("optOverride").value = localStorage.getItem("opt_override") || "";
-      try {
-        customSpikes = JSON.parse(localStorage.getItem("dawg_spikes") || "[]");
-      } catch {
-        customSpikes = [];
-      }
-      renderStream();
     }
 
     function getConfig() {
@@ -560,51 +517,30 @@
       refreshAll();
     }
 
-    function addSpikeTag() {
-      const nowEt = new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false }).slice(0, 5);
-      const tInput = (document.getElementById("spikeTime").value || nowEt).trim();
-      const type = document.getElementById("spikeType").value;
-      const note = document.getElementById("spikeNote").value.trim();
-      const spot = cachedSpySpot > 0 ? `$${cachedSpySpot.toFixed(2)}` : "";
-      customSpikes.unshift({
-        timeEt: tInput,
-        type,
-        note,
-        spot,
-        loggedAt: new Date().toISOString()
-      });
-      customSpikes = customSpikes.slice(0, 80);
-      localStorage.setItem("dawg_spikes", JSON.stringify(customSpikes));
-      document.getElementById("spikeNote").value = "";
-      renderStream();
-      refreshAll();
-    }
-
     function exportJournal() {
       const payload = {
         exported_at: new Date().toISOString(),
-        big_dawg_spikes: customSpikes,
+        auto_detected_events: autoEvents,
         round_trip_trades: latestTrips
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `dawg_flow_journal_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `flow_journal_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
 
-    function renderStream() {
+    function renderAutoStream() {
       const box = document.getElementById("streamBox");
-      if (!customSpikes.length) {
-        box.innerHTML = `<div class="stream-line"><span class="yellow">[TIP]</span> Tag big-dawg spikes (like 15:21 or 15:33) to pin them to 1m SPY candles &amp; journal.</div>`;
+      if (!autoEvents.length) {
+        box.innerHTML = `<div class="stream-line"><span class="cyan">[AUTO]</span> Waiting for 1m volume spikes &amp; executions...</div>`;
         return;
       }
-      box.innerHTML = customSpikes.map(sp => {
-        const cls = sp.type.includes("CALL") ? "pos" : sp.type.includes("PUT") ? "purple" : "yellow";
-        return `<div class="stream-line"><span class="cyan">[${sp.timeEt}]</span> <span class="${cls}">${sp.type}</span> ${sp.spot} ${sp.note ? "• " + sp.note : ""}</div>`;
-      }).join("");
+      box.innerHTML = autoEvents.slice(0, 35).map(ev =>
+        `<div class="stream-line"><span class="cyan">[${ev.timeEt}]</span> <span class="${ev.cls}">${ev.tag}</span> ${ev.detail}</div>`
+      ).join("");
     }
 
     function fmtMoney(v) {
@@ -660,12 +596,9 @@
       return Math.floor(new Date(isoStr).getTime() / 1000) - 5 * 3600;
     }
 
-    function hhmmToEtUnix(hhmm) {
-      const m = /^(\d{1,2}):(\d{2})$/.exec((hhmm || "").trim());
-      if (!m) return null;
-      const nowEt = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
-      const dt = new Date(Date.UTC(nowEt.getFullYear(), nowEt.getMonth(), nowEt.getDate(), Number(m[1]), Number(m[2]), 0));
-      return Math.floor(dt.getTime() / 1000);
+    function unixToEtHm(etUnix) {
+      const d = new Date(etUnix * 1000);
+      return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
     }
 
     function buildTvChart(containerId, isOption = false) {
@@ -775,6 +708,16 @@
       }
     }
 
+    async function readLocalTelemetry() {
+      try {
+        const res = await fetch(`./telemetry_latest.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      }
+    }
+
     function buildRoundTrips(fills) {
       const todayEt = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
       const optFills = (fills || [])
@@ -810,16 +753,18 @@
 
     async function refreshAll() {
       const { k, s, optSym } = getConfig();
-      if (!k || !s) return;
+      const tel = await readLocalTelemetry();
 
       const nowMs = Date.now();
       const startIso = new Date(nowMs - 8 * 3600 * 1000).toISOString();
 
-      const [acct, positions, fills] = await Promise.all([
-        safeGet(`${TRADE_BASE}/account`, k, s),
-        safeGet(`${TRADE_BASE}/positions`, k, s),
-        safeGet(`${TRADE_BASE}/account/activities/FILL?page_size=100`, k, s)
-      ]);
+      const [acct, positions, fills] = (k && s)
+        ? await Promise.all([
+            safeGet(`${TRADE_BASE}/account`, k, s),
+            safeGet(`${TRADE_BASE}/positions`, k, s),
+            safeGet(`${TRADE_BASE}/account/activities/FILL?page_size=100`, k, s)
+          ])
+        : [null, null, null];
 
       let rateLimited = false;
       if (acct && !acct.__err) {
@@ -840,7 +785,7 @@
       const todayTrips = allTrips.filter(t => t.isToday);
       const viewTrips = todayTrips.length ? todayTrips : allTrips.slice(-30);
 
-      if (!cachedSpyBars || (nowMs - lastBarsFetch) > 25000) {
+      if (k && s && (!cachedSpyBars || (nowMs - lastBarsFetch) > 25000)) {
         const [spyTrade, spyBarsRes] = await Promise.all([
           safeGet(`${DATA_BASE}/stocks/SPY/trades/latest?feed=iex`, k, s),
           safeGet(`${DATA_BASE}/stocks/SPY/bars?timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390&feed=iex`, k, s)
@@ -908,20 +853,65 @@
         document.getElementById("spyRollTag").textContent = `VF ${vfVal.toFixed(0)} • VF+ATR ROLL: ${bothRoll ? "YES" : "NO"}`;
 
         const avgVol = spyChartBars.reduce((a, b) => a + b.volume, 0) / Math.max(1, spyChartBars.length);
-        const taggedUnixSet = new Set(customSpikes.map(sp => hhmmToEtUnix(sp.timeEt)).filter(Boolean));
+        const detected = [];
+        const markers = [];
 
-        let autoSpikes = 0;
+        if (tel?.spx_spot) {
+          detected.unshift({
+            timeEt: tel.timestamp_et ? tel.timestamp_et.slice(0, 5) : "--:--",
+            tag: tel.spxw_spike_flag ? `SPXW SPIKE ${tel.spxw_rvol}x` : "SPX TAPE",
+            cls: tel.spxw_spike_flag ? "yellow" : "cyan",
+            detail: `SPX ${tel.spx_spot} = SPY $${tel.spx_to_spy_equiv} • 1m ${tel.spxw_total_vol_1m}`
+          });
+        }
+
         const volData = spyChartBars.map(b => {
-          const isBigDawg = b.volume >= avgVol * 1.8 || taggedUnixSet.has(b.time);
-          if (b.volume >= avgVol * 1.8) autoSpikes++;
-          const color = isBigDawg
-            ? "#ffd60a"
-            : (b.close >= b.open ? "rgba(0, 230, 118, 0.28)" : "rgba(255, 61, 90, 0.28)");
-          return { time: b.time, value: b.volume, color };
+          const mult = b.volume / Math.max(1, avgVol);
+          const isSpike = mult >= 1.8;
+          const body = Math.abs(b.close - b.open);
+          const rng = Math.max(0.005, b.high - b.low);
+          const isAbsorb = isSpike && (body / rng <= 0.35);
+
+          if (isSpike) {
+            const tag = isAbsorb ? `ABSORB ${mult.toFixed(1)}x` : `VOL ${mult.toFixed(1)}x`;
+            markers.push({
+              time: b.time,
+              position: b.close >= b.open ? "belowBar" : "aboveBar",
+              color: isAbsorb ? "#ff9800" : "#ffd60a",
+              shape: b.close >= b.open ? "arrowUp" : "arrowDown",
+              text: tag
+            });
+            detected.push({
+              timeEt: unixToEtHm(b.time),
+              tag,
+              cls: isAbsorb ? "amber" : "yellow",
+              detail: `$${b.close.toFixed(2)} • vol ${Math.round(b.volume / 1000)}K`
+            });
+          }
+
+          return {
+            time: b.time,
+            value: b.volume,
+            color: isSpike ? "#ffd60a" : (b.close >= b.open ? "rgba(0, 230, 118, 0.28)" : "rgba(255, 61, 90, 0.28)")
+          };
         });
 
-        document.getElementById("dawgKpi").textContent = `${autoSpikes} VOL SPIKES`;
-        document.getElementById("dawgSub").textContent = `${customSpikes.length} manual tags • ${autoSpikes} auto >=1.8x`;
+        todayTrips.forEach(tr => {
+          const tUnix = Math.floor(tr.entryTs.getTime() / 1000) - 5 * 3600;
+          const match = spyChartBars.find(b => Math.abs(b.time - tUnix) <= 60);
+          if (match) {
+            markers.push({
+              time: match.time,
+              position: tr.optType === "CALL" ? "belowBar" : "aboveBar",
+              color: tr.optType === "CALL" ? "#00e5ff" : "#bf5af2",
+              shape: tr.optType === "CALL" ? "arrowUp" : "arrowDown",
+              text: tr.optType
+            });
+          }
+        });
+
+        autoEvents = detected;
+        renderAutoStream();
 
         spyCandles.setData(spyChartBars);
         spyVol.setData(volData);
@@ -930,6 +920,10 @@
         spyE21.setData(spyChartBars.map((b, i) => ({ time: b.time, value: sE21[i] })));
         spyE50.setData(spyChartBars.map((b, i) => ({ time: b.time, value: sE50[i] })));
         spyVwap.setData(spyChartBars.map((b, i) => ({ time: b.time, value: sVw[i] })));
+
+        markers.sort((a, b) => a.time - b.time);
+        spyCandles.setMarkers(markers);
+        spyTv.timeScale().fitContent();
 
         const greedPts = [], fearPts = [], combinedPts = [];
         spyChartBars.forEach((b, i) => {
@@ -944,38 +938,14 @@
         oscFear.setData(fearPts);
         oscLine.setData(combinedPts);
         oscTv.timeScale().fitContent();
+      }
 
-        const markers = [];
-        customSpikes.forEach(sp => {
-          const u = hhmmToEtUnix(sp.timeEt);
-          if (!u) return;
-          const match = spyChartBars.find(b => Math.abs(b.time - u) <= 90);
-          if (match) {
-            markers.push({
-              time: match.time,
-              position: sp.type.includes("PUT") ? "aboveBar" : "belowBar",
-              color: "#ffd60a",
-              shape: sp.type.includes("PUT") ? "arrowDown" : "arrowUp",
-              text: sp.type
-            });
-          }
-        });
-        todayTrips.forEach(tr => {
-          const tUnix = Math.floor(tr.entryTs.getTime() / 1000) - 5 * 3600;
-          const match = spyChartBars.find(b => Math.abs(b.time - tUnix) <= 60);
-          if (match) {
-            markers.push({
-              time: match.time,
-              position: tr.optType === "CALL" ? "belowBar" : "aboveBar",
-              color: tr.optType === "CALL" ? "#00e5ff" : "#bf5af2",
-              shape: tr.optType === "CALL" ? "arrowUp" : "arrowDown",
-              text: tr.optType
-            });
-          }
-        });
-        markers.sort((a, b) => a.time - b.time);
-        spyCandles.setMarkers(markers);
-        spyTv.timeScale().fitContent();
+      if (tel?.spx_spot) {
+        document.getElementById("spxEquivKpi").textContent = `SPX ${tel.spx_spot} = $${tel.spx_to_spy_equiv}`;
+        document.getElementById("spxTapeSub").textContent = `SPXW ${tel.atm_spxw_strike || ""} 1m:${tel.spxw_total_vol_1m || 0} (${tel.spxw_rvol || 0}x)`;
+      } else {
+        document.getElementById("spxEquivKpi").textContent = "Awaiting SPX";
+        document.getElementById("spxTapeSub").textContent = "Run spx_bridge.py";
       }
 
       let targetOpt = optSym;
@@ -991,7 +961,7 @@
         anchorPx = Number(lastT.exitPx || lastT.entryPx || 1.45);
       }
 
-      if (targetOpt) {
+      if (k && s && targetOpt) {
         const isPut = targetOpt.slice(-9).includes("P");
         document.getElementById("activeContract").textContent = targetOpt;
         document.getElementById("activeDesc").textContent = isPut ? "0DTE PUT" : "0DTE CALL";
@@ -1072,7 +1042,7 @@
           }).join("");
 
       const tNow = new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
-      document.getElementById("titleLabel").textContent = `SPY 0DTE BIG-DAWG FLOW & PATTERN MATRIX • ${tNow} ET`;
+      document.getElementById("titleLabel").textContent = `SPY 0DTE SPX FLOW & CONFLUENCE MATRIX • ${tNow} ET`;
       const badge = document.getElementById("syncBadge");
       const dot = document.getElementById("liveDot");
       if (rateLimited) {
