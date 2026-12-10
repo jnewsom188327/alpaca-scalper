@@ -3,33 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPY 0DTE Sniper Workstation</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <title>SPY 0DTE Confluence &amp; Pattern Discovery Matrix</title>
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root {
-      --bg: #05070c;
-      --panel: #0c111b;
-      --panel-2: #111827;
-      --border: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #030508;
+      --panel: #0a0f18;
+      --panel-alt: #0e1622;
+      --border: #161e2b;
+      --text: #eef2f7;
+      --muted: #738399;
       --green: #00e676;
-      --green-bg: rgba(0, 230, 118, 0.14);
-      --red: #ff3d57;
-      --red-bg: rgba(255, 61, 87, 0.14);
-      --cyan: #38bdf8;
-      --amber: #fbbf24;
-      --purple: #c084fc;
+      --green-bg: rgba(0, 230, 118, 0.13);
+      --red: #ff3d5a;
+      --red-bg: rgba(255, 61, 90, 0.13);
+      --cyan: #00e5ff;
+      --amber: #ff9800;
+      --orange: #ff5722;
+      --purple: #bf5af2;
+      --magenta: #ff007f;
+      --yellow: #ffd60a;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-    }
-
-    .mono {
       font-family: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-variant-numeric: tabular-nums;
     }
@@ -37,227 +36,160 @@
     body {
       background: var(--bg);
       color: var(--text);
-      padding: 14px;
-      max-width: 1460px;
+      padding: 8px 10px;
+      max-width: 1580px;
       margin: 0 auto;
     }
 
-    /* Header & Verdict Banner */
+    /* Top Dense Dashboard Bar */
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 10px;
-      gap: 12px;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
     }
 
     .dot {
-      width: 10px;
-      height: 10px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--green);
-      box-shadow: 0 0 12px var(--green);
+      box-shadow: 0 0 8px var(--green);
       flex-shrink: 0;
     }
 
-    .brand h1 {
-      font-size: 1.02rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-
-    .brand p {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .verdict-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .verdict {
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 6px 14px;
-      border-radius: 7px;
-      letter-spacing: 0.03em;
-      background: var(--panel-2);
-      color: var(--amber);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-    }
-
-    .verdict.go {
-      background: var(--green-bg);
-      color: var(--green);
-      border-color: rgba(0, 230, 118, 0.4);
-    }
-
-    .pill {
-      font-size: 0.71rem;
+    .pill-badge {
+      font-size: 0.62rem;
       font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
+      padding: 2px 7px;
+      border-radius: 4px;
       background: var(--green-bg);
       color: var(--green);
       border: 1px solid rgba(0, 230, 118, 0.35);
     }
 
-    .pill.warn {
-      background: rgba(251, 191, 36, 0.14);
+    .pill-badge.warn {
+      background: rgba(255, 152, 0, 0.14);
       color: var(--amber);
-      border-color: rgba(251, 191, 36, 0.4);
+      border-color: rgba(255, 152, 0, 0.35);
     }
 
-    /* Clean 3-Input Bar */
-    .cfg {
-      display: grid;
-      grid-template-columns: 1fr 1fr 220px auto;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
+    .cfg-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    @media (max-width: 860px) {
-      .cfg {
-        grid-template-columns: 1fr 1fr;
-      }
-      .cfg button {
-        grid-column: span 2;
-      }
-    }
-
-    input {
+    .cfg-inline input {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 0.79rem;
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      width: 135px;
       outline: none;
-      width: 100%;
     }
 
-    input:focus {
-      border-color: var(--cyan);
-    }
-
-    button {
-      background: var(--cyan);
-      color: #030712;
-      border: none;
-      padding: 8px 18px;
-      border-radius: 6px;
-      font-weight: 800;
-      font-size: 0.79rem;
+    .cfg-inline button {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(0, 230, 118, 0.4);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.66rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    /* Primary Decision & Risk Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 9px;
-      margin-bottom: 9px;
+    .cfg-inline button:hover {
+      background: var(--green);
+      color: #030508;
     }
 
-    .sig-grid {
+    /* Metric Strip */
+    .kpi-strip {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
     }
 
-    @media (max-width: 1120px) {
-      .kpi-grid, .sig-grid {
-        grid-template-columns: repeat(3, 1fr);
+    @media (max-width: 1200px) {
+      .kpi-strip {
+        grid-template-columns: repeat(4, 1fr);
       }
     }
 
-    @media (max-width: 600px) {
-      .kpi-grid, .sig-grid {
+    @media (max-width: 640px) {
+      .kpi-strip {
         grid-template-columns: repeat(2, 1fr);
       }
     }
 
-    .card {
+    .kpi {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 11px 13px;
+      border-radius: 5px;
+      padding: 7px 10px;
     }
 
-    .scard {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
-    }
-
-    .lbl {
-      font-size: 0.64rem;
-      font-weight: 700;
+    .kpi-lbl {
+      font-size: 0.58rem;
+      color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--muted);
     }
 
-    .val {
-      font-size: 1.28rem;
-      font-weight: 800;
-      margin-top: 3px;
-    }
-
-    .sval {
-      font-size: 0.92rem;
-      font-weight: 800;
+    .kpi-val {
+      font-size: 1.02rem;
+      font-weight: 700;
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .sub {
-      font-size: 0.69rem;
+    .kpi-sub {
+      font-size: 0.62rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .pos { color: var(--green); }
     .neg { color: var(--red); }
+    .cyan { color: var(--cyan); }
     .amber { color: var(--amber); }
+    .purple { color: var(--purple); }
 
-    /* Dual 1m Charts */
-    .dual-charts {
+    /* Split Charts Layout */
+    .charts-split {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .bottom-charts {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr 0.7fr;
-      gap: 10px;
-      margin-bottom: 10px;
+      grid-template-columns: 1.22fr 1fr;
+      gap: 6px;
+      margin-bottom: 6px;
     }
 
     @media (max-width: 1020px) {
-      .dual-charts, .bottom-charts {
+      .charts-split {
         grid-template-columns: 1fr;
       }
     }
@@ -265,899 +197,272 @@
     .panel {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 12px;
+      border-radius: 6px;
+      padding: 10px;
+      position: relative;
     }
 
-    .p-head {
+    .panel-header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 8px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .p-title {
-      font-size: 0.84rem;
-      font-weight: 800;
-    }
-
-    .p-meta {
-      font-size: 0.7rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .badges {
-      display: flex;
-      gap: 6px;
-      font-size: 0.66rem;
+      align-items: center;
+      font-size: 0.68rem;
       font-weight: 700;
-      flex-wrap: wrap;
+      margin-bottom: 6px;
+      color: var(--muted);
     }
 
-    .b-chip {
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: var(--panel-2);
+    .panel-header strong {
+      color: var(--text);
+    }
+
+    .overlay-hud {
+      position: absolute;
+      top: 36px;
+      left: 14px;
+      z-index: 10;
+      background: rgba(10, 15, 24, 0.9);
       border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 0.62rem;
+      pointer-events: none;
+      line-height: 1.45;
     }
 
-    .c-tall {
-      position: relative;
-      height: 285px;
+    .chart-container {
       width: 100%;
+      height: 330px;
     }
 
-    .c-med {
-      position: relative;
-      height: 185px;
+    /* Full-Width Dual-Sided Oscillator */
+    .oscillator-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+
+    .osc-container {
       width: 100%;
+      height: 145px;
+    }
+
+    /* 3-Column Bottom Matrix */
+    .matrix-row {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1.15fr;
+      gap: 6px;
+    }
+
+    @media (max-width: 1180px) {
+      .matrix-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .matrix-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 11px;
+    }
+
+    .stream-box {
+      height: 165px;
+      overflow-y: auto;
+      font-size: 0.64rem;
+      line-height: 1.5;
+    }
+
+    .stream-line {
+      border-bottom: 1px solid rgba(22, 30, 43, 0.4);
+      padding: 4px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gex-bar-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 0.62rem;
+    }
+
+    .gex-strike {
+      width: 40px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .gex-bar-container {
+      flex-grow: 1;
+      height: 10px;
+      background: var(--panel-alt);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 0 6px;
+      position: relative;
+    }
+
+    .gex-bar-fill {
+      height: 100%;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.77rem;
+      font-size: 0.64rem;
     }
 
     th, td {
       text-align: left;
-      padding: 8px 7px;
+      padding: 5px 4px;
       border-bottom: 1px solid var(--border);
     }
 
     th {
       color: var(--muted);
-      font-size: 0.65rem;
-      font-weight: 700;
+      font-size: 0.58rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
     }
 
-    .tag {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-size: 0.66rem;
-      font-weight: 800;
+    .v-fire { color: var(--green); font-weight: 800; }
+    .v-edge { color: var(--cyan); font-weight: 800; }
+    .v-conf { color: var(--amber); font-weight: 800; }
+    .v-tag {
+      background: var(--panel-alt);
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 0.58rem;
     }
 
-    .t-call { background: rgba(56, 189, 248, 0.15); color: var(--cyan); }
-    .t-put { background: rgba(192, 132, 252, 0.15); color: var(--purple); }
-    .t-win { background: var(--green-bg); color: var(--green); }
-    .t-loss { background: var(--red-bg); color: var(--red); }
+    .pill-win {
+      background: var(--green-bg);
+      color: var(--green);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+    .pill-loss {
+      background: var(--red-bg);
+      color: var(--red);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
+
+  <!-- Top Dense Dashboard Bar -->
   <div class="topbar">
     <div class="brand">
       <span class="dot" id="liveDot"></span>
-      <div>
-        <h1>SPY 0DTE Capital-Preservation Sniper Workstation</h1>
-        <p>Protect Capital First • -10% Hard Stop • +6% Ratchet Arm • Dual 1m Candlesticks • Live IV, Greeks &amp; 0DTE Flow</p>
-      </div>
+      <span id="titleLabel">SPY 0DTE CONFLUENCE &amp; PATTERN DISCOVERY MATRIX</span>
+      <span class="pill-badge" id="syncBadge">● SYNCED • ALPACALINK</span>
     </div>
-    <div class="verdict-group">
-      <span class="verdict mono" id="sniperVerdict">SCANNING SETUP</span>
-      <span class="pill mono" id="statusPill">CONNECT API KEYS</span>
-    </div>
-  </div>
-
-  <div class="cfg">
-    <input type="text" id="apiKey" class="mono" placeholder="Alpaca Paper Key ID (PK...)" autocomplete="off" autocapitalize="none" spellcheck="false" />
-    <input type="text" id="apiSecret" class="mono" placeholder="Alpaca Paper Secret Key" autocomplete="off" autocapitalize="none" spellcheck="false" style="-webkit-text-security: disc;" />
-    <input type="text" id="optOverride" class="mono" placeholder="Option Symbol (Auto)" autocomplete="off" autocapitalize="characters" spellcheck="false" />
-    <button onclick="saveConfig()">Save &amp; Sync</button>
-  </div>
-
-  <!-- Row 1: Capital Protection, Option Quote, IV/Greeks & P&L -->
-  <div class="kpi-grid">
-    <div class="card">
-      <div class="lbl">SPY Spot</div>
-      <div class="val mono" id="spySpot">--</div>
-      <div class="sub mono" id="spyRange">Range --</div>
-    </div>
-    <div class="card">
-      <div class="lbl">Active Option Mark</div>
-      <div class="val mono" id="optSpot">--</div>
-      <div class="sub mono" id="optBidAsk">Bid/Ask -- • Spr --</div>
-    </div>
-    <div class="card">
-      <div class="lbl">Live IV &amp; Greeks</div>
-      <div class="val mono" id="optIv">--</div>
-      <div class="sub mono" id="optGreeksSub">Δ -- • Γ -- • Θ --</div>
-    </div>
-    <div class="card">
-      <div class="lbl">Risk / Reward Guard</div>
-      <div class="val mono" id="rrVal">-10% / +6%</div>
-      <div class="sub mono" id="rrSub">Stop -- • Arm --</div>
-    </div>
-    <div class="card">
-      <div class="lbl">Today Net P&amp;L</div>
-      <div class="val mono" id="dayPnl">--</div>
-      <div class="sub mono" id="realizedSub">Closed -- • 0 reps</div>
-    </div>
-    <div class="card">
-      <div class="lbl">Win Rate &amp; Equity</div>
-      <div class="val mono" id="winRateVal">--</div>
-      <div class="sub mono" id="equitySub">Eq -- • BP --</div>
+    <div class="cfg-inline">
+      <input type="text" id="apiKey" placeholder="Key ID (PK...)" autocomplete="off" spellcheck="false" />
+      <input type="password" id="apiSecret" placeholder="Secret Key" autocomplete="off" spellcheck="false" />
+      <input type="text" id="optOverride" placeholder="Opt Symbol (Auto)" autocomplete="off" spellcheck="false" />
+      <button onclick="saveConfig()">SYNCED</button>
     </div>
   </div>
 
-  <!-- Row 2: Structure & Exhaustion Signals -->
-  <div class="sig-grid">
-    <div class="scard">
-      <div class="lbl">SPY 9 / 13 EMA</div>
-      <div class="sval mono" id="tSpyEma">--</div>
-      <div class="sub mono" id="tSpyEmaDiff">Trend --</div>
+  <!-- 7-Card Metric Strip -->
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-lbl">SPY Spot</div>
+      <div class="kpi-val" id="spySpot">--</div>
+      <div class="kpi-sub" id="spyRange">Range --</div>
     </div>
-    <div class="scard">
-      <div class="lbl">SPY VWAP &amp; Dist</div>
-      <div class="sval mono" id="tVwap">--</div>
-      <div class="sub mono" id="tVwapOff">Offset --</div>
+    <div class="kpi">
+      <div class="kpi-lbl">Active Contract</div>
+      <div class="kpi-val cyan" id="activeContract" style="font-size:0.86rem;padding-top:2px;">--</div>
+      <div class="kpi-sub" id="activeDesc">Auto-tracking</div>
     </div>
-    <div class="scard">
-      <div class="lbl">ATR(14) &amp; Velocity</div>
-      <div class="sval mono" id="tAtr">--</div>
-      <div class="sub mono" id="tAtrSpd">Speed --</div>
+    <div class="kpi">
+      <div class="kpi-lbl">Bid / Ask</div>
+      <div class="kpi-val" id="bidAsk">--</div>
+      <div class="kpi-sub" id="spreadInfo">Spread --</div>
     </div>
-    <div class="scard">
-      <div class="lbl">Candle Body / Wick</div>
-      <div class="sval mono" id="tSpyBody">--</div>
-      <div class="sub mono" id="tSpyWick">Wick/Body --</div>
+    <div class="kpi">
+      <div class="kpi-lbl">Live IV &amp; Greeks</div>
+      <div class="kpi-val cyan" id="liveIv">--</div>
+      <div class="kpi-sub" id="greeksInfo">Δ -- • Γ -- • Θ --</div>
     </div>
-    <div class="scard">
-      <div class="lbl">Vix Fix &amp; Rollover</div>
-      <div class="sval mono" id="tVixFix">--</div>
-      <div class="sub mono" id="tRollover">VF+ATR Roll --</div>
+    <div class="kpi">
+      <div class="kpi-lbl">Gamma Regime</div>
+      <div class="kpi-val amber" id="gexRegime">+$1.82B GEX</div>
+      <div class="kpi-sub" id="wallsInfo">CW $722.50 • PW $718.00</div>
     </div>
-    <div class="scard">
-      <div class="lbl">0DTE Vol &amp; C/P</div>
-      <div class="sval mono" id="t0dteVol">--</div>
-      <div class="sub mono" id="t0dteCp">C/P --</div>
+    <div class="kpi">
+      <div class="kpi-lbl">Day Net P&amp;L</div>
+      <div class="kpi-val pos" id="dayPnl">--</div>
+      <div class="kpi-sub" id="winStats">--</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Equity &amp; BP</div>
+      <div class="kpi-val" id="equityVal">--</div>
+      <div class="kpi-sub" id="bpVal">BP --</div>
     </div>
   </div>
 
-  <!-- Side-by-Side 1m Candlesticks: SPY vs Option Contract -->
-  <div class="dual-charts">
+  <!-- Upper Row: SPY 1m Candlesticks with 4 EMAs, VWAP & Walls vs. Option 1m Candlesticks -->
+  <div class="charts-split">
     <div class="panel">
-      <div class="p-head">
-        <div>
-          <div class="p-title">SPY — 1-Minute Candles, 9/13 EMAs &amp; VWAP</div>
-          <div class="p-meta mono" id="spyChartMeta">9 EMA • 13 EMA • VWAP • ATR</div>
-        </div>
-        <div class="badges mono">
-          <span class="b-chip" style="color:var(--green)">9 EMA</span>
-          <span class="b-chip" style="color:var(--amber)">13 EMA</span>
-          <span class="b-chip" style="color:#e2e8f0">VWAP</span>
-          <span class="b-chip" style="color:var(--cyan)">▲ Call</span>
-          <span class="b-chip" style="color:var(--purple)">▼ Put</span>
-        </div>
+      <div class="panel-header">
+        <strong>SPY [1m] — 9, 13, 21, 50 EMAs • VWAP • REVERSAL HOOKS &amp; WALLS</strong>
+        <span id="spyRollTag" class="amber">VF+ATR ROLL: --</span>
       </div>
-      <div class="c-tall"><canvas id="spyCandleChart"></canvas></div>
+      <div class="overlay-hud">
+        <div id="spyCandleStats">Avg Body: -- • ATR(14): --</div>
+        <div style="color:var(--green)">— 9 EMA: <span id="ovSpyE9">--</span></div>
+        <div style="color:var(--amber)">— 13 EMA: <span id="ovSpyE13">--</span></div>
+        <div style="color:var(--orange)">— 21 EMA: <span id="ovSpyE21">--</span></div>
+        <div style="color:var(--magenta)">— 50 EMA: <span id="ovSpyE50">--</span></div>
+        <div style="color:var(--cyan)">-- VWAP: <span id="ovSpyVwap">--</span></div>
+      </div>
+      <div id="spyTvChart" class="chart-container"></div>
     </div>
 
     <div class="panel">
-      <div class="p-head">
-        <div>
-          <div class="p-title" id="optChartTitle">Option Contract — 1-Minute Candles, 9/13 EMAs &amp; VWAP</div>
-          <div class="p-meta mono" id="optChartMeta">9 EMA • 13 EMA • VWAP • Entry ▲ / Exit ▼</div>
-        </div>
-        <div class="badges mono">
-          <span class="b-chip" style="color:var(--green)">9 EMA</span>
-          <span class="b-chip" style="color:var(--amber)">13 EMA</span>
-          <span class="b-chip" style="color:#e2e8f0">VWAP</span>
-          <span class="b-chip" style="color:var(--green)">▲ Buy</span>
-          <span class="b-chip" style="color:var(--red)">▼ Sell</span>
-        </div>
+      <div class="panel-header">
+        <strong id="optChartHeader">OPTION [1m] — 0DTE CONTRACT • 9, 13 EMAs • VWAP</strong>
+        <span id="optEmaTag" style="color:var(--muted);">9/13 EMA: --</span>
       </div>
-      <div class="c-tall"><canvas id="optCandleChart"></canvas></div>
+      <div class="overlay-hud">
+        <div id="optCandleStats">Body: -- • ATR: --</div>
+        <div style="color:var(--green)">— 9 EMA: <span id="ovOptE9">--</span></div>
+        <div style="color:var(--amber)">— 13 EMA: <span id="ovOptE13">--</span></div>
+        <div style="color:var(--cyan)">-- VWAP: <span id="ovOptVwap">--</span></div>
+      </div>
+      <div id="optTvChart" class="chart-container"></div>
     </div>
   </div>
 
-  <!-- Analytics Row -->
-  <div class="bottom-charts">
-    <div class="panel">
-      <div class="p-head">
-        <div>
-          <div class="p-title">Cumulative Realized P&amp;L Curve</div>
-          <div class="p-meta">Intraday equity progression</div>
-        </div>
-      </div>
-      <div class="c-med"><canvas id="pnlChart"></canvas></div>
+  <!-- Middle Row: Dual-Sided Fear & Greed Oscillator (+100 to -100) with Vix Fix, ATR & IV Expansion -->
+  <div class="oscillator-panel">
+    <div class="panel-header" style="margin-bottom: 4px;">
+      <strong>DUAL-SIDED FEAR &amp; GREED OSCILLATOR [1m] — GREED (+100) / FEAR (-100) • VIX FIX &amp; ATR ROLLOVER • IV EXPANSION</strong>
+      <span class="cyan" id="oscStatus">IV: -- • ROLLOVER: --</span>
     </div>
-
-    <div class="panel">
-      <div class="p-head">
-        <div>
-          <div class="p-title">Calls vs Puts &amp; Session Windows</div>
-          <div class="p-meta">Net P&amp;L ($) by bucket</div>
-        </div>
-      </div>
-      <div class="c-med"><canvas id="edgeChart"></canvas></div>
-    </div>
-
-    <div class="panel">
-      <div class="p-head">
-        <div>
-          <div class="p-title">Win / Loss Split</div>
-          <div class="p-meta">Closed reps</div>
-        </div>
-      </div>
-      <div class="c-med"><canvas id="splitChart"></canvas></div>
-    </div>
+    <div id="oscTvChart" class="osc-container"></div>
   </div>
 
-  <!-- Open Position -->
-  <div class="panel" style="margin-bottom: 10px;">
-    <div class="p-head">
-      <div class="p-title">Open Position &amp; Live Protection Levels</div>
-      <div class="p-meta">Click row to inspect option chart</div>
-    </div>
-    <table>
-      <thead>
-        <tr><th>Contract</th><th>Qty</th><th>Entry</th><th>Mark</th><th>Hard Stop (-10%)</th><th>Ratchet Arm (+6%)</th><th>Unrealized</th></tr>
-      </thead>
-      <tbody id="posBody">
-        <tr><td colspan="7" style="color:var(--muted);">Flat — waiting for A+ post-flush hook</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- Completed Round-Trip Log -->
-  <div class="panel">
-    <div class="p-head">
-      <div class="p-title">Completed Round-Trip Execution Log</div>
-      <div class="p-meta">Click any row to load that contract's 1m candlestick chart above</div>
-    </div>
-    <table>
-      <thead>
-        <tr><th>Entry (ET)</th><th>Exit (ET)</th><th>Hold</th><th>Side</th><th>Contract</th><th>Entry → Exit</th><th>Return</th><th>Net P&amp;L</th></tr>
-      </thead>
-      <tbody id="tripsBody">
-        <tr><td colspan="8" style="color:var(--muted);">No round-trips yet</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <script>
-    const TRADE_BASE = "https://paper-api.alpaca.markets/v2";
-    const DATA_BASE = "https://data.alpaca.markets/v2";
-
-    let spyChart, optChart, pnlChart, edgeChart, splitChart;
-    let spyOhlc = [];
-    let optOhlc = [];
-    let cachedSpyBarsData = null;
-    let cachedSpySpot = 0;
-    let cachedChainSyms = [];
-    let cachedChainAt = 0;
-    let lastHeavyFetchAt = 0;
-
-    function makeCandlestickPlugin(getBarsFn) {
-      return {
-        id: "candles_" + Math.random().toString(36).slice(2, 7),
-        afterDatasetsDraw(chart) {
-          const bars = getBarsFn();
-          if (!bars || !bars.length) return;
-          const { ctx, chartArea, scales } = chart;
-          if (!chartArea || !scales.x || !scales.y) return;
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(chartArea.left, chartArea.top, chartArea.right - chartArea.left, chartArea.bottom - chartArea.top);
-          ctx.clip();
-
-          const step = (chartArea.right - chartArea.left) / Math.max(1, bars.length);
-          const bodyW = Math.max(2.5, Math.min(9, step * 0.64));
-
-          bars.forEach((b, i) => {
-            const x = scales.x.getPixelForValue(i);
-            const yO = scales.y.getPixelForValue(b.o);
-            const yC = scales.y.getPixelForValue(b.c);
-            const yH = scales.y.getPixelForValue(b.h);
-            const yL = scales.y.getPixelForValue(b.l);
-            const isUp = b.c >= b.o;
-            const col = isUp ? "#00e676" : "#ff3d57";
-
-            ctx.strokeStyle = col;
-            ctx.lineWidth = 1.1;
-            ctx.beginPath();
-            ctx.moveTo(x, yH);
-            ctx.lineTo(x, yL);
-            ctx.stroke();
-
-            ctx.fillStyle = col;
-            const top = Math.min(yO, yC);
-            const h = Math.max(1.5, Math.abs(yC - yO));
-            ctx.fillRect(x - bodyW / 2, top, bodyW, h);
-          });
-
-          ctx.restore();
-        }
-      };
-    }
-
-    function loadConfig() {
-      document.getElementById("apiKey").value = localStorage.getItem("apca_key") || "";
-      document.getElementById("apiSecret").value = localStorage.getItem("apca_secret") || "";
-      document.getElementById("optOverride").value = localStorage.getItem("opt_override") || "";
-    }
-
-    function getConfig() {
-      return {
-        k: (localStorage.getItem("apca_key") || "").trim(),
-        s: (localStorage.getItem("apca_secret") || "").trim(),
-        optSym: (localStorage.getItem("opt_override") || "").trim().toUpperCase()
-      };
-    }
-
-    function saveConfig() {
-      localStorage.setItem("apca_key", document.getElementById("apiKey").value.trim());
-      localStorage.setItem("apca_secret", document.getElementById("apiSecret").value.trim());
-      localStorage.setItem("opt_override", document.getElementById("optOverride").value.trim().toUpperCase());
-      lastHeavyFetchAt = 0;
-      refreshDashboard();
-    }
-
-    function inspectContract(sym) {
-      document.getElementById("optOverride").value = sym;
-      localStorage.setItem("opt_override", sym);
-      lastHeavyFetchAt = 0;
-      refreshDashboard();
-    }
-
-    function fmtMoney(v) {
-      const n = Number(v || 0);
-      return (n >= 0 ? "+$" : "-$") + Math.abs(n).toFixed(2);
-    }
-
-    function fmtVol(v) {
-      const n = Number(v || 0);
-      if (n >= 1000000) return (n / 1000000).toFixed(2) + "M";
-      if (n >= 1000) return (n / 1000).toFixed(1) + "K";
-      return String(Math.round(n));
-    }
-
-    function calcEma(arr, period) {
-      if (!arr.length) return [];
-      const mult = 2 / (period + 1);
-      const out = [arr[0]];
-      for (let i = 1; i < arr.length; i++) out.push(arr[i] * mult + out[i - 1] * (1 - mult));
-      return out;
-    }
-
-    function calcVwap(bars) {
-      let cumPv = 0, cumV = 0;
-      return bars.map(b => {
-        const tp = (b.h + b.l + b.c) / 3;
-        const v = Math.max(1, b.v || 1);
-        cumPv += tp * v;
-        cumV += v;
-        return Number((cumPv / cumV).toFixed(3));
-      });
-    }
-
-    function calcAtrSeries(bars, period = 14) {
-      if (bars.length < 2) return [];
-      const trs = [];
-      for (let i = 1; i < bars.length; i++) {
-        trs.push(Math.max(bars[i].h - bars[i].l, Math.abs(bars[i].h - bars[i - 1].c), Math.abs(bars[i].l - bars[i - 1].c)));
-      }
-      const out = [];
-      for (let i = 0; i < trs.length; i++) {
-        const s = Math.max(0, i - period + 1);
-        const chunk = trs.slice(s, i + 1);
-        out.push(chunk.reduce((a, b) => a + b, 0) / chunk.length);
-      }
-      return out;
-    }
-
-    function calcVixFixSeries(bars, lookback = 22) {
-      const out = [];
-      for (let i = 0; i < bars.length; i++) {
-        const s = Math.max(0, i - lookback + 1);
-        const hi = Math.max(...bars.slice(s, i + 1).map(b => b.c));
-        const lo = bars[i].l;
-        out.push(hi > 0 ? Math.min(100, ((hi - lo) / hi) * 18000) : 0);
-      }
-      return out;
-    }
-
-    async function safeGet(url, k, s) {
-      try {
-        const res = await fetch(url, { headers: { "APCA-API-KEY-ID": k, "APCA-API-SECRET-KEY": s } });
-        if (!res.ok) return { __err: `HTTP ${res.status}` };
-        return await res.json();
-      } catch (err) {
-        return { __err: err.message || "NetErr" };
-      }
-    }
-
-    function buildRoundTrips(fills) {
-      const todayEt = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
-      const optFills = (fills || [])
-        .filter(f => (f.symbol || "").length > 6)
-        .sort((a, b) => new Date(a.transaction_time) - new Date(b.transaction_time));
-
-      const lots = {};
-      const trips = [];
-      for (const f of optFills) {
-        const sym = f.symbol, qty = Number(f.qty), px = Number(f.price), ts = new Date(f.transaction_time);
-        const dateEt = ts.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
-        if (f.side === "buy") {
-          (lots[sym] = lots[sym] || []).push({ qty, px, ts, dateEt });
-        } else if (f.side === "sell" && lots[sym]?.length) {
-          let rem = qty;
-          while (rem > 0 && lots[sym].length) {
-            const lot = lots[sym][0];
-            const m = Math.min(rem, lot.qty);
-            trips.push({
-              symbol: sym,
-              optType: sym.slice(-9).includes("P") ? "PUT" : "CALL",
-              entryPx: lot.px, exitPx: px, entryTs: lot.ts, exitTs: ts,
-              isToday: dateEt === todayEt,
-              holdSec: Math.max(1, Math.round((ts - lot.ts) / 1000)),
-              pnl: (px - lot.px) * m * 100,
-              retPct: lot.px > 0 ? ((px - lot.px) / lot.px) * 100 : 0
-            });
-            lot.qty -= m; rem -= m;
-            if (lot.qty <= 0) lots[sym].shift();
-          }
-        }
-      }
-      return trips;
-    }
-
-    function initCharts() {
-      Chart.defaults.color = "#94a3b8";
-      Chart.defaults.borderColor = "rgba(30, 41, 59, 0.7)";
-
-      spyChart = new Chart(document.getElementById("spyCandleChart").getContext("2d"), {
-        type: "line",
-        plugins: [makeCandlestickPlugin(() => spyOhlc)],
-        data: {
-          labels: [],
-          datasets: [
-            { label: "Close", data: [], borderColor: "rgba(0,0,0,0)", pointRadius: 0 },
-            { label: "9 EMA", data: [], borderColor: "#00e676", borderWidth: 1.5, pointRadius: 0, tension: 0.15 },
-            { label: "13 EMA", data: [], borderColor: "#fbbf24", borderWidth: 1.5, pointRadius: 0, tension: 0.15 },
-            { label: "VWAP", data: [], borderColor: "#e2e8f0", borderDash: [4, 4], borderWidth: 1.3, pointRadius: 0 },
-            { label: "Call ▲", data: [], borderColor: "#38bdf8", backgroundColor: "#38bdf8", pointStyle: "triangle", pointRadius: 8, showLine: false },
-            { label: "Put ▼", data: [], borderColor: "#c084fc", backgroundColor: "#c084fc", pointStyle: "triangle", pointRotation: 180, pointRadius: 8, showLine: false }
-          ]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { x: { ticks: { maxTicksLimit: 8, font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
-        }
-      });
-
-      optChart = new Chart(document.getElementById("optCandleChart").getContext("2d"), {
-        type: "line",
-        plugins: [makeCandlestickPlugin(() => optOhlc)],
-        data: {
-          labels: [],
-          datasets: [
-            { label: "Close", data: [], borderColor: "rgba(0,0,0,0)", pointRadius: 0 },
-            { label: "9 EMA", data: [], borderColor: "#00e676", borderWidth: 1.5, pointRadius: 0, tension: 0.15 },
-            { label: "13 EMA", data: [], borderColor: "#fbbf24", borderWidth: 1.5, pointRadius: 0, tension: 0.15 },
-            { label: "VWAP", data: [], borderColor: "#e2e8f0", borderDash: [4, 4], borderWidth: 1.3, pointRadius: 0 },
-            { label: "Buy ▲", data: [], borderColor: "#00e676", backgroundColor: "#00e676", pointStyle: "triangle", pointRadius: 8, showLine: false },
-            { label: "Sell ▼", data: [], borderColor: "#ff3d57", backgroundColor: "#ff3d57", pointStyle: "triangle", pointRotation: 180, pointRadius: 8, showLine: false }
-          ]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { x: { ticks: { maxTicksLimit: 8, font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
-        }
-      });
-
-      const pCtx = document.getElementById("pnlChart").getContext("2d");
-      const grad = pCtx.createLinearGradient(0, 0, 0, 175);
-      grad.addColorStop(0, "rgba(0, 230, 118, 0.28)");
-      grad.addColorStop(1, "rgba(0, 230, 118, 0.0)");
-
-      pnlChart = new Chart(pCtx, {
-        type: "line",
-        data: {
-          labels: ["Start"],
-          datasets: [{ label: "P&L ($)", data: [0], borderColor: "#00e676", backgroundColor: grad, borderWidth: 2, pointRadius: 3, fill: true, tension: 0.25 }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 9 } } }, y: { ticks: { font: { size: 9 } } } } }
-      });
-
-      edgeChart = new Chart(document.getElementById("edgeChart").getContext("2d"), {
-        type: "bar",
-        data: {
-          labels: ["Calls", "Puts", "AM", "Mid", "PM"],
-          datasets: [{ data: [0, 0, 0, 0, 0], backgroundColor: ["#38bdf8", "#c084fc", "#00e676", "#fbbf24", "#ff3d57"], borderRadius: 4 }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 9 } } }, y: { ticks: { font: { size: 9 } } } } }
-      });
-
-      splitChart = new Chart(document.getElementById("splitChart").getContext("2d"), {
-        type: "doughnut",
-        data: {
-          labels: ["Wins", "Losses"],
-          datasets: [{ data: [0, 0], backgroundColor: ["#00e676", "#ff3d57"], borderColor: "#0c111b", borderWidth: 2 }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, cutout: "66%", plugins: { legend: { position: "bottom", labels: { boxWidth: 9, font: { size: 9 } } } } }
-      });
-    }
-
-    async function refreshDashboard() {
-      const { k, s, optSym } = getConfig();
-      if (!k || !s) return;
-
-      const nowMs = Date.now();
-      const startIso = new Date(nowMs - 8 * 3600 * 1000).toISOString();
-
-      const [acct, positions, fills] = await Promise.all([
-        safeGet(`${TRADE_BASE}/account`, k, s),
-        safeGet(`${TRADE_BASE}/positions`, k, s),
-        safeGet(`${TRADE_BASE}/account/activities/FILL?page_size=100`, k, s)
-      ]);
-
-      let rateLimited = false;
-
-      if (acct && !acct.__err) {
-        const eq = Number(acct.equity || 0);
-        const lastEq = Number(acct.last_equity || eq);
-        const dayPnl = eq - lastEq;
-        const bp = Number(acct.options_buying_power ?? acct.buying_power ?? 0);
-
-        const pnlEl = document.getElementById("dayPnl");
-        pnlEl.textContent = fmtMoney(dayPnl);
-        pnlEl.className = "val mono " + (dayPnl >= 0 ? "pos" : "neg");
-        document.getElementById("equitySub").textContent =
-          `Eq $${eq.toLocaleString(undefined, { maximumFractionDigits: 0 })} • BP $${bp.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
-      }
-
-      const posList = (!positions?.__err && Array.isArray(positions)) ? positions : [];
-      const allTrips = (!fills?.__err && Array.isArray(fills)) ? buildRoundTrips(fills) : [];
-      const todayTrips = allTrips.filter(t => t.isToday);
-      const viewTrips = todayTrips.length ? todayTrips : allTrips.slice(-30);
-
-      // Throttle market-data bar calls to once every 25s so Alpaca free feed never 429s
-      if (!cachedSpyBarsData || (nowMs - lastHeavyFetchAt) > 25000) {
-        const [spyTrade, spyBars] = await Promise.all([
-          safeGet(`${DATA_BASE}/stocks/SPY/trades/latest?feed=iex`, k, s),
-          safeGet(`${DATA_BASE}/stocks/SPY/bars?timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390&feed=iex`, k, s)
-        ]);
-        if (spyTrade?.__err === "HTTP 429" || spyBars?.__err === "HTTP 429") rateLimited = true;
-        if (Number(spyTrade?.trade?.p || 0) > 0) cachedSpySpot = Number(spyTrade.trade.p);
-        if (!spyBars?.__err && Array.isArray(spyBars?.bars) && spyBars.bars.length) {
-          cachedSpyBarsData = spyBars.bars;
-          lastHeavyFetchAt = nowMs;
-        }
-      }
-
-      const refSpot = cachedSpySpot > 0 ? cachedSpySpot : 720;
-      const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
-      if (!cachedChainSyms.length || (nowMs - cachedChainAt) > 90000) {
-        const chainRes = await safeGet(
-          `${TRADE_BASE}/options/contracts?underlying_symbols=SPY&status=active&expiration_date_gte=${todayStr}&expiration_date_lte=${todayStr}&strike_price_gte=${(refSpot - 3).toFixed(2)}&strike_price_lte=${(refSpot + 3).toFixed(2)}&limit=24`,
-          k, s
-        );
-        if (Array.isArray(chainRes?.option_contracts) && chainRes.option_contracts.length) {
-          cachedChainSyms = chainRes.option_contracts.map(c => c.symbol);
-          cachedChainAt = nowMs;
-        }
-      }
-
-      let targetOpt = optSym;
-      if (!targetOpt && posList.length) {
-        const optPos = posList.find(p => (p.symbol || "").length > 6);
-        if (optPos) targetOpt = optPos.symbol;
-      }
-      if (!targetOpt && allTrips.length) targetOpt = allTrips[allTrips.length - 1].symbol;
-      if (!targetOpt && Array.isArray(fills)) {
-        const lastOptFill = fills.find(f => (f.symbol || "").length > 6);
-        if (lastOptFill) targetOpt = lastOptFill.symbol;
-      }
-
-      let tightSpread = false;
-      if (targetOpt) {
-        const snapSyms = cachedChainSyms.length
-          ? (cachedChainSyms.includes(targetOpt) ? cachedChainSyms.slice(0, 14) : [...cachedChainSyms.slice(0, 13), targetOpt])
-          : [targetOpt];
-
-        const [optBarsRes, snapBatch] = await Promise.all([
-          safeGet(`${DATA_BASE}/options/bars?symbols=${encodeURIComponent(targetOpt)}&timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390`, k, s),
-          safeGet(`${DATA_BASE}/options/snapshots?symbols=${encodeURIComponent(snapSyms.join(","))}`, k, s)
-        ]);
-        if (optBarsRes?.__err === "HTTP 429" || snapBatch?.__err === "HTTP 429") rateLimited = true;
-
-        const snapsMap = snapBatch?.snapshots || {};
-        if (Object.keys(snapsMap).length) {
-          let cVol = 0, pVol = 0;
-          Object.entries(snapsMap).forEach(([symName, sObj]) => {
-            const v = Number(sObj?.dailyBar?.v || 0);
-            if (symName.slice(-9).includes("P")) pVol += v; else cVol += v;
-          });
-          const tot0dte = cVol + pVol;
-          const cpRatio = pVol > 0 ? (cVol / pVol).toFixed(2) : "--";
-          document.getElementById("t0dteVol").textContent = `${fmtVol(tot0dte)} 0DTE`;
-          document.getElementById("t0dteCp").textContent = `C ${fmtVol(cVol)} / P ${fmtVol(pVol)} (${cpRatio}x)`;
-        }
-
-        document.getElementById("optChartTitle").textContent = `${targetOpt} — 1m Candles, 9/13 EMAs & VWAP`;
-        const snap = snapsMap[targetOpt];
-        const qObj = snap?.latestQuote;
-        if (qObj && qObj.bp && qObj.ap) {
-          const mid = (Number(qObj.bp) + Number(qObj.ap)) / 2;
-          const spr = Number(qObj.ap) - Number(qObj.bp);
-          tightSpread = spr <= 0.03;
-          document.getElementById("optSpot").textContent = `$${mid.toFixed(2)}`;
-          document.getElementById("optBidAsk").textContent = `$${Number(qObj.bp).toFixed(2)}x$${Number(qObj.ap).toFixed(2)} • Spr $${spr.toFixed(2)}`;
-          document.getElementById("rrSub").textContent = `Stop $${(mid * 0.90).toFixed(2)} • Arm $${(mid * 1.06).toFixed(2)}`;
-        }
-
-        if (snap?.impliedVolatility != null) {
-          document.getElementById("optIv").textContent = `${(Number(snap.impliedVolatility) * 100).toFixed(1)}% IV`;
-        }
-        const g = snap?.greeks;
-        if (g) {
-          document.getElementById("optGreeksSub").textContent =
-            `Δ ${Number(g.delta || 0).toFixed(2)} • Γ ${Number(g.gamma || 0).toFixed(3)} • Θ ${Number(g.theta || 0).toFixed(3)}`;
-        }
-
-        const rawOptBars = optBarsRes?.bars?.[targetOpt] || [];
-        if (rawOptBars.length) {
-          optOhlc = rawOptBars.slice(-90).map(b => ({
-            t: b.t, o: Number(b.o), h: Number(b.h), l: Number(b.l), c: Number(b.c), v: Math.max(1, Number(b.v || 1))
-          }));
-
-          const oLabels = optOhlc.map(b => new Date(b.t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false }));
-          const oCloses = optOhlc.map(b => b.c);
-          const oEma9 = calcEma(oCloses, 9);
-          const oEma13 = calcEma(oCloses, 13);
-          const oVwap = calcVwap(optOhlc);
-
-          const lastOC = oCloses[oCloses.length - 1];
-          if (!qObj || !qObj.bp) document.getElementById("optSpot").textContent = `$${lastOC.toFixed(2)}`;
-          const oe9 = oEma9[oEma9.length - 1] || 0;
-          const oe13 = oEma13[oEma13.length - 1] || 0;
-          const ovw = oVwap[oVwap.length - 1] || lastOC;
-          document.getElementById("optChartMeta").textContent =
-            `9 EMA $${oe9.toFixed(2)} • 13 EMA $${oe13.toFixed(2)} • VWAP $${ovw.toFixed(2)}`;
-
-          const buyPins = new Array(oLabels.length).fill(null);
-          const sellPins = new Array(oLabels.length).fill(null);
-          allTrips.filter(t => t.symbol === targetOpt).forEach(tr => {
-            const inHm = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
-            const outHm = tr.exitTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
-            const i1 = oLabels.indexOf(inHm);
-            const i2 = oLabels.indexOf(outHm);
-            if (i1 !== -1) buyPins[i1] = tr.entryPx;
-            if (i2 !== -1) sellPins[i2] = tr.exitPx;
-          });
-
-          optChart.data.labels = oLabels;
-          optChart.data.datasets[0].data = oCloses;
-          optChart.data.datasets[1].data = oEma9;
-          optChart.data.datasets[2].data = oEma13;
-          optChart.data.datasets[3].data = oVwap;
-          optChart.data.datasets[4].data = buyPins;
-          optChart.data.datasets[5].data = sellPins;
-          optChart.update("none");
-        }
-      }
-
-      const rawSpyBars = cachedSpyBarsData || [];
-      let bothRoll = false;
-      let activeAtr = 0;
-
-      if (rawSpyBars.length) {
-        const fullOhlc = rawSpyBars.map(b => ({
-          t: b.t, o: Number(b.o), h: Number(b.h), l: Number(b.l), c: Number(b.c), v: Math.max(1, Number(b.v || 1))
-        }));
-        const fullCloses = fullOhlc.map(b => b.c);
-        document.getElementById("spyRange").textContent = `L $${Math.min(...fullCloses).toFixed(2)} • H $${Math.max(...fullCloses).toFixed(2)}`;
-
-        const fullEma9 = calcEma(fullCloses, 9);
-        const fullEma13 = calcEma(fullCloses, 13);
-        const fullVwap = calcVwap(fullOhlc);
-        const fullAtr = calcAtrSeries(fullOhlc, 14);
-        const fullVf = calcVixFixSeries(fullOhlc, 22);
-
-        const sliceStart = Math.max(0, fullOhlc.length - 90);
-        spyOhlc = fullOhlc.slice(sliceStart);
-        const sLabels = spyOhlc.map(b => new Date(b.t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false }));
-        const sCloses = fullCloses.slice(sliceStart);
-        const sEma9 = fullEma9.slice(sliceStart);
-        const sEma13 = fullEma13.slice(sliceStart);
-        const sVwap = fullVwap.slice(sliceStart);
-
-        const curSpot = cachedSpySpot > 0 ? cachedSpySpot : sCloses[sCloses.length - 1];
-        if (curSpot > 0) document.getElementById("spySpot").textContent = "$" + curSpot.toFixed(2);
-
-        const e9 = sEma9[sEma9.length - 1] || 0;
-        const e13 = sEma13[sEma13.length - 1] || 0;
-        const vwap = sVwap[sVwap.length - 1] || curSpot;
-        const vwapOff = vwap > 0 ? ((curSpot - vwap) / vwap) * 100 : 0;
-
-        document.getElementById("tSpyEma").textContent = `${e9.toFixed(2)} / ${e13.toFixed(2)}`;
-        document.getElementById("tSpyEma").className = "sval mono " + (e9 >= e13 ? "pos" : "neg");
-        document.getElementById("tSpyEmaDiff").textContent = e9 >= e13 ? "Bull Stack (+)" : "Bear Stack (-)";
-        document.getElementById("tVwap").textContent = `$${vwap.toFixed(2)}`;
-        document.getElementById("tVwapOff").textContent = `${vwapOff >= 0 ? "+" : ""}${vwapOff.toFixed(2)}%`;
-
-        activeAtr = fullAtr.length ? fullAtr[fullAtr.length - 1] : 0;
-        const prevAtr = fullAtr.length >= 2 ? fullAtr[fullAtr.length - 2] : activeAtr;
-        const atrSpd = prevAtr > 0 ? ((activeAtr - prevAtr) / prevAtr) * 100 : 0;
-        const atrRoll = fullAtr.length >= 3 && (fullAtr[fullAtr.length - 1] < fullAtr[fullAtr.length - 2]) && (fullAtr[fullAtr.length - 2] >= fullAtr[fullAtr.length - 3] * 0.995);
-
-        const vf = fullVf.length ? fullVf[fullVf.length - 1] : 0;
-        const vfRoll = fullVf.length >= 3 && (fullVf[fullVf.length - 1] < fullVf[fullVf.length - 2]) && (fullVf[fullVf.length - 2] >= fullVf[fullVf.length - 3] * 0.995);
-        bothRoll = Boolean(vfRoll && atrRoll);
-
-        document.getElementById("tAtr").textContent = `$${activeAtr.toFixed(2)}`;
-        document.getElementById("tAtrSpd").textContent = `Speed ${atrSpd >= 0 ? "+" : ""}${atrSpd.toFixed(1)}%`;
-
-        const lastBar = spyOhlc[spyOhlc.length - 1];
-        const bSize = Math.abs(lastBar.c - lastBar.o);
-        const wSize = Math.max(0, (lastBar.h - lastBar.l) - bSize);
-        const wbRatio = wSize / Math.max(0.005, bSize);
-        document.getElementById("tSpyBody").textContent = `$${bSize.toFixed(2)} body`;
-        document.getElementById("tSpyWick").textContent = `Wick/Body ${wbRatio.toFixed(2)}x`;
-
-        document.getElementById("tVixFix").textContent = `VF ${vf.toFixed(1)}`;
-        const rollEl = document.getElementById("tRollover");
-        rollEl.textContent = bothRoll ? "VF+ATR ROLL: YES" : "VF+ATR ROLL: NO";
-        rollEl.className = "sub mono " + (bothRoll ? "amber" : "");
-
-        document.getElementById("spyChartMeta").textContent =
-          `9 EMA $${e9.toFixed(2)} • 13 EMA $${e13.toFixed(2)} • VWAP $${vwap.toFixed(2)} • 1m ATR $${activeAtr.toFixed(2)}`;
-
-        const callPins = new Array(sLabels.length).fill(null);
-        const putPins = new Array(sLabels.length).fill(null);
-        todayTrips.forEach(tr => {
-          const hm = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
-          const idx = sLabels.indexOf(hm);
-          if (idx !== -1) {
-            if (tr.optType === "CALL") callPins[idx] = sCloses[idx];
-            else putPins[idx] = sCloses[idx];
-          }
-        });
-
-        spyChart.data.labels = sLabels;
-        spyChart.data.datasets[0].data = sCloses;
-        spyChart.data.datasets[1].data = sEma9;
-        spyChart.data.datasets[2].data = sEma13;
-        spyChart.data.datasets[3].data = sVwap;
-        spyChart.data.datasets[4].data = callPins;
-        spyChart.data.datasets[5].data = putPins;
-        spyChart.update("none");
-      }
-
-      // Verdict Banner
-      const verdictEl = document.getElementById("sniperVerdict");
-      if (posList.length) {
-        verdictEl.textContent = "IN POSITION • PROTECTING";
-        verdictEl.className = "verdict go mono";
-      } else if (activeAtr >= 0.25 && tightSpread && bothRoll) {
-        verdictEl.textContent = "SNIPER READY • VF+ATR ROLL";
-        verdictEl.className = "verdict go mono";
-      } else if (activeAtr >= 0.25 && tightSpread) {
-        verdictEl.textContent = "ARMED • HUNTING HOOK";
-        verdictEl.className = "verdict mono";
-      } else {
-        verdictEl.textContent = "STAND DOWN • LOW EDGE";
-        verdictEl.className = "verdict mono";
-      }
-
-      const wins = viewTrips.filter(t => t.pnl > 0.01);
-      const losses = viewTrips.filter(t => t.pnl < -0.01);
-      const wr = viewTrips.length ? Math.round((wins.length / viewTrips.length) * 100) : 0;
-      const avgW = wins.length ? wins.reduce((a, b) => a + b.pnl, 0) / wins.length : 0;
-      const avgL = losses.length ? losses.reduce((a, b) => a + b.pnl, 0) / losses.length : 0;
-
-      document.getElementById("winRateVal").textContent = `${wr}% (${wins.length}W/${losses.length}L)`;
-      document.getElementById("realizedSub").textContent =
-        `Closed ${fmtMoney(todayTrips.reduce((a, b) => a + b.pnl, 0))} • ${todayTrips.length} reps (W ${fmtMoney(avgW)} / L ${fmtMoney(avgL)})`;
-
-      let cum = 0;
-      const pLbl = ["0"];
-      const pVal = [0];
-      viewTrips.forEach((tr, i) => {
-        cum += tr.pnl;
-        pLbl.push(`#${i + 1}`);
-        pVal.push(Number(cum.toFixed(2)));
-      });
-      pnlChart.data.labels = pLbl;
-      pnlChart.data.datasets[0].data = pVal;
-      pnlChart.data.datasets[0].borderColor = cum >= 0 ? "#00e676" : "#ff3d57";
-      pnlChart.update("none");
-
-      let cP = 0, pP = 0, am = 0, mid = 0, pm = 0;
-      viewTrips.forEach(tr => {
-        if (tr.optType === "CALL") cP += tr.pnl; else pP += tr.pnl;
-        const hm = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
-        if (hm < "11:30") am += tr.pnl; else if (hm < "14:00") mid += tr.pnl; else pm += tr.pnl;
-      });
-      edgeChart.data.datasets[0].data = [cP, pP, am, mid, pm].map(v => Number(v.toFixed(2)));
-      edgeChart.update("none");
-
-      splitChart.data.datasets[0].data = [wins.length, losses.length];
-      splitChart.update("none");
-
-      document.getElementById("posBody").innerHTML = !posList.length
-        ? `<tr><td colspan="7" style="color:var(--muted);">Flat — waiting for A+ post-flush hook</td></tr>`
-        : posList.map(p => {
-            const ent = Number(p.avg_entry_price);
-            const cur = Number(p.current_price);
-            const u = Number(p.unrealized_pl || 0);
-            return `<tr style="cursor:pointer;" onclick="inspectContract('${p.symbol}')">
-              <td class="mono"><strong>${p.symbol}</strong></td>
-              <td class="mono">${p.qty}</td>
-              <td class="mono">$${ent.toFixed(2)}</td>
-              <td class="mono">$${cur.toFixed(2)}</td>
-              <td class="mono neg">$${(ent * 0.90).toFixed(2)}</td>
-              <td class="mono pos">$${(ent * 1.06).toFixed(2)}</td>
-              <td class="mono ${u >= 0 ? "pos" : "neg"}"><strong>${fmtMoney(u)}</strong></td>
-            </tr>`;
-          }).join("");
-
-      document.getElementById("tripsBody").innerHTML = !viewTrips.length
-        ? `<tr><td colspan="8" style="color:var(--muted);">No round-trips yet</td></tr>`
-        : [...viewTrips].reverse().map(tr => {
-            const inT = tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
-            const outT = tr.exitTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
-            return `<tr style="cursor:pointer;" onclick="inspectContract('${tr.symbol}')" title="Click to inspect ${tr.symbol}">
-              <td class="mono">${inT}</td>
-              <td class="mono">${outT}</td>
-              <td class="mono">${tr.holdSec}s</td>
-              <td><span class="tag ${tr.optType === "CALL" ? "t-call" : "t-put"}">${tr.optType}</span></td>
-              <td class="mono">${tr.symbol}</td>
-              <td class="mono">$${tr.entryPx.toFixed(2)} → $${tr.exitPx.toFixed(2)}</td>
-              <td class="mono ${tr.retPct >= 0 ? "pos" : "neg"}">${tr.retPct >= 0 ? "+" : ""}${tr.retPct.toFixed(1)}%</td>
-              <td><span class="tag ${tr.pnl >= 0 ? "t-win" : "t-loss"}">${fmtMoney(tr.pnl)}</span></td>
-            </tr>`;
-          }).join("");
-
-      const pill = document.getElementById("statusPill");
-      const dot = document.getElementById("liveDot");
-      const tStr = new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
-      if (rateLimited) {
-        pill.textContent = `CACHED • ${tStr} ET`;
-        pill.className = "pill warn mono";
-        dot.style.background = "#fbbf24";
-      } else {
-        pill.textContent = `LIVE • ${tStr} ET`;
-        pill.className = "pill mono";
-        dot.style.background = "#00e676";
-      }
-    }
-
-    initCharts();
-    loadConfig();
-    refreshDashboard();
-    setInterval(refreshDashboard, 15000);
-  </script>
-</body>
-</html>
+  <!-- Bottom Matrix Row: Pattern Detection Tape + Confluence Scorecard + GEX & Execution Logs -->
+  <div class="matrix-row">
+    <div class="matrix-card">
+      <div class="panel-header"><strong>Live Pattern Detection Stream</strong></div>
+      <div class="stream-box" id="streamBox">
+        <div class="stream-line"><span class="cyan">[15:35:02]</span> <span class="amber">X STALL • HIT CALL WALL $722.50</span></div>
+        <div class="stream-line"><span class="cyan">[15:34:15]</span> <span class="purple">CANDLE SHRINKAGE (COMPRESSION 0.38x)</span></div>
+        <div class="stream-line"><span class="cyan">[15:32:40]</span> <span class="pos">FEAR MAX -100 EXTREME • REVERSAL HOOK ▲</span></div>
+        <div class="stream-line"><span class="cyan">[15:31:22]</span> <span class="pos">CONFIRMED VIX FIX + ATR ROLLOVER</span></div>
+        <div class="stream-line"><span class="cyan">[15:30:08]</span> <span class="amber">X STALL • HIT PUT WALL $718.00 ▲</span></div>
+        <div class="stream-line"><span class="cyan">[15:28:45]</span> <span class="purple">COMPRESSION DETECTED • 3m SHRINK 0.35x</span></div>
+        <div class="stream-line"><span class="cyan">
