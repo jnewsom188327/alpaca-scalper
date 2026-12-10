@@ -1,0 +1,6 @@
+spx_feed.json
+bot_state.json
+telemetry_latest.json
+__pycache__/
+*.pyc
+.env
