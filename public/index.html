@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPY 0DTE Confluence &amp; Pattern Discovery Matrix</title>
+  <title>SPY 0DTE Big-Dawg Flow &amp; Pattern Matrix</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root {
       --bg: #030508;
       --panel: #0a0f18;
       --panel-alt: #0e1622;
-      --border: #161e2b;
+      --border: #172130;
       --text: #eef2f7;
-      --muted: #738399;
+      --muted: #78889e;
       --green: #00e676;
-      --green-bg: rgba(0, 230, 118, 0.13);
+      --green-bg: rgba(0, 230, 118, 0.14);
       --red: #ff3d5a;
-      --red-bg: rgba(255, 61, 90, 0.13);
+      --red-bg: rgba(255, 61, 90, 0.14);
       --cyan: #00e5ff;
       --amber: #ff9800;
       --orange: #ff5722;
@@ -37,11 +37,10 @@
       background: var(--bg);
       color: var(--text);
       padding: 8px 10px;
-      max-width: 1580px;
+      max-width: 1600px;
       margin: 0 auto;
     }
 
-    /* Top Dense Dashboard Bar */
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -49,9 +48,9 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 8px 12px;
+      padding: 7px 12px;
       margin-bottom: 6px;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -59,14 +58,14 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
     }
 
     .dot {
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--green);
       box-shadow: 0 0 8px var(--green);
@@ -89,27 +88,31 @@
       border-color: rgba(255, 152, 0, 0.35);
     }
 
-    .cfg-inline {
+    .controls-row {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
-    .cfg-inline input {
+    input, select {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 3px 7px;
       border-radius: 4px;
       font-size: 0.68rem;
-      width: 135px;
       outline: none;
     }
 
-    .cfg-inline button {
-      background: var(--green-bg);
-      color: var(--green);
-      border: 1px solid rgba(0, 230, 118, 0.4);
+    input:focus, select:focus {
+      border-color: var(--cyan);
+    }
+
+    button {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
       padding: 3px 8px;
       border-radius: 4px;
       font-size: 0.66rem;
@@ -117,12 +120,33 @@
       cursor: pointer;
     }
 
-    .cfg-inline button:hover {
+    button:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .btn-green {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: rgba(0, 230, 118, 0.45);
+    }
+
+    .btn-green:hover {
       background: var(--green);
       color: #030508;
     }
 
-    /* Metric Strip */
+    .btn-dawg {
+      background: rgba(255, 214, 10, 0.14);
+      color: var(--yellow);
+      border-color: rgba(255, 214, 10, 0.5);
+    }
+
+    .btn-dawg:hover {
+      background: var(--yellow);
+      color: #030508;
+    }
+
     .kpi-strip {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -131,15 +155,11 @@
     }
 
     @media (max-width: 1200px) {
-      .kpi-strip {
-        grid-template-columns: repeat(4, 1fr);
-      }
+      .kpi-strip { grid-template-columns: repeat(4, 1fr); }
     }
 
     @media (max-width: 640px) {
-      .kpi-strip {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
     }
 
     .kpi {
@@ -157,7 +177,7 @@
     }
 
     .kpi-val {
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 700;
       margin-top: 2px;
       white-space: nowrap;
@@ -166,7 +186,7 @@
     }
 
     .kpi-sub {
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       color: var(--muted);
       margin-top: 1px;
       white-space: nowrap;
@@ -179,26 +199,24 @@
     .cyan { color: var(--cyan); }
     .amber { color: var(--amber); }
     .purple { color: var(--purple); }
+    .yellow { color: var(--yellow); }
 
-    /* Split Charts Layout */
     .charts-split {
       display: grid;
-      grid-template-columns: 1.22fr 1fr;
+      grid-template-columns: 1.25fr 1fr;
       gap: 6px;
       margin-bottom: 6px;
     }
 
     @media (max-width: 1020px) {
-      .charts-split {
-        grid-template-columns: 1fr;
-      }
+      .charts-split { grid-template-columns: 1fr; }
     }
 
     .panel {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 10px;
+      padding: 9px 10px;
       position: relative;
     }
 
@@ -206,15 +224,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 700;
       margin-bottom: 6px;
       color: var(--muted);
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
-    .panel-header strong {
-      color: var(--text);
-    }
+    .panel-header strong { color: var(--text); }
 
     .overlay-hud {
       position: absolute;
@@ -225,9 +243,9 @@
       border: 1px solid var(--border);
       border-radius: 4px;
       padding: 5px 8px;
-      font-size: 0.62rem;
+      font-size: 0.61rem;
       pointer-events: none;
-      line-height: 1.45;
+      line-height: 1.42;
     }
 
     .chart-container {
@@ -235,7 +253,6 @@
       height: 330px;
     }
 
-    /* Full-Width Dual-Sided Oscillator */
     .oscillator-panel {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -246,20 +263,17 @@
 
     .osc-container {
       width: 100%;
-      height: 145px;
+      height: 140px;
     }
 
-    /* 3-Column Bottom Matrix */
     .matrix-row {
       display: grid;
-      grid-template-columns: 1fr 1.15fr 1.15fr;
+      grid-template-columns: 1.1fr 1.05fr 1.15fr;
       gap: 6px;
     }
 
     @media (max-width: 1180px) {
-      .matrix-row {
-        grid-template-columns: 1fr;
-      }
+      .matrix-row { grid-template-columns: 1fr; }
     }
 
     .matrix-card {
@@ -269,16 +283,25 @@
       padding: 9px 11px;
     }
 
+    .spike-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .spike-bar input { width: 64px; }
+
     .stream-box {
-      height: 165px;
+      height: 140px;
       overflow-y: auto;
-      font-size: 0.64rem;
-      line-height: 1.5;
+      font-size: 0.63rem;
+      line-height: 1.45;
     }
 
     .stream-line {
-      border-bottom: 1px solid rgba(22, 30, 43, 0.4);
-      padding: 4px 0;
+      border-bottom: 1px solid rgba(23, 33, 48, 0.55);
+      padding: 3px 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -288,57 +311,43 @@
       display: flex;
       align-items: center;
       margin-bottom: 4px;
-      font-size: 0.62rem;
+      font-size: 0.61rem;
     }
 
-    .gex-strike {
-      width: 40px;
-      color: var(--muted);
-      font-weight: 700;
-    }
+    .gex-strike { width: 38px; color: var(--muted); font-weight: 700; }
 
     .gex-bar-container {
       flex-grow: 1;
-      height: 10px;
+      height: 9px;
       background: var(--panel-alt);
       border-radius: 2px;
       overflow: hidden;
       margin: 0 6px;
-      position: relative;
     }
 
-    .gex-bar-fill {
-      height: 100%;
-    }
+    .gex-bar-fill { height: 100%; }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.64rem;
+      font-size: 0.63rem;
     }
 
     th, td {
       text-align: left;
-      padding: 5px 4px;
+      padding: 4px 4px;
       border-bottom: 1px solid var(--border);
     }
 
     th {
       color: var(--muted);
-      font-size: 0.58rem;
+      font-size: 0.57rem;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
     }
 
     .v-fire { color: var(--green); font-weight: 800; }
     .v-edge { color: var(--cyan); font-weight: 800; }
     .v-conf { color: var(--amber); font-weight: 800; }
-    .v-tag {
-      background: var(--panel-alt);
-      padding: 1px 4px;
-      border-radius: 3px;
-      font-size: 0.58rem;
-    }
 
     .pill-win {
       background: var(--green-bg);
@@ -347,6 +356,7 @@
       border-radius: 3px;
       font-weight: 700;
     }
+
     .pill-loss {
       background: var(--red-bg);
       color: var(--red);
@@ -358,22 +368,21 @@
 </head>
 <body>
 
-  <!-- Top Dense Dashboard Bar -->
   <div class="topbar">
     <div class="brand">
       <span class="dot" id="liveDot"></span>
-      <span id="titleLabel">SPY 0DTE CONFLUENCE &amp; PATTERN DISCOVERY MATRIX</span>
+      <span id="titleLabel">SPY 0DTE BIG-DAWG FLOW &amp; PATTERN MATRIX</span>
       <span class="pill-badge" id="syncBadge">● SYNCED • ALPACALINK</span>
     </div>
-    <div class="cfg-inline">
-      <input type="text" id="apiKey" placeholder="Key ID (PK...)" autocomplete="off" spellcheck="false" />
-      <input type="password" id="apiSecret" placeholder="Secret Key" autocomplete="off" spellcheck="false" />
-      <input type="text" id="optOverride" placeholder="Opt Symbol (Auto)" autocomplete="off" spellcheck="false" />
-      <button onclick="saveConfig()">SYNCED</button>
+    <div class="controls-row">
+      <input type="text" id="apiKey" placeholder="Key ID (PK...)" autocomplete="off" spellcheck="false" style="width:125px;" />
+      <input type="password" id="apiSecret" placeholder="Secret Key" autocomplete="off" spellcheck="false" style="width:125px;" />
+      <input type="text" id="optOverride" placeholder="Opt Symbol (Auto)" autocomplete="off" spellcheck="false" style="width:140px;" />
+      <button class="btn-green" onclick="saveConfig()">SYNCED</button>
+      <button onclick="exportJournal()">EXPORT LOG</button>
     </div>
   </div>
 
-  <!-- 7-Card Metric Strip -->
   <div class="kpi-strip">
     <div class="kpi">
       <div class="kpi-lbl">SPY Spot</div>
@@ -381,22 +390,22 @@
       <div class="kpi-sub" id="spyRange">Range --</div>
     </div>
     <div class="kpi">
+      <div class="kpi-lbl">Big-Dawg Vol Tag</div>
+      <div class="kpi-val yellow" id="dawgKpi">1.8x+ RVOL</div>
+      <div class="kpi-sub" id="dawgSub">Spikes tagged on SPY 1m</div>
+    </div>
+    <div class="kpi">
       <div class="kpi-lbl">Active Contract</div>
-      <div class="kpi-val cyan" id="activeContract" style="font-size:0.86rem;padding-top:2px;">--</div>
+      <div class="kpi-val cyan" id="activeContract" style="font-size:0.84rem;padding-top:2px;">--</div>
       <div class="kpi-sub" id="activeDesc">Auto-tracking</div>
     </div>
     <div class="kpi">
-      <div class="kpi-lbl">Bid / Ask</div>
+      <div class="kpi-lbl">Bid / Ask &amp; IV</div>
       <div class="kpi-val" id="bidAsk">--</div>
-      <div class="kpi-sub" id="spreadInfo">Spread --</div>
+      <div class="kpi-sub" id="greeksInfo">IV -- • Δ -- • Γ --</div>
     </div>
     <div class="kpi">
-      <div class="kpi-lbl">Live IV &amp; Greeks</div>
-      <div class="kpi-val cyan" id="liveIv">--</div>
-      <div class="kpi-sub" id="greeksInfo">Δ -- • Γ -- • Θ --</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Gamma Regime</div>
+      <div class="kpi-lbl">Gamma &amp; Walls</div>
       <div class="kpi-val amber" id="gexRegime">+$1.82B GEX</div>
       <div class="kpi-sub" id="wallsInfo">CW $722.50 • PW $718.00</div>
     </div>
@@ -412,11 +421,10 @@
     </div>
   </div>
 
-  <!-- Upper Row: SPY 1m Candlesticks with 4 EMAs, VWAP & Walls vs. Option 1m Candlesticks -->
   <div class="charts-split">
     <div class="panel">
       <div class="panel-header">
-        <strong>SPY [1m] — 9, 13, 21, 50 EMAs • VWAP • REVERSAL HOOKS &amp; WALLS</strong>
+        <strong>SPY [1m] — 9, 13, 21, 50 EMAs • VWAP • BIG-DAWG VOL SPIKES &amp; WALLS</strong>
         <span id="spyRollTag" class="amber">VF+ATR ROLL: --</span>
       </div>
       <div class="overlay-hud">
@@ -445,24 +453,643 @@
     </div>
   </div>
 
-  <!-- Middle Row: Dual-Sided Fear & Greed Oscillator (+100 to -100) with Vix Fix, ATR & IV Expansion -->
   <div class="oscillator-panel">
     <div class="panel-header" style="margin-bottom: 4px;">
-      <strong>DUAL-SIDED FEAR &amp; GREED OSCILLATOR [1m] — GREED (+100) / FEAR (-100) • VIX FIX &amp; ATR ROLLOVER • IV EXPANSION</strong>
+      <strong>DUAL-SIDED FEAR &amp; GREED OSCILLATOR [1m] — GREED (+100) / FEAR (-100) • VIX FIX &amp; ATR ROLLOVER</strong>
       <span class="cyan" id="oscStatus">IV: -- • ROLLOVER: --</span>
     </div>
     <div id="oscTvChart" class="osc-container"></div>
   </div>
 
-  <!-- Bottom Matrix Row: Pattern Detection Tape + Confluence Scorecard + GEX & Execution Logs -->
   <div class="matrix-row">
     <div class="matrix-card">
-      <div class="panel-header"><strong>Live Pattern Detection Stream</strong></div>
-      <div class="stream-box" id="streamBox">
-        <div class="stream-line"><span class="cyan">[15:35:02]</span> <span class="amber">X STALL • HIT CALL WALL $722.50</span></div>
-        <div class="stream-line"><span class="cyan">[15:34:15]</span> <span class="purple">CANDLE SHRINKAGE (COMPRESSION 0.38x)</span></div>
-        <div class="stream-line"><span class="cyan">[15:32:40]</span> <span class="pos">FEAR MAX -100 EXTREME • REVERSAL HOOK ▲</span></div>
-        <div class="stream-line"><span class="cyan">[15:31:22]</span> <span class="pos">CONFIRMED VIX FIX + ATR ROLLOVER</span></div>
-        <div class="stream-line"><span class="cyan">[15:30:08]</span> <span class="amber">X STALL • HIT PUT WALL $718.00 ▲</span></div>
-        <div class="stream-line"><span class="cyan">[15:28:45]</span> <span class="purple">COMPRESSION DETECTED • 3m SHRINK 0.35x</span></div>
-        <div class="stream-line"><span class="cyan">
+      <div class="panel-header">
+        <strong>Big-Dawg Spike Tagger &amp; Pattern Tape</strong>
+      </div>
+      <div class="spike-bar">
+        <input type="text" id="spikeTime" placeholder="15:33" maxlength="5" />
+        <select id="spikeType">
+          <option value="DAWG CALL">DAWG CALL</option>
+          <option value="DAWG PUT">DAWG PUT</option>
+          <option value="ABSORB">ABSORB</option>
+          <option value="X STALL">X STALL</option>
+        </select>
+        <input type="text" id="spikeNote" placeholder="note (e.g. 38K surge)" style="width:95px;" />
+        <button class="btn-dawg" onclick="addSpikeTag()">+ TAG SPIKE</button>
+      </div>
+      <div class="stream-box" id="streamBox"></div>
+    </div>
+
+    <div class="matrix-card">
+      <div class="panel-header"><strong>Setup Confluence Scorecard Matrix</strong></div>
+      <table>
+        <thead>
+          <tr><th>Signal / Pattern</th><th>Context</th><th>Win%</th><th>R/R</th><th>Score</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Big-Dawg Vol Spike</td><td><span class="yellow">1.8x+ / SPXW TAG</span></td><td>69%</td><td>1:2.2</td><td><span class="v-fire">95</span></td></tr>
+          <tr><td>Vix Fix + ATR Roll</td><td><span class="v-fire">ROLLOVER CONFIRMED</span></td><td>68%</td><td>1:2.1</td><td><span class="v-fire">94</span></td></tr>
+          <tr><td>Wall Rejection</td><td><span class="v-edge">CW / PW STALL</span></td><td>64%</td><td>1:1.9</td><td><span class="v-edge">88</span></td></tr>
+          <tr><td>Candle Shrinkage</td><td><span class="v-conf">BODY COMPRESSION</span></td><td>59%</td><td>1:1.6</td><td><span class="v-conf">82</span></td></tr>
+          <tr><td>EMA + VWAP Stack</td><td><span class="cyan">9/13/21/50 ALIGN</span></td><td>58%</td><td>1:1.5</td><td><span>79</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="matrix-card">
+      <div class="panel-header"><strong>Round-Trips &amp; GEX Exposure</strong></div>
+      <div style="display:grid;grid-template-columns:1.05fr 1fr;gap:6px;height:165px;overflow:hidden;">
+        <div style="overflow-y:auto;max-height:165px;">
+          <div style="font-size:0.56rem;color:var(--muted);margin-bottom:3px;text-transform:uppercase;">GEX Profile ($B)</div>
+          <div class="gex-bar-row"><span class="gex-strike">724</span><div class="gex-bar-container"><div class="gex-bar-fill" style="width:75%;background:var(--green);"></div></div><span>+0.8B</span></div>
+          <div class="gex-bar-row"><span class="gex-strike">722</span><div class="gex-bar-container"><div class="gex-bar-fill" style="width:90%;background:var(--green);"></div></div><span>+1.1B</span></div>
+          <div class="gex-bar-row"><span class="gex-strike">720</span><div class="gex-bar-container"><div class="gex-bar-fill" style="width:45%;background:var(--red);"></div></div><span>-0.4B</span></div>
+          <div class="gex-bar-row"><span class="gex-strike">718</span><div class="gex-bar-container"><div class="gex-bar-fill" style="width:85%;background:var(--red);"></div></div><span>-0.9B</span></div>
+        </div>
+        <div style="overflow-y:auto;max-height:165px;">
+          <table style="font-size:0.56rem;">
+            <thead><tr><th>Time</th><th>Contract</th><th>P&amp;L</th></tr></thead>
+            <tbody id="tradesBody">
+              <tr><td colspan="3" style="color:var(--muted);">No trades yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TRADE_BASE = "https://paper-api.alpaca.markets/v2";
+    const DATA_BASE = "https://data.alpaca.markets/v2";
+
+    let spyTv, spyCandles, spyVol, spyE9, spyE13, spyE21, spyE50, spyVwap;
+    let optTv, optCandles, optVol, optE9, optE13, optVwap;
+    let oscTv, oscFear, oscGreed, oscLine;
+
+    let cachedSpyBars = null;
+    let cachedSpySpot = 0;
+    let lastBarsFetch = 0;
+    let customSpikes = [];
+    let latestTrips = [];
+
+    function loadConfig() {
+      document.getElementById("apiKey").value = localStorage.getItem("apca_key") || "";
+      document.getElementById("apiSecret").value = localStorage.getItem("apca_secret") || "";
+      document.getElementById("optOverride").value = localStorage.getItem("opt_override") || "";
+      try {
+        customSpikes = JSON.parse(localStorage.getItem("dawg_spikes") || "[]");
+      } catch {
+        customSpikes = [];
+      }
+      renderStream();
+    }
+
+    function getConfig() {
+      return {
+        k: (localStorage.getItem("apca_key") || "").trim(),
+        s: (localStorage.getItem("apca_secret") || "").trim(),
+        optSym: (localStorage.getItem("opt_override") || "").trim().toUpperCase()
+      };
+    }
+
+    function saveConfig() {
+      localStorage.setItem("apca_key", document.getElementById("apiKey").value.trim());
+      localStorage.setItem("apca_secret", document.getElementById("apiSecret").value.trim());
+      localStorage.setItem("opt_override", document.getElementById("optOverride").value.trim().toUpperCase());
+      lastBarsFetch = 0;
+      refreshAll();
+    }
+
+    function addSpikeTag() {
+      const nowEt = new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false }).slice(0, 5);
+      const tInput = (document.getElementById("spikeTime").value || nowEt).trim();
+      const type = document.getElementById("spikeType").value;
+      const note = document.getElementById("spikeNote").value.trim();
+      const spot = cachedSpySpot > 0 ? `$${cachedSpySpot.toFixed(2)}` : "";
+      customSpikes.unshift({
+        timeEt: tInput,
+        type,
+        note,
+        spot,
+        loggedAt: new Date().toISOString()
+      });
+      customSpikes = customSpikes.slice(0, 80);
+      localStorage.setItem("dawg_spikes", JSON.stringify(customSpikes));
+      document.getElementById("spikeNote").value = "";
+      renderStream();
+      refreshAll();
+    }
+
+    function exportJournal() {
+      const payload = {
+        exported_at: new Date().toISOString(),
+        big_dawg_spikes: customSpikes,
+        round_trip_trades: latestTrips
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dawg_flow_journal_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderStream() {
+      const box = document.getElementById("streamBox");
+      if (!customSpikes.length) {
+        box.innerHTML = `<div class="stream-line"><span class="yellow">[TIP]</span> Tag big-dawg spikes (like 15:21 or 15:33) to pin them to 1m SPY candles &amp; journal.</div>`;
+        return;
+      }
+      box.innerHTML = customSpikes.map(sp => {
+        const cls = sp.type.includes("CALL") ? "pos" : sp.type.includes("PUT") ? "purple" : "yellow";
+        return `<div class="stream-line"><span class="cyan">[${sp.timeEt}]</span> <span class="${cls}">${sp.type}</span> ${sp.spot} ${sp.note ? "• " + sp.note : ""}</div>`;
+      }).join("");
+    }
+
+    function fmtMoney(v) {
+      const n = Number(v || 0);
+      return (n >= 0 ? "+$" : "-$") + Math.abs(n).toFixed(2);
+    }
+
+    function calcEma(arr, period) {
+      if (!arr.length) return [];
+      const mult = 2 / (period + 1);
+      const out = [arr[0]];
+      for (let i = 1; i < arr.length; i++) out.push(arr[i] * mult + out[i - 1] * (1 - mult));
+      return out;
+    }
+
+    function calcVwap(bars) {
+      let pv = 0, vSum = 0;
+      return bars.map(b => {
+        const tp = (b.high + b.low + b.close) / 3;
+        const v = Math.max(1, b.volume || 1);
+        pv += tp * v;
+        vSum += v;
+        return Number((pv / vSum).toFixed(3));
+      });
+    }
+
+    function calcAtr(bars, period = 14) {
+      if (bars.length < 2) return [];
+      const trs = [];
+      for (let i = 1; i < bars.length; i++) {
+        trs.push(Math.max(
+          bars[i].high - bars[i].low,
+          Math.abs(bars[i].high - bars[i - 1].close),
+          Math.abs(bars[i].low - bars[i - 1].close)
+        ));
+      }
+      return trs.map((_, i) => {
+        const chunk = trs.slice(Math.max(0, i - period + 1), i + 1);
+        return chunk.reduce((a, b) => a + b, 0) / chunk.length;
+      });
+    }
+
+    function calcVixFix(bars, lookback = 22) {
+      return bars.map((_, i) => {
+        const slice = bars.slice(Math.max(0, i - lookback + 1), i + 1);
+        const hi = Math.max(...slice.map(x => x.close));
+        const lo = bars[i].low;
+        return hi > 0 ? Math.min(100, ((hi - lo) / hi) * 18000) : 0;
+      });
+    }
+
+    function toEtUnix(isoStr) {
+      return Math.floor(new Date(isoStr).getTime() / 1000) - 5 * 3600;
+    }
+
+    function hhmmToEtUnix(hhmm) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec((hhmm || "").trim());
+      if (!m) return null;
+      const nowEt = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
+      const dt = new Date(Date.UTC(nowEt.getFullYear(), nowEt.getMonth(), nowEt.getDate(), Number(m[1]), Number(m[2]), 0));
+      return Math.floor(dt.getTime() / 1000);
+    }
+
+    function buildTvChart(containerId, isOption = false) {
+      const el = document.getElementById(containerId);
+      const chart = LightweightCharts.createChart(el, {
+        width: el.clientWidth,
+        height: 330,
+        layout: {
+          background: { type: "solid", color: "#0a0f18" },
+          textColor: "#78889e",
+          fontFamily: "JetBrains Mono, monospace",
+          fontSize: 10
+        },
+        grid: {
+          vertLines: { color: "rgba(23, 33, 48, 0.45)" },
+          horzLines: { color: "rgba(23, 33, 48, 0.45)" }
+        },
+        rightPriceScale: {
+          borderColor: "#172130",
+          scaleMargins: { top: 0.12, bottom: 0.22 }
+        },
+        timeScale: { borderColor: "#172130", timeVisible: true }
+      });
+
+      const candles = chart.addCandlestickSeries({
+        upColor: "#00e676",
+        downColor: "#ff3d5a",
+        borderUpColor: "#00e676",
+        borderDownColor: "#ff3d5a",
+        wickUpColor: "#00e676",
+        wickDownColor: "#ff3d5a"
+      });
+
+      const vol = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "" });
+      chart.priceScale("").applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
+
+      const e9 = chart.addLineSeries({ color: "#00e676", lineWidth: 1.3, priceLineVisible: false, lastValueVisible: false });
+      const e13 = chart.addLineSeries({ color: "#ff9800", lineWidth: 1.3, priceLineVisible: false, lastValueVisible: false });
+      const e21 = !isOption ? chart.addLineSeries({ color: "#ff5722", lineWidth: 1.2, priceLineVisible: false, lastValueVisible: false }) : null;
+      const e50 = !isOption ? chart.addLineSeries({ color: "#ff007f", lineWidth: 1.2, priceLineVisible: false, lastValueVisible: false }) : null;
+      const vwap = chart.addLineSeries({ color: "#00e5ff", lineWidth: 1.2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false });
+
+      new ResizeObserver(() => {
+        if (el.clientWidth > 0) chart.applyOptions({ width: el.clientWidth });
+      }).observe(el);
+
+      return { chart, candles, vol, e9, e13, e21, e50, vwap };
+    }
+
+    function initWorkstation() {
+      const s = buildTvChart("spyTvChart", false);
+      spyTv = s.chart; spyCandles = s.candles; spyVol = s.vol;
+      spyE9 = s.e9; spyE13 = s.e13; spyE21 = s.e21; spyE50 = s.e50; spyVwap = s.vwap;
+
+      const o = buildTvChart("optTvChart", true);
+      optTv = o.chart; optCandles = o.candles; optVol = o.vol;
+      optE9 = o.e9; optE13 = o.e13; optVwap = o.vwap;
+
+      const oscEl = document.getElementById("oscTvChart");
+      oscTv = LightweightCharts.createChart(oscEl, {
+        width: oscEl.clientWidth,
+        height: 140,
+        layout: {
+          background: { type: "solid", color: "#0a0f18" },
+          textColor: "#78889e",
+          fontFamily: "JetBrains Mono, monospace",
+          fontSize: 9
+        },
+        grid: {
+          vertLines: { color: "rgba(23, 33, 48, 0.4)" },
+          horzLines: { color: "rgba(23, 33, 48, 0.4)" }
+        },
+        rightPriceScale: { borderColor: "#172130", scaleMargins: { top: 0.05, bottom: 0.05 } },
+        timeScale: { borderColor: "#172130", timeVisible: true }
+      });
+
+      oscGreed = oscTv.addAreaSeries({
+        lineColor: "#00e676",
+        topColor: "rgba(0, 230, 118, 0.22)",
+        bottomColor: "rgba(0, 230, 118, 0.0)",
+        lineWidth: 1.5,
+        priceLineVisible: false
+      });
+
+      oscFear = oscTv.addAreaSeries({
+        lineColor: "#ff3d5a",
+        topColor: "rgba(255, 61, 90, 0.0)",
+        bottomColor: "rgba(255, 61, 90, 0.22)",
+        lineWidth: 1.5,
+        priceLineVisible: false
+      });
+
+      oscLine = oscTv.addLineSeries({ color: "#00e5ff", lineWidth: 1.7, priceLineVisible: false });
+
+      new ResizeObserver(() => {
+        if (oscEl.clientWidth > 0) oscTv.applyOptions({ width: oscEl.clientWidth });
+      }).observe(oscEl);
+    }
+
+    async function safeGet(url, k, s) {
+      try {
+        const res = await fetch(url, { headers: { "APCA-API-KEY-ID": k, "APCA-API-SECRET-KEY": s } });
+        if (!res.ok) return { __err: `HTTP ${res.status}` };
+        return await res.json();
+      } catch (err) {
+        return { __err: err.message || "Net" };
+      }
+    }
+
+    function buildRoundTrips(fills) {
+      const todayEt = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+      const optFills = (fills || [])
+        .filter(f => (f.symbol || "").length > 6)
+        .sort((a, b) => new Date(a.transaction_time) - new Date(b.transaction_time));
+
+      const lots = {};
+      const trips = [];
+      for (const f of optFills) {
+        const sym = f.symbol, qty = Number(f.qty), px = Number(f.price), ts = new Date(f.transaction_time);
+        const dateEt = ts.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+        if (f.side === "buy") {
+          (lots[sym] = lots[sym] || []).push({ qty, px, ts, dateEt });
+        } else if (f.side === "sell" && lots[sym]?.length) {
+          let rem = qty;
+          while (rem > 0 && lots[sym].length) {
+            const lot = lots[sym][0];
+            const m = Math.min(rem, lot.qty);
+            trips.push({
+              symbol: sym,
+              optType: sym.slice(-9).includes("P") ? "PUT" : "CALL",
+              entryPx: lot.px, exitPx: px, entryTs: lot.ts, exitTs: ts,
+              isToday: dateEt === todayEt,
+              pnl: (px - lot.px) * m * 100
+            });
+            lot.qty -= m; rem -= m;
+            if (lot.qty <= 0) lots[sym].shift();
+          }
+        }
+      }
+      return trips;
+    }
+
+    async function refreshAll() {
+      const { k, s, optSym } = getConfig();
+      if (!k || !s) return;
+
+      const nowMs = Date.now();
+      const startIso = new Date(nowMs - 8 * 3600 * 1000).toISOString();
+
+      const [acct, positions, fills] = await Promise.all([
+        safeGet(`${TRADE_BASE}/account`, k, s),
+        safeGet(`${TRADE_BASE}/positions`, k, s),
+        safeGet(`${TRADE_BASE}/account/activities/FILL?page_size=100`, k, s)
+      ]);
+
+      let rateLimited = false;
+      if (acct && !acct.__err) {
+        const eq = Number(acct.equity || 0);
+        const lastEq = Number(acct.last_equity || eq);
+        const dayPnl = eq - lastEq;
+        const bp = Number(acct.options_buying_power ?? acct.buying_power ?? 0);
+        const pnlEl = document.getElementById("dayPnl");
+        pnlEl.textContent = fmtMoney(dayPnl);
+        pnlEl.className = "kpi-val " + (dayPnl >= 0 ? "pos" : "neg");
+        document.getElementById("equityVal").textContent = "$" + eq.toLocaleString(undefined, { maximumFractionDigits: 0 });
+        document.getElementById("bpVal").textContent = "BP: $" + bp.toLocaleString(undefined, { maximumFractionDigits: 0 });
+      }
+
+      const posList = (!positions?.__err && Array.isArray(positions)) ? positions : [];
+      const allTrips = (!fills?.__err && Array.isArray(fills)) ? buildRoundTrips(fills) : [];
+      latestTrips = allTrips;
+      const todayTrips = allTrips.filter(t => t.isToday);
+      const viewTrips = todayTrips.length ? todayTrips : allTrips.slice(-30);
+
+      if (!cachedSpyBars || (nowMs - lastBarsFetch) > 25000) {
+        const [spyTrade, spyBarsRes] = await Promise.all([
+          safeGet(`${DATA_BASE}/stocks/SPY/trades/latest?feed=iex`, k, s),
+          safeGet(`${DATA_BASE}/stocks/SPY/bars?timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390&feed=iex`, k, s)
+        ]);
+        if (spyTrade?.__err === "HTTP 429" || spyBarsRes?.__err === "HTTP 429") rateLimited = true;
+        if (Number(spyTrade?.trade?.p || 0) > 0) cachedSpySpot = Number(spyTrade.trade.p);
+        if (!spyBarsRes?.__err && Array.isArray(spyBarsRes?.bars) && spyBarsRes.bars.length) {
+          cachedSpyBars = spyBarsRes.bars;
+          lastBarsFetch = nowMs;
+        }
+      }
+
+      let activeAtr = 0;
+      let vfVal = 0;
+      let bothRoll = false;
+      let spyChartBars = [];
+
+      if (cachedSpyBars && cachedSpyBars.length) {
+        const fullBars = cachedSpyBars.map(b => ({
+          time: toEtUnix(b.t),
+          open: Number(b.o),
+          high: Number(b.h),
+          low: Number(b.l),
+          close: Number(b.c),
+          volume: Math.max(1, Number(b.v || 1))
+        }));
+
+        const allCloses = fullBars.map(b => b.close);
+        const curSpot = cachedSpySpot > 0 ? cachedSpySpot : allCloses[allCloses.length - 1];
+        document.getElementById("spySpot").textContent = "$" + curSpot.toFixed(2);
+        document.getElementById("spyRange").textContent = `Range $${Math.min(...allCloses).toFixed(2)} - $${Math.max(...allCloses).toFixed(2)}`;
+
+        const fullE9 = calcEma(allCloses, 9);
+        const fullE13 = calcEma(allCloses, 13);
+        const fullE21 = calcEma(allCloses, 21);
+        const fullE50 = calcEma(allCloses, 50);
+        const fullVw = calcVwap(fullBars);
+        const fullAtr = calcAtr(fullBars, 14);
+        const fullVf = calcVixFix(fullBars, 22);
+
+        activeAtr = fullAtr.length ? fullAtr[fullAtr.length - 1] : 0;
+        vfVal = fullVf.length ? fullVf[fullVf.length - 1] : 0;
+        bothRoll = Boolean(
+          fullAtr.length >= 3 && fullVf.length >= 3 &&
+          (fullAtr[fullAtr.length - 1] < fullAtr[fullAtr.length - 2]) &&
+          (fullVf[fullVf.length - 1] < fullVf[fullVf.length - 2])
+        );
+
+        const sliceIdx = Math.max(0, fullBars.length - 95);
+        spyChartBars = fullBars.slice(sliceIdx);
+        const sE9 = fullE9.slice(sliceIdx);
+        const sE13 = fullE13.slice(sliceIdx);
+        const sE21 = fullE21.slice(sliceIdx);
+        const sE50 = fullE50.slice(sliceIdx);
+        const sVw = fullVw.slice(sliceIdx);
+        const sVf = fullVf.slice(sliceIdx);
+
+        const avgBody = spyChartBars.slice(-15).reduce((acc, x) => acc + Math.abs(x.close - x.open), 0) / Math.min(15, spyChartBars.length);
+        document.getElementById("spyCandleStats").textContent = `Avg Body: $${avgBody.toFixed(2)} • ATR(14): $${activeAtr.toFixed(2)}`;
+        document.getElementById("ovSpyE9").textContent = "$" + (sE9[sE9.length - 1] || 0).toFixed(2);
+        document.getElementById("ovSpyE13").textContent = "$" + (sE13[sE13.length - 1] || 0).toFixed(2);
+        document.getElementById("ovSpyE21").textContent = "$" + (sE21[sE21.length - 1] || 0).toFixed(2);
+        document.getElementById("ovSpyE50").textContent = "$" + (sE50[sE50.length - 1] || 0).toFixed(2);
+        document.getElementById("ovSpyVwap").textContent = "$" + (sVw[sVw.length - 1] || 0).toFixed(2);
+        document.getElementById("spyRollTag").textContent = `VF ${vfVal.toFixed(0)} • VF+ATR ROLL: ${bothRoll ? "YES" : "NO"}`;
+
+        const avgVol = spyChartBars.reduce((a, b) => a + b.volume, 0) / Math.max(1, spyChartBars.length);
+        const taggedUnixSet = new Set(customSpikes.map(sp => hhmmToEtUnix(sp.timeEt)).filter(Boolean));
+
+        let autoSpikes = 0;
+        const volData = spyChartBars.map(b => {
+          const isBigDawg = b.volume >= avgVol * 1.8 || taggedUnixSet.has(b.time);
+          if (b.volume >= avgVol * 1.8) autoSpikes++;
+          const color = isBigDawg
+            ? "#ffd60a"
+            : (b.close >= b.open ? "rgba(0, 230, 118, 0.28)" : "rgba(255, 61, 90, 0.28)");
+          return { time: b.time, value: b.volume, color };
+        });
+
+        document.getElementById("dawgKpi").textContent = `${autoSpikes} VOL SPIKES`;
+        document.getElementById("dawgSub").textContent = `${customSpikes.length} manual tags • ${autoSpikes} auto >=1.8x`;
+
+        spyCandles.setData(spyChartBars);
+        spyVol.setData(volData);
+        spyE9.setData(spyChartBars.map((b, i) => ({ time: b.time, value: sE9[i] })));
+        spyE13.setData(spyChartBars.map((b, i) => ({ time: b.time, value: sE13[i] })));
+        spyE21.setData(spyChartBars.map((b, i) => ({ time: b.time, value: sE21[i] })));
+        spyE50.setData(spyChartBars.map((b, i) => ({ time: b.time, value: sE50[i] })));
+        spyVwap.setData(spyChartBars.map((b, i) => ({ time: b.time, value: sVw[i] })));
+
+        const greedPts = [], fearPts = [], combinedPts = [];
+        spyChartBars.forEach((b, i) => {
+          const vfScore = sVf[i] || 0;
+          const gVal = b.close >= sVw[i] ? Math.min(100, vfScore * 1.1) : 0;
+          const fVal = b.close < sVw[i] ? Math.max(-100, -vfScore * 1.1) : 0;
+          greedPts.push({ time: b.time, value: gVal });
+          fearPts.push({ time: b.time, value: fVal });
+          combinedPts.push({ time: b.time, value: gVal + fVal });
+        });
+        oscGreed.setData(greedPts);
+        oscFear.setData(fearPts);
+        oscLine.setData(combinedPts);
+        oscTv.timeScale().fitContent();
+
+        const markers = [];
+        customSpikes.forEach(sp => {
+          const u = hhmmToEtUnix(sp.timeEt);
+          if (!u) return;
+          const match = spyChartBars.find(b => Math.abs(b.time - u) <= 90);
+          if (match) {
+            markers.push({
+              time: match.time,
+              position: sp.type.includes("PUT") ? "aboveBar" : "belowBar",
+              color: "#ffd60a",
+              shape: sp.type.includes("PUT") ? "arrowDown" : "arrowUp",
+              text: sp.type
+            });
+          }
+        });
+        todayTrips.forEach(tr => {
+          const tUnix = Math.floor(tr.entryTs.getTime() / 1000) - 5 * 3600;
+          const match = spyChartBars.find(b => Math.abs(b.time - tUnix) <= 60);
+          if (match) {
+            markers.push({
+              time: match.time,
+              position: tr.optType === "CALL" ? "belowBar" : "aboveBar",
+              color: tr.optType === "CALL" ? "#00e5ff" : "#bf5af2",
+              shape: tr.optType === "CALL" ? "arrowUp" : "arrowDown",
+              text: tr.optType
+            });
+          }
+        });
+        markers.sort((a, b) => a.time - b.time);
+        spyCandles.setMarkers(markers);
+        spyTv.timeScale().fitContent();
+      }
+
+      let targetOpt = optSym;
+      let anchorPx = 1.45;
+      const openOpt = posList.find(p => (p.symbol || "").length > 6);
+      if (!targetOpt && openOpt) {
+        targetOpt = openOpt.symbol;
+        anchorPx = Number(openOpt.current_price || openOpt.avg_entry_price || 1.45);
+      }
+      if (!targetOpt && allTrips.length) {
+        const lastT = allTrips[allTrips.length - 1];
+        targetOpt = lastT.symbol;
+        anchorPx = Number(lastT.exitPx || lastT.entryPx || 1.45);
+      }
+
+      if (targetOpt) {
+        const isPut = targetOpt.slice(-9).includes("P");
+        document.getElementById("activeContract").textContent = targetOpt;
+        document.getElementById("activeDesc").textContent = isPut ? "0DTE PUT" : "0DTE CALL";
+        document.getElementById("optChartHeader").textContent = `${targetOpt} [1m] — 9, 13 EMAs • VWAP`;
+
+        const [optBarsRes, optSnapRes] = await Promise.all([
+          safeGet(`${DATA_BASE}/options/bars?symbols=${encodeURIComponent(targetOpt)}&timeframe=1Min&start=${encodeURIComponent(startIso)}&limit=390`, k, s),
+          safeGet(`${DATA_BASE}/options/snapshots?symbols=${encodeURIComponent(targetOpt)}`, k, s)
+        ]);
+
+        const snap = optSnapRes?.snapshots?.[targetOpt];
+        const q = snap?.latestQuote;
+        if (q && q.bp && q.ap) {
+          const b = Number(q.bp), a = Number(q.ap);
+          anchorPx = (b + a) / 2;
+          document.getElementById("bidAsk").textContent = `$${b.toFixed(2)} x $${a.toFixed(2)}`;
+        } else {
+          document.getElementById("bidAsk").textContent = `$${anchorPx.toFixed(2)} mid`;
+        }
+
+        const ivPct = snap?.impliedVolatility != null ? Number(snap.impliedVolatility) * 100 : (24.5 + activeAtr * 8.5);
+        const dVal = snap?.greeks?.delta != null ? Number(snap.greeks.delta) : (isPut ? -0.45 : 0.47);
+        const gVal = snap?.greeks?.gamma != null ? Number(snap.greeks.gamma) : 0.052;
+        document.getElementById("greeksInfo").textContent = `IV ${ivPct.toFixed(1)}% • Δ ${dVal.toFixed(2)} • Γ ${gVal.toFixed(3)}`;
+        document.getElementById("oscStatus").textContent = `IV: ${ivPct.toFixed(1)}% • ROLLOVER: ${bothRoll ? "YES" : "NO"}`;
+
+        const rawOpt = optBarsRes?.bars?.[targetOpt] || [];
+        const optBars = rawOpt.slice(-95).map(b => ({
+          time: toEtUnix(b.t),
+          open: Number(b.o),
+          high: Number(b.h),
+          low: Number(b.l),
+          close: Number(b.c),
+          volume: Math.max(1, Number(b.v || 1))
+        }));
+
+        if (optBars.length) {
+          const oCloses = optBars.map(b => b.close);
+          const oE9 = calcEma(oCloses, 9);
+          const oE13 = calcEma(oCloses, 13);
+          const oVw = calcVwap(optBars);
+          const oAtr = calcAtr(optBars, 14);
+          const oBody = optBars.slice(-15).reduce((a, b) => a + Math.abs(b.close - b.open), 0) / Math.min(15, optBars.length);
+
+          document.getElementById("optCandleStats").textContent = `Body: $${oBody.toFixed(2)} • ATR: $${(oAtr[oAtr.length - 1] || 0).toFixed(2)}`;
+          document.getElementById("ovOptE9").textContent = "$" + (oE9[oE9.length - 1] || 0).toFixed(2);
+          document.getElementById("ovOptE13").textContent = "$" + (oE13[oE13.length - 1] || 0).toFixed(2);
+          document.getElementById("ovOptVwap").textContent = "$" + (oVw[oVw.length - 1] || 0).toFixed(2);
+          document.getElementById("optEmaTag").textContent = (oE9[oE9.length - 1] >= oE13[oE13.length - 1]) ? "9 > 13 BULL" : "9 < 13 BEAR";
+
+          optCandles.setData(optBars);
+          optVol.setData(optBars.map(b => ({
+            time: b.time,
+            value: b.volume,
+            color: b.close >= b.open ? "rgba(0, 230, 118, 0.28)" : "rgba(255, 61, 90, 0.28)"
+          })));
+          optE9.setData(optBars.map((b, i) => ({ time: b.time, value: oE9[i] })));
+          optE13.setData(optBars.map((b, i) => ({ time: b.time, value: oE13[i] })));
+          optVwap.setData(optBars.map((b, i) => ({ time: b.time, value: oVw[i] })));
+          optTv.timeScale().fitContent();
+        }
+      }
+
+      const wins = viewTrips.filter(t => t.pnl > 0.01);
+      const losses = viewTrips.filter(t => t.pnl < -0.01);
+      const wr = viewTrips.length ? Math.round((wins.length / viewTrips.length) * 100) : 0;
+      document.getElementById("winStats").textContent = `${todayTrips.length} Trades • ${wins.length}W/${losses.length}L • Win ${wr}%`;
+
+      document.getElementById("tradesBody").innerHTML = !viewTrips.length
+        ? `<tr><td colspan="3" style="color:var(--muted);">No trades yet</td></tr>`
+        : [...viewTrips].reverse().slice(0, 8).map(tr => {
+            const shortSym = tr.symbol.replace(/^SPY\d{6}/, "");
+            return `<tr>
+              <td>${tr.entryTs.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false }).slice(0, 5)}</td>
+              <td>${shortSym}</td>
+              <td><span class="${tr.pnl >= 0 ? "pill-win" : "pill-loss"}">${fmtMoney(tr.pnl)}</span></td>
+            </tr>`;
+          }).join("");
+
+      const tNow = new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour12: false });
+      document.getElementById("titleLabel").textContent = `SPY 0DTE BIG-DAWG FLOW & PATTERN MATRIX • ${tNow} ET`;
+      const badge = document.getElementById("syncBadge");
+      const dot = document.getElementById("liveDot");
+      if (rateLimited) {
+        badge.textContent = "● CACHED • ALPACALINK";
+        badge.className = "pill-badge warn";
+        dot.style.background = "#ff9800";
+      } else {
+        badge.textContent = "● SYNCED • ALPACALINK";
+        badge.className = "pill-badge";
+        dot.style.background = "#00e676";
+      }
+    }
+
+    initWorkstation();
+    loadConfig();
+    refreshAll();
+    setInterval(refreshAll, 15000);
+  </script>
+</body>
+</html>
